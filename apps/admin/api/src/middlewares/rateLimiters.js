@@ -13,8 +13,9 @@ const createLimiter = (options) =>
     ...options,
   });
 
-// Every API request: 300 per 10 minutes
-exports.globalLimiter = createLimiter({ windowMs: 10 * 60 * 1000, limit: 300 });
+// Every API request: 300 per 10 minutes per IP, unless RATE_LIMIT_GLOBAL_MAX says otherwise (staff working behind one
+// office IP share this limit, and a full Postman run sends many requests quickly). The brute-force limits are below.
+exports.globalLimiter = createLimiter({ windowMs: 10 * 60 * 1000, limit: Number(process.env.RATE_LIMIT_GLOBAL_MAX) || 300 });
 
 // Login: 20 FAILED attempts per 15 minutes (successful logins are not counted)
 exports.loginLimiter = createLimiter({

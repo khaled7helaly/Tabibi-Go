@@ -5,9 +5,10 @@ const express = require('express');
 const auditController = require('../controllers/auditController');
 const { protect } = require('../middlewares/authenticate');
 const { restrictTo } = require('../middlewares/authorize');
+const auditValidator = require('../validators/auditValidator');
 
 const router = express.Router();
 
-router.get('/', protect, restrictTo('owner'), auditController.getAuditLogs);
+router.get('/', protect, restrictTo('owner'), auditValidator.list, auditController.getAuditLogs);
 
 module.exports = router;

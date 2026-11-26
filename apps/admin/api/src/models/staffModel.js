@@ -3,7 +3,7 @@
 
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const { ROLES, PERMISSIONS } = require('../utils/constants');
+const { ROLES, PERMISSIONS } = require('../constants');
 
 // Never sent to the client. select:false is not enough: it does not hide them on a freshly created document.
 const HIDDEN_FIELDS = [

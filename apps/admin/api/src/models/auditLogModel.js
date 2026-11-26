@@ -2,7 +2,7 @@
 // Entries are only ever added. They are never changed or deleted, not even by our own code.
 
 const mongoose = require('mongoose');
-const { AUDIT_ACTIONS, AUDIT_TARGET_MODELS } = require('../utils/constants');
+const { AUDIT_ACTIONS, AUDIT_TARGET_MODELS } = require('../constants');
 
 const auditLogSchema = new mongoose.Schema(
   {
@@ -34,6 +34,16 @@ const auditLogSchema = new mongoose.Schema(
       previousScheduledAt: Date,
       method: String, // two-factor: totp or recovery
       recoveryCodesLeft: Number,
+      code: String, // the code of a profession or a catalog item
+      serviceAccessId: mongoose.Schema.Types.ObjectId, // service access (Step 14)
+      catalogCode: String,
+      examType: String,
+      // money (Step 15): piastres. Never the transfer reference, a password or a phone number.
+      amount: Number,
+      previousAmount: Number,
+      balanceAfter: Number,
+      previousRate: Number,
+      newRate: Number,
     },
     ip: String,
     userAgent: String,
@@ -42,6 +52,7 @@ const auditLogSchema = new mongoose.Schema(
 );
 
 auditLogSchema.index({ createdAt: -1 });
+auditLogSchema.index({ actor: 1, createdAt: -1 }); // "my latest actions" (dashboard) and the actor filter
 
 // Append-only: every way of changing or deleting an entry is blocked
 const blocked = () => {

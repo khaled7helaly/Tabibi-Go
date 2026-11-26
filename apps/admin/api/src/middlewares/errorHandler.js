@@ -29,11 +29,18 @@ const handleInvalidJSON = () => new AppError('Invalid JSON', 400);
 
 const handleBodyTooLarge = () => new AppError('Request body too large', 413);
 
+// The optional code and details of an AppError (a string code only: a MongoDB numeric code is never sent)
+const extras = (err) => ({
+  ...(typeof err.code === 'string' ? { code: err.code } : {}),
+  ...(Array.isArray(err.details) ? { details: err.details } : {}),
+});
+
 // Development: the clean status and message, plus the ORIGINAL error and stack for debugging
 const sendErrorDev = (err, res, originalErr) => {
   res.status(err.statusCode).json({
     status: err.status,
     message: err.message,
+    ...extras(err),
     error: originalErr,
     stack: originalErr.stack,
   });
@@ -44,6 +51,7 @@ const sendErrorProd = (err, res) => {
     return res.status(err.statusCode).json({
       status: err.status,
       message: err.message,
+      ...extras(err),
     });
   }
   console.error('ERROR', err);

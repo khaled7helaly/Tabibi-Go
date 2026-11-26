@@ -1,25 +1,31 @@
-// Client-side user account (patient or provider). The Client API creates and owns these documents;
-// the Admin API only reads them to show who sent a provider application. Fields follow SCHEMA.md.
+// Sign-in identity of patients and providers: phone with an SMS code, or Google (SCHEMA.md 4.2).
+// The Client API creates and owns these documents. The Admin API only reads role, phone, email, phoneVerified,
+// isActive and createdAt.
 
 const mongoose = require('mongoose');
-const { CLIENT_ROLES } = require('../utils/constants');
+const { USER_ROLES } = require('../constants');
+
+// Egyptian mobile in E.164: +20 then 10, 11, 12 or 15, then 8 digits
+const EGYPT_MOBILE = /^\+20(10|11|12|15)\d{8}$/;
 
 const userSchema = new mongoose.Schema(
   {
-    role: { type: String, enum: CLIENT_ROLES, required: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    phone: String,
-    passwordHash: { type: String, select: false }, // never sent to the admin panel
-    googleId: { type: String, select: false },
-    emailVerified: { type: Boolean, required: true, default: false },
+    role: { type: String, enum: USER_ROLES, required: true }, // set at sign-up, never changes
+    phone: {
+      type: String,
+      required: true,
+      trim: true,
+      match: [EGYPT_MOBILE, 'phone must be an Egyptian mobile number like +201012345678'],
+    },
+    email: { type: String, lowercase: true, trim: true },
+    googleId: { type: String, select: false }, // never returned by any API
     phoneVerified: { type: Boolean, required: true, default: false },
-    isActive: { type: Boolean, required: true, default: true },
+    isActive: { type: Boolean, required: true, default: true }, // inactive accounts cannot sign in
   },
   {
     timestamps: true,
     toJSON: {
       transform(doc, ret) {
-        delete ret.passwordHash;
         delete ret.googleId;
         delete ret.__v;
         return ret;
@@ -27,5 +33,10 @@ const userSchema = new mongoose.Schema(
     },
   }
 );
+
+userSchema.index({ phone: 1 }, { unique: true });
+// "Unique when set": a partial index, so many users can have no email / no Google account
+userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: 'string' } } });
+userSchema.index({ googleId: 1 }, { unique: true, partialFilterExpression: { googleId: { $type: 'string' } } });
 
 module.exports = mongoose.model('User', userSchema, 'users');

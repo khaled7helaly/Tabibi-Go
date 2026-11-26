@@ -1,5 +1,5 @@
 // Two-factor (Google Authenticator) data of one staff account. It has its own collection, away from Staff,
-// so no staff query can ever carry a secret. The secret is encrypted (AES-256-GCM, utils/mfaCrypto.js) and
+// so no staff query can ever carry a secret. The secret is encrypted (AES-256-GCM, security/mfaCrypto.js) and
 // the recovery codes are stored only as SHA-256 hashes.
 
 const mongoose = require('mongoose');

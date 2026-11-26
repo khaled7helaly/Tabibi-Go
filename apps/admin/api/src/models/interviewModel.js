@@ -1,25 +1,21 @@
-// An interview scheduled by an admin for a provider application (online or offline).
-// status tracks the meeting itself (scheduled, completed ...); result tracks the outcome (pending, passed, failed).
+// The interview of a provider application (SCHEMA.md 4.8), online or offline. Created and managed by the Admin API;
+// the Client API only reads it, and must never return `notes` (staff only).
+// status tracks the meeting (scheduled, completed ...); result tracks the outcome (pending, passed, failed).
 
 const mongoose = require('mongoose');
-const { ASSESSMENT_TYPES, ASSESSMENT_STATUSES, ASSESSMENT_RESULTS } = require('../utils/constants');
+const { ASSESSMENT_TYPES, ASSESSMENT_STATUSES, ASSESSMENT_RESULTS } = require('../constants');
 
 const interviewSchema = new mongoose.Schema(
   {
-    applicationId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'ProviderApplication',
-      required: true,
-      index: true,
-    },
+    applicationId: { type: mongoose.Schema.Types.ObjectId, ref: 'ProviderApplication', required: true },
     interviewType: {
       type: String,
       enum: { values: ASSESSMENT_TYPES, message: 'interviewType must be online or offline' },
       required: true,
     },
     scheduledAt: { type: Date, required: true },
-    meetingUrl: { type: String, trim: true }, // for online interviews
-    location: { type: String, trim: true, maxlength: 300 }, // for offline interviews
+    meetingUrl: { type: String, trim: true }, // https link, required when online
+    location: { type: String, trim: true, minlength: 3, maxlength: 300 }, // required when offline
     description: { type: String, trim: true, maxlength: 1000 },
     status: {
       type: String,
@@ -27,17 +23,20 @@ const interviewSchema = new mongoose.Schema(
       required: true,
       default: 'scheduled',
     },
-    notes: { type: String, trim: true, maxlength: 2000 },
     result: {
       type: String,
       enum: { values: ASSESSMENT_RESULTS, message: 'Invalid interview result' },
       required: true,
-      default: 'pending',
+      default: 'pending', // set once, only when completed
     },
-    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Staff', default: null },
+    notes: { type: String, trim: true, maxlength: 2000 }, // staff only
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Staff' }, // the last staff who changed it
   },
   { timestamps: true, toJSON: { versionKey: false } }
 );
+
+interviewSchema.index({ applicationId: 1 });
+interviewSchema.index({ status: 1, scheduledAt: 1 });
 
 // Online needs a meeting link, offline needs a place
 interviewSchema.pre('validate', function () {

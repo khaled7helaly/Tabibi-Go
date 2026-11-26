@@ -15,7 +15,7 @@ const sessionSchema = new mongoose.Schema(
     generation: { type: Number, default: 1 }, // +1 on every refresh. The access token carries it as "gen".
     lastUsedAt: { type: Date, default: Date.now }, // last NORMAL activity. A refresh alone does not move it.
     // Clean-up only: MongoDB deletes the document after this moment.
-    // The real limits (idle, maximum length) are checked on every request (see utils/sessionRules.js).
+    // The real limits (idle, maximum length) are checked on every request (see services/sessionService.js).
     expiresAt: { type: Date, required: true },
     revokedAt: Date, // set when the session is ended on purpose. Empty = the session is active.
   },

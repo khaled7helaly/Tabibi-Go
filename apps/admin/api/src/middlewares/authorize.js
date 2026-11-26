@@ -5,7 +5,7 @@
 
 const AppError = require('../utils/appError');
 const catchAsync = require('../utils/catchAsync');
-const checkCurrentPassword = require('../utils/checkCurrentPassword');
+const authService = require('../services/authService');
 
 exports.restrictTo =
   (...roles) =>
@@ -25,6 +25,11 @@ exports.requirePermission = (area) => (req, res, next) => {
 
 // A stolen token alone is not enough for these actions: the password is needed too
 exports.reauthenticate = catchAsync(async (req, res, next) => {
-  await checkCurrentPassword(req, res);
+  try {
+    await authService.verifyCurrentPassword(req.staff.id, req.body.currentPassword);
+  } catch (err) {
+    if (err.wrongPassword) res.locals.wrongPassword = true; // lets reauthLimiter count wrong passwords only
+    throw err;
+  }
   next();
 });

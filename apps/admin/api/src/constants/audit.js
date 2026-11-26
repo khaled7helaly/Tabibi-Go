@@ -1,0 +1,77 @@
+// Everything the audit log can record (models/auditLogModel.js) and what an entry can point at.
+// A new action must be added here first: the model refuses any other value.
+
+const AUDIT_ACTIONS = [
+  'login.success',
+  'login.failed',
+  'login.locked',
+  'login.mfa_challenge', // the password was right, the authenticator code was asked for
+  'login.mfa_setup_required', // the password was right, but two-factor must be set up first
+  'mfa.reset', // a higher role (or the owner script) turned someone's two-factor off
+  'profession.created',
+  'profession.updated',
+  'mfa.setup_started',
+  'mfa.enabled',
+  'mfa.disabled',
+  'mfa.failed',
+  'mfa.locked',
+  'mfa.recovery_used',
+  'mfa.recovery_regenerated',
+  'password.changed',
+  'logout',
+  'logout.all',
+  'session.revoked',
+  'refresh.reuse_detected',
+  'staff.created',
+  'staff.role_changed',
+  'staff.permissions_changed',
+  'staff.deactivated',
+  'staff.reactivated',
+  'application.review_started',
+  'application.interview_required',
+  'application.approved',
+  'application.rejected',
+  'document.approved',
+  'document.rejected',
+  'interview.scheduled',
+  'interview.updated',
+  'interview.rescheduled',
+  'exam.scheduled',
+  'exam.updated',
+  'exam.rescheduled',
+  'patient_verification.approved',
+  'patient_verification.rejected',
+  'catalog.created',
+  'catalog.updated',
+  'catalog.activated',
+  'catalog.deactivated',
+  'service_exam.scheduled',
+  'service_exam.updated',
+  'service_exam.cancelled',
+  'service_access.approved',
+  'service_access.rejected',
+  'service_access.revoked',
+  'bank_topup.recorded',
+  'bank_topup.recorded_direct',
+  'bank_topup.rejected',
+  'balance.adjusted',
+  'commission.rate_changed',
+];
+
+// What an audit entry can point at (AuditLog.targetModel). Old entries without it point at Staff.
+const AUDIT_TARGET_MODELS = [
+  'Staff',
+  'ProviderApplication',
+  'ProviderDocument',
+  'Interview',
+  'PracticalExam',
+  'Profession',
+  'PatientVerification',
+  'ServiceCatalog',
+  'ProviderServiceAccess',
+  'BankTopup',
+  'PlatformSetting',
+  'ProviderProfile',
+];
+
+module.exports = { AUDIT_ACTIONS, AUDIT_TARGET_MODELS };

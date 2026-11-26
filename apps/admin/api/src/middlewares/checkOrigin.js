@@ -3,11 +3,11 @@
 // Requests without an Origin header (Postman, curl, another server) are not from a browser page, so they pass.
 
 const AppError = require('../utils/appError');
-const corsOrigins = require('../utils/corsOrigins');
+const { allowedOrigins } = require('../config/cors');
 
 module.exports = (req, res, next) => {
   const origin = req.get('origin');
-  if (origin && !corsOrigins().includes(origin)) {
+  if (origin && !allowedOrigins().includes(origin)) {
     return next(new AppError('Requests from this website are not allowed', 403));
   }
   next();
