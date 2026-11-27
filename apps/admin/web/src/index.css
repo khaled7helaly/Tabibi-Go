@@ -1,0 +1,51 @@
+/*
+ * index.css
+ * ------------------------------------------------------------------
+ * Main global CSS entry point for the Tabibi Go Admin Frontend.
+ *
+ * Responsibilities:
+ *  - Import Tailwind CSS
+ *  - Import tw-animate-css
+ *  - Import shadcn/tailwind.css
+ *  - Import Geist Variable
+ *  - Import Arabic font (Cairo)
+ *  - Import Tabibi Go brand colors
+ *  - Import the local stylesheets
+ *  - Configure RTL support for Arabic
+ *  - Keep the existing Tailwind custom dark variant configuration
+ *
+ * This file coordinates the global styling system rather than
+ * containing all styling definitions.
+ *
+ * IMPORT ORDER: @import statements MUST precede all other rules
+ * (except @charset). This ensures proper CSS cascade and avoids
+ * warnings when bundling.
+ * ------------------------------------------------------------------ */
+
+/* ── Core imports (must be first) ─────────────────────────────────────── */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+/* ── Arabic font (Cairo) ─────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap');
+
+/* ── Custom CSS variants ─────────────────────────────────────────────── */
+/* @custom-variant must come after imports to work properly with Tailwind */
+@custom-variant dark (&:is(.dark *));
+@custom-variant rtl (&:is([dir="rtl"]));
+
+/* ── Utilities layer ─────────────────────────────────────────────────── */
+@layer utilities {
+  [dir="rtl"] {
+    direction: rtl;
+  }
+}
+
+/* ── Local stylesheets ───────────────────────────────────────────────── */
+@import "./styles/colors.css";    /* Tabibi Go brand colors (HEX values) */
+@import "./styles/theme.css";      /* Design tokens (Tailwind @theme mappings) */
+@import "./styles/fonts.css";      /* Typography config */
+@import "./styles/global.css";     /* Base reset and foundational styles */
+@import "./styles/animations.css";  /* Shared animations */

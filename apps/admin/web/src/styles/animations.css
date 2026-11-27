@@ -1,0 +1,31 @@
+/*
+ * animations.css
+ * ------------------------------------------------------------------
+ * Shared application-level animations and transitions for the
+ * Tabibi Go Admin Frontend.
+ *
+ * Responsibilities:
+ *  - Shared application-level animations
+ *  - Reusable transitions
+ *  - Global animation rules when needed
+ *
+ * NOTE: Animations provided by tw-animate-css are not duplicated
+ * here. Additional custom animations will be added as the design
+ * system requires them.
+ * ------------------------------------------------------------------
+ */
+
+/* ── Reduced motion ──────────────────────────────────────────────────────
+   Respect the user's OS-level "reduce motion" preference. Motion must never
+   be required to understand or operate the interface (WCAG 2.3.3 / 2.2.2).
+   ─────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

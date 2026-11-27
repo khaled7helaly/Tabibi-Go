@@ -13,7 +13,7 @@ const sendAccessToken = (res, statusCode, staff, session, extraData = {}) => {
 // A new (or rotated) session: the refresh cookie lives no longer than the session may, then the access token
 const sendSession = (res, statusCode, staff, { session, refreshToken }, extraData) => {
   tokens.setRefreshCookie(res, refreshToken, timeLeft(session, staff.role));
-  sendAccessToken(res, statusCode, staff, session, extraData);
+  sendAccessToken(res, statusCode, staff, session, { session, ...extraData });
 };
 
 module.exports = { sendSession };

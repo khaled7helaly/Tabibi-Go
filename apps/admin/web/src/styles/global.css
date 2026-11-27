@@ -1,0 +1,25 @@
+/*
+ * global.css
+ * ------------------------------------------------------------------
+ * Global foundational styles for the Tabibi Go Admin Frontend.
+ *
+ * Responsibilities:
+ *  - Global reset styles
+ *  - Base HTML and body styles
+ *  - Default typography
+ *  - Global accessible focus styles when appropriate
+ *  - Shared foundational styles
+ * ------------------------------------------------------------------
+ */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
