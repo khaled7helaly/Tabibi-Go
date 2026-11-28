@@ -6,11 +6,17 @@ node_modules/
 config.env
 .env
 .env.*
+# ...but keep the templates (no real values) so each backend documents its variables.
+!.env.example
 
 # Postman app workspace files (the app syncs them by itself and they can hold local values).
 # The shared collection is apps/admin/api/TabibiGo-Admin.postman_collection.json
 postman/
 .postman/
+
+# Local uploaded files and private user documents (Client API writes them here)
+storage/
+uploads/
 
 # Logs and OS / editor files
 *.log
