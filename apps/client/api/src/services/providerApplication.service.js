@@ -4,6 +4,7 @@ const { ProviderVerification } = require("../models/ProviderVerification");
 const { UserDocument } = require("../models/UserDocument");
 const { DocumentAuditLog } = require("../models/DocumentAuditLog");
 const { getProviderDocumentRules } = require("./document.service");
+const { syncProviderDocuments } = require("./providerDocument.service");
 
 /**
  * Validate Provider Application Eligibility & Documents
@@ -192,6 +193,22 @@ const createProviderApplication = async ({
     }
   });
 
+  // Bridge the provider's uploaded documents into the SHARED `providerdocuments` collection so the Admin API
+  // can review them (SCHEMA.md 4.7). The bridge is idempotent, and a failure here must NOT block the
+  // submission - the provider can still submit and the bridge is retried on the next status poll.
+  try {
+    const sync = await syncProviderDocuments({
+      providerId: provider._id,
+      applicationId: application._id,
+      userId
+    });
+    if (sync.failed.length > 0) {
+      console.warn("Provider document bridge: some documents were not synced (will retry):", sync.failed);
+    }
+  } catch (err) {
+    console.warn("Provider document bridge failed (will retry on next status poll):", err.message);
+  }
+
   return application;
 };
 
@@ -213,6 +230,21 @@ const getMyApplication = async (userId) => {
   const verification = await ProviderVerification.findOne({
     providerId: provider._id
   });
+
+  // Retry mechanism for the shared-document bridge (SCHEMA.md 4.7): the bridge is idempotent, so re-running
+  // it here repairs any document that failed to sync (or was uploaded after submission) without ever failing
+  // this read.
+  if (application) {
+    try {
+      await syncProviderDocuments({
+        providerId: provider._id,
+        applicationId: application._id,
+        userId
+      });
+    } catch (err) {
+      console.warn("Provider document bridge retry failed:", err.message);
+    }
+  }
 
   return {
     provider,
