@@ -399,9 +399,7 @@ export function ProviderApplicationsTable({
                           <Button size="sm" variant="outline" asChild>
                             <Link
                               to={`${ROUTES.providerApplication(app.id)}${location.search}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Review ${name} in a new tab`}
+                              aria-label={`Review ${name}'s application`}
                             >
                               <Eye className="me-1.5 h-3.5 w-3.5" />
                               Review

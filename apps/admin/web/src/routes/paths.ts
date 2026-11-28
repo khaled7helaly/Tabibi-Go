@@ -14,6 +14,8 @@ export const ROUTES = {
   /** Authenticated landing page (Control Center). Also mounted at the index route. */
   root: '/',
   dashboard: '/dashboard',
+  /** Authenticated Staff self-profile (not a provider professional profile). */
+  profile: '/profile',
 
   finance: {
     root: '/finance',

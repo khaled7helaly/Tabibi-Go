@@ -263,47 +263,6 @@ exports.detail = async (id) => {
   };
 };
 
-// PATCH /provider-applications/:id/provider
-// A providers-permission staff member may edit professional fields. updatedAt prevents a stale tab overwriting a newer save.
-const profileUpdate = (changes) => {
-  const set = {};
-  for (const [field, value] of Object.entries(changes)) {
-    if (field === 'serviceArea' || field === 'availability') {
-      for (const [nestedField, nestedValue] of Object.entries(value)) {
-        set[`${field}.${nestedField}`] = nestedValue;
-      }
-    } else {
-      set[field] = value;
-    }
-  }
-  return { $set: set };
-};
-
-exports.updateProvider = async (ctx, id, body) => {
-  const application = await findSubmitted(id);
-  const { updatedAt, ...changes } = body;
-  const provider = await ProviderProfile.findOneAndUpdate(
-    { _id: application.providerId, updatedAt },
-    profileUpdate(changes),
-    { returnDocument: 'after', runValidators: true }
-  );
-  if (!provider) {
-    const exists = await ProviderProfile.exists({ _id: application.providerId });
-    throw new AppError(
-      exists ? CHANGED_MEANWHILE : 'No provider profile found with that ID',
-      exists ? 409 : 404,
-      exists ? { code: 'CHANGED_MEANWHILE' } : undefined
-    );
-  }
-
-  await auditService.record(ctx, 'provider.updated', {
-    target: provider._id,
-    targetModel: 'ProviderProfile',
-    meta: { fields: Object.keys(changes) },
-  });
-  return serializeProviderProfile(provider);
-};
-
 // ---------- review actions ----------
 
 // PATCH /provider-applications/:id/start-review   (submitted -> under_review)

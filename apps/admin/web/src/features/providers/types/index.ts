@@ -222,17 +222,6 @@ export interface RejectDocumentRequest {
   rejectionReason: string;
 }
 
-export interface UpdateProviderProfileRequest {
-  updatedAt: string;
-  fullName?: string;
-  bio?: string;
-  yearsOfExperience?: number;
-  education?: ProviderEducation[];
-  certifications?: ProviderCertification[];
-  serviceArea?: ProviderProfile['serviceArea'];
-  availability?: ProviderProfile['availability'];
-}
-
 export interface ProviderApplicationDetailResponse {
   application: ProviderApplication;
   provider: ProviderProfile | null;

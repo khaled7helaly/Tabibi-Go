@@ -21,7 +21,7 @@ const STATUS_VALUES: ProviderApplicationStatus[] = [
 
 /**
  * Read the list filters from the URL so the queue is deep-linkable and the
- * "All applications" action from the review page restores the exact
+ * "Back to Providers" action from the review page restores the exact
  * filters + page.
  */
 function readPositiveInteger(value: string | null, fallback: number): number {

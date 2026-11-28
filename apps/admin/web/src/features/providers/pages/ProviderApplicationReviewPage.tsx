@@ -53,7 +53,7 @@ export function ProviderApplicationReviewPage() {
         <Button variant="ghost" size="sm" className="-ms-2 mb-1" asChild>
           <Link to={`${ROUTES.providers}${location.search}`}>
             <ArrowLeft className="me-1.5 h-4 w-4" />
-            All applications
+            Back to Providers
           </Link>
         </Button>
         <h1 className="text-3xl font-bold tracking-tight">Provider Application Review</h1>
@@ -76,7 +76,7 @@ export function ProviderApplicationReviewPage() {
             This application does not exist, is not submitted, or the link is invalid.
           </p>
           <Button variant="outline" size="sm" asChild>
-            <Link to={`${ROUTES.providers}${location.search}`}>Return to applications</Link>
+            <Link to={`${ROUTES.providers}${location.search}`}>Back to Providers</Link>
           </Button>
         </div>
       ) : isError || !data ? (

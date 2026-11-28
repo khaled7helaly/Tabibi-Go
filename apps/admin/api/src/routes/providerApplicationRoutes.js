@@ -18,7 +18,6 @@ router.use(protect, requirePermission('providers'));
 
 router.get('/', applicationValidator.list, controller.getAllApplications);
 router.get('/:id', controller.getApplication);
-router.patch('/:id/provider', applicationValidator.updateProvider, controller.updateProvider);
 
 router.patch('/:id/start-review', controller.startReview);
 router.patch('/:id/require-interview', controller.requireInterview);

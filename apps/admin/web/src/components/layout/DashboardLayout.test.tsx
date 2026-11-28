@@ -13,6 +13,8 @@ import { renderWithAuth } from '@/test/utils'
 import type { AuthContextValue } from '@/contexts/AuthContext.types'
 import type { Staff } from '@/types/auth'
 
+import { StaffProfilePage } from '@/features/profile/pages/StaffProfilePage'
+
 import { DashboardLayout } from './DashboardLayout'
 
 const owner: Staff = {
@@ -61,6 +63,33 @@ describe('DashboardLayout', () => {
 
     expect(screen.getAllByText('Khaled')[0]).toBeInTheDocument()
     expect(screen.getAllByText('Owner')[0]).toBeInTheDocument()
+  })
+
+  it('opens the authenticated Staff Profile without remounting the dashboard shell', async () => {
+    const user = userEvent.setup()
+    renderWithAuth(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route element={<DashboardLayout />}>
+            <Route index element={<h1>Dashboard</h1>} />
+            <Route path="/profile" element={<StaffProfilePage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+      { auth: { user: owner, token: 'token' } },
+    )
+
+    const sidebar = screen.getByRole('complementary', { name: 'Console navigation' })
+    const header = screen.getByRole('banner')
+
+    await user.click(screen.getByRole('button', { name: 'Account menu' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Profile' }))
+
+    expect(screen.getByRole('heading', { name: 'Staff Profile' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: owner.name })).toBeInTheDocument()
+    expect(screen.getByText(owner.email)).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: 'Console navigation' })).toBe(sidebar)
+    expect(screen.getByRole('banner')).toBe(header)
   })
 
   it('calls logout when the sign-out button is activated', async () => {

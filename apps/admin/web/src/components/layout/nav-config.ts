@@ -27,6 +27,7 @@ import {
   Shield,
   Stethoscope,
   UserCheck,
+  UserRound,
   Users,
   Wallet,
   type LucideIcon,
@@ -160,6 +161,13 @@ export function navbarLinks(
  * breadcrumbs. Returns null on Home.
  */
 export function findNavItem(pathname: string): { group: string; item: NavItem } | null {
+  if (pathname === ROUTES.profile) {
+    return {
+      group: 'Account',
+      item: { label: 'Staff Profile', href: ROUTES.profile, icon: UserRound },
+    }
+  }
+
   let best: { group: string; item: NavItem } | null = null
 
   for (const group of NAV_GROUPS) {

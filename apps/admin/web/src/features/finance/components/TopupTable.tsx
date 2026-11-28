@@ -66,7 +66,7 @@ export function TopupTable({
         value={statusFilter}
         onValueChange={(value) => onStatusChange(value as TopupStatus | 'all')}
       >
-        <TabsList>
+        <TabsList className="inline-flex">
           <TabsTrigger value="all">All</TabsTrigger>
           <TabsTrigger value="pending">Pending</TabsTrigger>
           <TabsTrigger value="recorded">Recorded</TabsTrigger>

@@ -6,7 +6,6 @@
 export {
   useGetProviderApplicationsQuery,
   useGetProviderApplicationQuery,
-  useUpdateProviderMutation,
   useStartReviewMutation,
   useRequireInterviewMutation,
   useApproveApplicationMutation,

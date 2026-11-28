@@ -8,7 +8,6 @@ const providerApplicationService = require('../services/providerApplicationServi
 
 const sendApplication = (res, application) => res.status(200).json({ status: 'success', data: { application } });
 const sendDocument = (res, document) => res.status(200).json({ status: 'success', data: { document } });
-const sendProvider = (res, provider) => res.status(200).json({ status: 'success', data: { provider } });
 
 // GET /provider-applications?status=submitted&professionId=&page=1&limit=20   (oldest submitted first, like a queue)
 exports.getAllApplications = catchAsync(async (req, res) => {
@@ -19,14 +18,6 @@ exports.getAllApplications = catchAsync(async (req, res) => {
 // GET /provider-applications/:id
 exports.getApplication = catchAsync(async (req, res) => {
   res.status(200).json({ status: 'success', data: await providerApplicationService.detail(req.params.id) });
-});
-
-// PATCH /provider-applications/:id/provider   body: { updatedAt, ...professional profile fields }
-exports.updateProvider = catchAsync(async (req, res) => {
-  sendProvider(
-    res,
-    await providerApplicationService.updateProvider(requestContext(req), req.params.id, req.body)
-  );
 });
 
 // PATCH /provider-applications/:id/start-review   (submitted -> under_review)

@@ -147,8 +147,9 @@ export function ConsoleActions({
               <DropdownMenuSeparator />
             </>
           )}
-          {/* TODO: no profile route exists yet — wire it when it ships. */}
-          <DropdownMenuItem disabled>Profile</DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link to={ROUTES.profile}>Profile</Link>
+          </DropdownMenuItem>
           {/* TODO: no account-settings route exists yet — wire it when it ships. */}
           <DropdownMenuItem disabled>Settings</DropdownMenuItem>
           <DropdownMenuSeparator />

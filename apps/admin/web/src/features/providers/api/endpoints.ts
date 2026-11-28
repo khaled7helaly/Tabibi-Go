@@ -19,8 +19,6 @@ import type {
   ProviderApplicationDocument,
   ProviderApplicationInterview,
   ProviderApplicationExam,
-  ProviderProfile,
-  UpdateProviderProfileRequest,
 } from '../types';
 
 export const providersApi = baseApi.injectEndpoints({
@@ -60,21 +58,6 @@ export const providersApi = baseApi.injectEndpoints({
       transformResponse: (response: unknown) =>
         unwrapSingle(response as SingleEnvelope<ProviderApplicationDetailResponse>),
       providesTags: (_result, _error, id) => [{ type: 'ProviderApplication', id }],
-    }),
-
-    /** PATCH /provider-applications/:id/provider — editable professional fields with an updatedAt precondition. */
-    updateProvider: builder.mutation<ProviderProfile, { id: string; data: UpdateProviderProfileRequest }>({
-      query: ({ id, data }) => ({
-        url: `/provider-applications/${id}/provider`,
-        method: 'PATCH',
-        body: data,
-      }),
-      transformResponse: (response: unknown) =>
-        unwrapSingle(response as SingleEnvelope<{ provider: ProviderProfile }>).provider,
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: 'ProviderApplication', id },
-        { type: 'ProviderApplications', id: 'LIST' },
-      ],
     }),
 
     /**
@@ -290,7 +273,6 @@ export const providersApi = baseApi.injectEndpoints({
 export const {
   useGetProviderApplicationsQuery,
   useGetProviderApplicationQuery,
-  useUpdateProviderMutation,
   useStartReviewMutation,
   useRequireInterviewMutation,
   useApproveApplicationMutation,

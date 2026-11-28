@@ -8,6 +8,7 @@
  * - Online/Offline interview & practical exam scheduling, updating (`completed`/`cancelled`,
  *   `passed`/`failed`), and rescheduling (`POST .../reschedule`)
  * - Strict workflow transitions: start-review -> require-interview -> approve / reject
+ * - Provider professional information is inspected read-only; the Provider Portal owns edits
  */
 
 import { useState } from 'react';
@@ -77,7 +78,7 @@ import {
   type ProviderApplicationInterview,
   type VerificationState,
 } from '../types';
-import { ProviderProfileForm } from './ProviderProfileForm';
+import { ProviderProfileSummary } from './ProviderProfileSummary';
 
 interface ProviderApplicationDetailProps {
   application: ProviderApplication;
@@ -436,20 +437,6 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
 
   const isDecided = application.status === 'approved' || application.status === 'rejected';
   const [activeTab, setActiveTab] = useState('profile');
-  const [isProfileDirty, setIsProfileDirty] = useState(false);
-
-  const handleTabChange = (nextTab: string) => {
-    if (
-      nextTab !== 'profile' &&
-      isProfileDirty &&
-      !window.confirm('You have unsaved profile changes. Leave this tab and discard them?')
-    ) {
-      return;
-    }
-
-    if (nextTab !== 'profile') setIsProfileDirty(false);
-    setActiveTab(nextTab);
-  };
 
   return (
     <div className="space-y-6">
@@ -612,30 +599,30 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
           <Skeleton className="h-24 w-full rounded-xl" />
         </div>
       ) : (
-        <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4">
-            <TabsTrigger value="profile" className="min-h-11 gap-2 px-2 text-xs sm:text-sm">
-              <UserRound className="h-4 w-4" aria-hidden="true" />
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid h-auto w-full min-w-0 grid-cols-2 gap-1 lg:grid-cols-4">
+            <TabsTrigger value="profile" className="min-h-11 min-w-0 flex-wrap gap-2 px-2 text-xs sm:text-sm">
+              <UserRound className="h-4 w-4 shrink-0" aria-hidden="true" />
               Profile
             </TabsTrigger>
-            <TabsTrigger value="documents" className="min-h-11 gap-2 px-2 text-xs sm:text-sm">
-              <FileText className="h-4 w-4" aria-hidden="true" />
+            <TabsTrigger value="documents" className="min-h-11 min-w-0 flex-wrap gap-2 px-2 text-xs sm:text-sm">
+              <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
               Documents
-              <span className="rounded-full bg-muted-foreground/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
+              <span className="shrink-0 rounded-full bg-muted-foreground/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
                 {documents.length}
               </span>
             </TabsTrigger>
-            <TabsTrigger value="interviews" className="min-h-11 gap-2 px-2 text-xs sm:text-sm">
-              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            <TabsTrigger value="interviews" className="min-h-11 min-w-0 flex-wrap gap-2 px-2 text-xs sm:text-sm">
+              <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
               Interviews
-              <span className="rounded-full bg-muted-foreground/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
+              <span className="shrink-0 rounded-full bg-muted-foreground/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
                 {interviews.length}
               </span>
             </TabsTrigger>
-            <TabsTrigger value="exams" className="min-h-11 gap-2 px-2 text-xs sm:text-sm">
-              <ClipboardList className="h-4 w-4" aria-hidden="true" />
-              Practical Exams
-              <span className="rounded-full bg-muted-foreground/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
+            <TabsTrigger value="exams" className="min-h-11 min-w-0 flex-wrap gap-2 px-2 text-xs sm:text-sm">
+              <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Practical Exams</span>
+              <span className="shrink-0 rounded-full bg-muted-foreground/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
                 {practicalExams.length}
               </span>
             </TabsTrigger>
@@ -684,19 +671,12 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
             </Card>
 
             {provider ? (
-              <ProviderProfileForm
-                applicationId={application.id}
-                provider={provider}
-                professionName={professionName}
-                email={contact.email}
-                phone={contact.phone}
-                onDirtyChange={setIsProfileDirty}
-              />
+              <ProviderProfileSummary provider={provider} />
             ) : (
               <EmptyTabState
                 icon={UserRound}
                 title="No professional profile found"
-                description="This application does not have an editable provider profile."
+                description="The provider has not submitted professional profile information."
               />
             )}
           </TabsContent>

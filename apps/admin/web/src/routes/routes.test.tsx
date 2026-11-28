@@ -19,6 +19,7 @@ import { servicesRoutes } from './services.routes'
 import { bookingsRoutes } from './bookings.routes'
 import { staffRoutes } from './staff.routes'
 import { auditLogsRoutes } from './audit-logs.routes'
+import { profileRoutes } from './profile.routes'
 
 describe('Routes Architecture', () => {
   it('exports all dedicated feature route definitions', () => {
@@ -31,12 +32,14 @@ describe('Routes Architecture', () => {
     expect(bookingsRoutes).toBeDefined()
     expect(staffRoutes).toBeDefined()
     expect(auditLogsRoutes).toBeDefined()
+    expect(profileRoutes).toBeDefined()
   })
 
   it('contains valid centralized route path definitions', () => {
     expect(ROUTES.login).toBe('/login')
     expect(ROUTES.root).toBe('/')
     expect(ROUTES.dashboard).toBe('/dashboard')
+    expect(ROUTES.profile).toBe('/profile')
     expect(ROUTES.finance.root).toBe('/finance')
     expect(ROUTES.finance.balances).toBe('/finance/balances')
     expect(ROUTES.finance.ledger).toBe('/finance/ledger')

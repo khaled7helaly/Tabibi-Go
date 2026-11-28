@@ -40,6 +40,7 @@ import { servicesRoutes } from './services.routes'
 import { bookingsRoutes } from './bookings.routes'
 import { staffRoutes } from './staff.routes'
 import { auditLogsRoutes } from './audit-logs.routes'
+import { profileRoutes } from './profile.routes'
 
 // Re-export paths and feature routes for consumers
 export { ROUTES } from './paths'
@@ -52,6 +53,7 @@ export { servicesRoutes } from './services.routes'
 export { bookingsRoutes } from './bookings.routes'
 export { staffRoutes } from './staff.routes'
 export { auditLogsRoutes } from './audit-logs.routes'
+export { profileRoutes } from './profile.routes'
 
 const ADMIN_ROLES: StaffRole[] = ['owner', 'super-admin', 'admin']
 
@@ -111,6 +113,7 @@ export function AppRoutes() {
           {bookingsRoutes}
           {staffRoutes}
           {auditLogsRoutes}
+          {profileRoutes}
         </Route>
 
         {/* Catch-all fallback */}
