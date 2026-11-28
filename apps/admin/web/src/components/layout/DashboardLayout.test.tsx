@@ -1,5 +1,5 @@
 /**
- * src/components/layout/AdminLayout.test.tsx
+ * src/components/layout/DashboardLayout.test.tsx
  * ------------------------------------------------------------------
  * Shell behaviour: skip link, focus management and the sign-out action.
  */
@@ -13,14 +13,15 @@ import { renderWithAuth } from '@/test/utils'
 import type { AuthContextValue } from '@/contexts/AuthContext.types'
 import type { Staff } from '@/types/auth'
 
-import { AdminLayout } from './AdminLayout'
+import { DashboardLayout } from './DashboardLayout'
 
 const owner: Staff = {
-  _id: 'staff-1',
+  id: 'staff-1',
   name: 'Khaled',
   email: 'khaled@tabibigo.com',
   role: 'owner',
   permissions: [],
+  status: 'active',
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
   mfaEnabled: true,
@@ -30,7 +31,7 @@ function renderLayout(auth?: Partial<AuthContextValue>) {
   return renderWithAuth(
     <MemoryRouter>
       <Routes>
-        <Route path="/" element={<AdminLayout />}>
+        <Route path="/" element={<DashboardLayout />}>
           <Route index element={<h1>Dashboard</h1>} />
         </Route>
       </Routes>
@@ -39,7 +40,7 @@ function renderLayout(auth?: Partial<AuthContextValue>) {
   )
 }
 
-describe('AdminLayout', () => {
+describe('DashboardLayout', () => {
   it('exposes the skip link as the first focusable element, targeting the main region', async () => {
     const user = userEvent.setup()
     renderLayout()
@@ -58,8 +59,8 @@ describe('AdminLayout', () => {
   it('shows the signed-in staff member and their role label', () => {
     renderLayout({ user: owner, token: 'token' })
 
-    expect(screen.getByText('Khaled')).toBeInTheDocument()
-    expect(screen.getByText('Owner')).toBeInTheDocument()
+    expect(screen.getAllByText('Khaled')[0]).toBeInTheDocument()
+    expect(screen.getAllByText('Owner')[0]).toBeInTheDocument()
   })
 
   it('calls logout when the sign-out button is activated', async () => {

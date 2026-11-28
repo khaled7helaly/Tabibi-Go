@@ -14,7 +14,7 @@
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router'
 
-import { LoginForm } from './LoginForm'
+import { LoginPage } from './LoginPage'
 import { MfaVerifyForm } from './MfaVerifyForm'
 import { MfaEnrollForm } from './MfaEnrollForm'
 import { useAuth } from '@/hooks/useAuth'
@@ -82,11 +82,7 @@ export function AuthEntry() {
   if (screen === 'mfa-enroll') return <Centered><MfaEnrollForm /></Centered>
   if (screen === null) return <Navigate to="/" replace />
 
-  return (
-    <Centered>
-      <LoginForm />
-    </Centered>
-  )
+  return <LoginPage />
 }
 
 /** Alias kept for callers that prefer an explicit "protected route" name. */

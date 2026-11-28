@@ -1,5 +1,6 @@
 // A provider's professional profile, one per User (SCHEMA.md 4.5). Created and edited by the Client API.
-// The Admin API writes only isApproved (when the application is approved) and balance (only with a ledger entry).
+// The Admin API may update whitelisted professional fields and set isApproved on application approval.
+// Balance changes only through the ledger service, together with a ledger entry.
 
 const mongoose = require('mongoose');
 

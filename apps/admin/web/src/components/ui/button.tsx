@@ -1,7 +1,7 @@
 /**
  * src/components/ui/button.tsx
  * ------------------------------------------------------------------
- * Button component using shadcn/ui pattern.
+ * Button component using shadcn/ui pattern (CVA variants + Radix Slot).
  */
 
 import * as React from 'react'
@@ -26,7 +26,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       />
     )
-  }
+  },
 )
 Button.displayName = 'Button'
 

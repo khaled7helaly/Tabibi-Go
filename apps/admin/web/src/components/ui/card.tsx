@@ -1,11 +1,9 @@
-/**
- * src/components/ui/card.tsx
- * ------------------------------------------------------------------
- * Card component using shadcn/ui pattern.
- */
+"use client"
 
-import * as React from 'react'
-import { cn } from '@/lib/utils'
+import * as React from "react"
+import { Slot } from "@radix-ui/react-slot"
+
+import { cn } from "@/lib/utils"
 
 const Card = React.forwardRef<
   HTMLDivElement,
@@ -14,13 +12,13 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'rounded-lg border bg-card text-card-foreground shadow-sm',
+      "rounded-xl border bg-card text-card-foreground shadow-sm",
       className
     )}
     {...props}
   />
 ))
-Card.displayName = 'Card'
+Card.displayName = "Card"
 
 const CardHeader = React.forwardRef<
   HTMLDivElement,
@@ -29,32 +27,34 @@ const CardHeader = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'flex flex-col space-y-1.5 p-6 pb-0',
+      "flex flex-col space-y-1.5 p-6",
       className
     )}
     {...props}
   />
 ))
-CardHeader.displayName = 'CardHeader'
+CardHeader.displayName = "CardHeader"
 
-type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & {
-  /**
-   * Heading level to render. Defaults to `h3` because a card title normally sits
-   * beneath a page-level heading. Pass `h1` when the card title *is* the page's
-   * main heading (e.g. the standalone sign-in / two-factor screens).
-   */
-  as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
-}
-
-const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
-  ({ className, as = 'h3', ...props }, ref) =>
-    React.createElement(as, {
-      ref,
-      className: cn('font-bold text-card-foreground', className),
-      ...props,
-    })
-)
-CardTitle.displayName = 'CardTitle'
+const CardTitle = React.forwardRef<
+  HTMLHeadingElement,
+  React.HTMLAttributes<HTMLHeadingElement> & {
+    asChild?: boolean
+    level?: 1 | 2 | 3 | 4 | 5 | 6
+  }
+>(({ className, asChild = false, level = 3, ...props }, ref) => {
+  const Comp = asChild ? Slot : `h${level}`
+  return (
+    <Comp
+      ref={ref}
+      className={cn(
+        "font-semibold leading-none tracking-tight",
+        className
+      )}
+      {...props}
+    />
+  )
+})
+CardTitle.displayName = "CardTitle"
 
 const CardDescription = React.forwardRef<
   HTMLParagraphElement,
@@ -62,19 +62,19 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-sm text-muted-foreground', className)}
+    className={cn("text-sm text-muted-foreground", className)}
     {...props}
   />
 ))
-CardDescription.displayName = 'CardDescription'
+CardDescription.displayName = "CardDescription"
 
 const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn('p-6 pt-0', className)} {...props} />
+  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
 ))
-CardContent.displayName = 'CardContent'
+CardContent.displayName = "CardContent"
 
 const CardFooter = React.forwardRef<
   HTMLDivElement,
@@ -82,17 +82,17 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn('flex items-center p-6 pt-0', className)}
+    className={cn("flex items-center p-6 pt-0 space-y-2", className)}
     {...props}
   />
 ))
-CardFooter.displayName = 'CardFooter'
+CardFooter.displayName = "CardFooter"
 
 export {
   Card,
   CardHeader,
-  CardFooter,
   CardTitle,
   CardDescription,
   CardContent,
+  CardFooter,
 }

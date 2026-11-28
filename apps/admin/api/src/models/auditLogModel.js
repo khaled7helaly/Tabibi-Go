@@ -26,6 +26,7 @@ const auditLogSchema = new mongoose.Schema(
       previousPermissions: { type: [String], default: undefined },
       status: String, // the new status of an application or document
       previousStatus: String,
+      fields: { type: [String], default: undefined }, // changed field names only, never profile values
       reason: String, // why it was rejected
       documentType: String,
       result: String, // interview / practical exam result

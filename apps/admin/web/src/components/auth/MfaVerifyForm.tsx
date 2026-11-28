@@ -125,7 +125,7 @@ export function MfaVerifyForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle as="h1" className="flex items-center gap-2 text-2xl">
+        <CardTitle level={1} className="flex items-center gap-2 text-2xl">
           <KeyRound className="h-6 w-6" />
           Two-factor authentication
         </CardTitle>
