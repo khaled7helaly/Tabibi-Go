@@ -12,6 +12,18 @@
  * ------------------------------------------------------------------
  */
 
+:root {
+  /* The shared motion scale (guarded by motion-scale.test.ts):
+     fast = hover/color micro-transitions, med = entrances and small moves,
+     slow = layout moves, glide = the sidebar expand/collapse track (400ms so the
+     width change reads as a deliberate glide, not a snap), ease = warm settle. */
+  --motion-fast: 150ms;
+  --motion-med: 240ms;
+  --motion-slow: 300ms;
+  --motion-glide: 400ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -22,4 +34,291 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Headings: Sora display for Latin, IBM Plex Sans Arabic for Arabic */
+h1, h2, h3 { font-family: var(--font-heading); }
+h1 { font-size: 28px; line-height: 34px; letter-spacing: -0.5px; font-weight: 700; }
+
+/* Smooth motion (standing decision): gentle page entry on navigation and language
+   switch, and soft color transitions when the theme flips. Reduced-motion users
+   get none of it (motion-safe / media guard). */
+@keyframes tabibi-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tabibi-page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* One calm icon scale (src/lib/icon.ts): thin stroke everywhere, sizes guarded
+   by icon-scale.test.ts. */
+svg.lucide { stroke-width: 1.5; }
+
+/* Chrome/Edge autofill paints text fields white regardless of theme; that made
+   the password eye toggle and field icons unreadable in dark mode. Keep the
+   autofill fill on the theme tokens instead. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 60px var(--background) inset;
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+}
+
+/* Every control eases its hover/press so hovers start instantly and settle softly
+   (same feel as the previous admin design).
+   p28: this rule lives in @layer components on purpose. Unlayered it beat every
+   Tailwind transition-* utility on links and buttons (utilities are layered),
+   which froze the sidebar nav padding/gap glide and the brand box resize -
+   the sidebar collapse snapped instead of gliding. In the components layer the
+   utilities win where they are set, and this remains the default everywhere
+   else. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    button, [role="button"], a[href], select, input, textarea {
+      transition-property: color, background-color, border-color, box-shadow, opacity, transform, translate, scale;
+      transition-duration: var(--motion-fast);
+      transition-timing-function: var(--motion-ease);
+    }
+  }
+}
+
+/* p28: subtle press feedback - a 1px sink while the mouse/finger is held.
+   transform (not scale: press scaling stays banned) composes with the
+   translate/rotate/scale properties Tailwind v4 utilities use, so nothing
+   else is disturbed. Reduced-motion users keep an instant press. */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active,
+  a[href]:active {
+    transform: translateY(1px);
+  }
+}
+
+/* Table rows fade in with a short stagger, so tab/filter switches and fresh data
+   appear softly instead of snapping in. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes tabibi-row-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  tbody tr { animation: tabibi-row-in var(--motion-med) var(--motion-ease) both; }
+  tbody tr:nth-child(2) { animation-delay: 15ms; }
+  tbody tr:nth-child(3) { animation-delay: 30ms; }
+  tbody tr:nth-child(4) { animation-delay: 45ms; }
+  tbody tr:nth-child(5) { animation-delay: 60ms; }
+  tbody tr:nth-child(n+6) { animation-delay: 75ms; }
+}
+
+/* Links in prose get a clean underline hover. */
+a[href]:not([class]) { text-decoration: none; }
+a[href]:hover { text-decoration-color: currentColor; }
+/* Same layering story as the control rule above: unlayered, this shorthand
+   silently replaced the sidebar rail's transition-[width] utility, so the rail
+   snapped between 256px and 64px instead of gliding. In the components layer
+   the rail's own width/transform utilities win; body/header (no utilities)
+   keep this soft color fade. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    body, header, aside { transition: background-color 200ms ease-out, border-color 200ms ease-out, color 200ms ease-out; }
+  }
+}
+
+/* Softer icon strokes (standing request, tightened p23): lucide ships 2px; 1.25px
+   with explicit round caps/joins reads calm and rounded instead of sharp.
+   One rule covers every lucide icon in the console. */
+svg.lucide { stroke-width: 1px; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Warm theme/language switches (same feel as the previous admin design):
+   the whole screen cross-fades as one picture via the View Transitions API;
+   browsers without it get a slower color fade / soft content fade instead. */
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition: background-color 450ms ease, color 450ms ease, border-color 450ms ease, fill 450ms ease, stroke 450ms ease, box-shadow 450ms ease, outline-color 450ms ease !important;
+}
+html.vt-theme::view-transition-old(root),
+html.vt-theme::view-transition-new(root) {
+  animation-duration: 550ms;
+  animation-timing-function: ease-in-out;
+}
+html.vt-lang::view-transition-old(root),
+html.vt-lang::view-transition-new(root) {
+  animation-duration: 480ms;
+  animation-timing-function: ease-in-out;
+}
+@keyframes lang-fade {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+html.lang-fade #root {
+  animation: lang-fade 450ms ease-out both;
+}
+h2, h3 { font-size: 20px; line-height: 28px; letter-spacing: -0.2px; font-weight: 700; }
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3,
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { font-family: var(--font-arabic); letter-spacing: normal; }
+
+/* Harmony between the dark teal top and the light content: the content area
+   fades from the neutral background into the brand tint, and cards carry the
+   same soft gradient (white to the brand tint) instead of one flat color. */
+/* Visible dark-teal hero fade: the top of the page continues the topbar teal
+   and melts into the light content, so header and content read as one surface.
+   Page titles sit on the dark part, so they take the light tint colors. */
+.tabibi-content {
+  background: linear-gradient(180deg,
+    #072027 0px,
+    #0C2A32 90px,
+    #29525C 210px,
+    #5D8891 340px,
+    #A9C9CE 470px,
+    #E3EFF0 600px,
+    #F8FAFA 740px);
+}
+.dark .tabibi-content {
+  background: linear-gradient(180deg,
+    #072027 0px,
+    #0A2329 220px,
+    var(--background) 560px);
+}
+/* The rail shares the Home backdrop gradient exactly - same colors, direction
+   and px progression - so sidebar and content read as one continuous surface
+   (both start at the viewport top). Its upper stops are dark brand teal, so
+   elements there use the page's on-dark tints (see Sidebar.tsx). Dark mode
+   keeps the flat deep tone. */
+/* p32: the light rail keeps a vertical gradient, but every stop now stays in
+   the dark brand-teal range. The old stops faded to near-white at 740px, so
+   mid/lower nav labels (dark teal text) lost all contrast against the mid
+   stops; with the whole rail dark, one label color (#EAF3F1, same as the top
+   items) reads evenly from logo to bottom block. Worst stop (#215862) still
+   contrasts ~6.9:1 with the label tint. Hover pill and active mint unchanged. */
+.tabibi-sidebar {
+  background: linear-gradient(180deg,
+    #072027 0px,
+    #0C2A32 90px,
+    #29525C 210px,
+    #5D8891 340px,
+    #A9C9CE 470px,
+    #E3EFF0 600px,
+    #F8FAFA 740px);
+}
+.dark .tabibi-sidebar {
+  background: #072027;
+}
+.tabibi-content main h1 {
+  color: #EAF3F1;
+}
+.dark .tabibi-content main h1 {
+  color: #EAF3F1;
+}
+.tabibi-content main h1 + p {
+  color: #A8CDD2;
+}
+[data-slot="card"] {
+  background-image: linear-gradient(180deg, #FFFFFF 0%, #F3F8F9 100%);
+}
+.dark [data-slot="card"] {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 100%);
+}
+
+/* Sonner richColors defaults fail WCAG AA (4.5:1) on their tinted backgrounds */
+/* !important: Sonner's richColors selectors are more specific; its toast backgrounds
+   stay the light tints in both themes, so one set of dark-on-tint colors serves both. */
+/* Toast surfaces keep their light tints in BOTH themes, so the dark-on-tint
+   text always reads AA and the toasts look identical in light and dark mode. */
+[data-sonner-toast][data-type='success'] { background: #DCFCE7 !important; border-color: #86EFAC !important; }
+[data-sonner-toast][data-type='error'] { background: #FEE2E2 !important; border-color: #FCA5A5 !important; }
+[data-sonner-toast][data-type='warning'] { background: #FEF3C7 !important; border-color: #FCD34D !important; }
+[data-sonner-toast][data-type='info'] { background: #DBEAFE !important; border-color: #93C5FD !important; }
+[data-sonner-toast][data-type='success'] [data-title] { color: #14532D !important; }
+[data-sonner-toast][data-type='error'] [data-title] { color: #7F1D1D !important; }
+[data-sonner-toast][data-type='warning'] [data-title] { color: #7C2D12 !important; }
+[data-sonner-toast][data-type='info'] [data-title] { color: #1E40AF !important; }
+[data-sonner-toast][data-type='success'] [data-description] { color: #166534 !important; }
+[data-sonner-toast][data-type='error'] [data-description] { color: #991B1B !important; }
+[data-sonner-toast][data-type='warning'] [data-description] { color: #9A3412 !important; }
+[data-sonner-toast][data-type='info'] [data-description] { color: #1E3A8A !important; }
+[data-sonner-toast] [data-close-button] { color: currentColor !important; }
+
+/* ---- p17: professional motion & polish (ported from the previous admin design) ---- */
+
+/* Smooth in-page and anchor scrolling (reduced-motion users keep instant
+   jumps); no bounce chaining past the page edge; a stable gutter so the
+   content never shifts sideways when the scrollbar appears between pages. */
+html {
+  overscroll-behavior-y: none;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #A8CDD2 transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  /* p31: inner scroll regions glide the same way the page does: the sidebar
+     rail (desktop aside and mobile drawer) plus any region opted in with the
+     tabibi-scroll class. Reduced-motion users keep instant jumps. */
+  .tabibi-sidebar nav,
+  .tabibi-scroll { scroll-behavior: smooth; }
+}
+html.dark { scrollbar-color: #1F4E56 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #A8CDD2;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: #55E6AE; background-clip: padding-box; }
+.dark ::-webkit-scrollbar-thumb { background: #1F4E56; background-clip: padding-box; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #2F8A78; background-clip: padding-box; }
+
+/* p28 sidebar scrolling: the rail never scrolls sideways (while the collapse
+   glide animates, labels could momentarily exceed the shrinking width and flash
+   a horizontal bar - clipped now), and its vertical scroll keeps working for
+   wheel/touch/keyboard while the bar itself stays invisible. */
+/* p32: the rail's own scrolling feels smoother still - wheel/touch scroll
+   stays inside the rail instead of chaining into the page at the top/bottom
+   edge (that hand-off read as a jolt), and keyboard/focus scrolling lands
+   8px clear of the edge instead of slamming against it. Look and hover are
+   unchanged; scroll-behavior: smooth on this nav came in p31. */
+.tabibi-sidebar nav { overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; scroll-padding-block: 8px; }
+.tabibi-sidebar nav::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* Page to page: only the content area cross-fades - the old page sinks out while the
+   new one rises in; the header and rail stay still (same recipe as the previous design). */
+/* p28: the old page leaves in 220ms while the new one rises over 440ms (90ms
+   in) - slow enough to read as a gentle fade/slide, fast enough to stay snappy. */
+@keyframes vt-page-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes vt-page-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+html.vt-nav main { view-transition-name: page; }
+/* Only the page area cross-fades on navigation; the root snapshot stays still
+   so the sidebar and topbar never double-fade (which read as a harsh blink). */
+html.vt-nav::view-transition-old(root),
+html.vt-nav::view-transition-new(root) { animation: none; }
+html.vt-nav::view-transition-old(page) { animation: vt-page-out 220ms cubic-bezier(0.4, 0, 1, 1) both; }
+html.vt-nav::view-transition-new(page) { animation: vt-page-in 440ms var(--motion-ease) 90ms both; }
+
+/* A page that was just animated in by the navigation view transition skips its own
+   entry animation for that mount, so it never plays twice. */
+.page-enter-skip { animation: none !important; }
+
+/* Dialogs, menus and listboxes open softly instead of popping in. The
+   keyframes live here so every popup shares one feel; the components opt in
+   with motion-safe data-open/data-closed animation classes (p32 - before that
+   an unlayered [role=...] rule forced one animation on every dialog/listbox,
+   clobbered the component-level utilities, and left closing with no exit
+   transition at all, which read as sharp). */
+@keyframes tabibi-dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes tabibi-dialog-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(4px) scale(0.98); } }
+/* p33: menus grow out of the trigger with a longer, softer travel (8px + 4%
+   scale over 300ms ease-out) and settle back with a 200ms close - the p32
+   240ms/4px version still read as a snap. Durations are set on the components
+   (--motion-slow in / --motion-fast-ish 200 out); the origin var comes from
+   Radix so the menu visibly grows from its trigger, not from center. */
+@keyframes tabibi-menu-in { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes tabibi-menu-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+
+/* Table text sits optically centered in its row. */
+th, td { vertical-align: middle; }
+
+/* ── Top bar gradient (p23 rebrand) ───────────────────────────────────────
+   Colors sampled from the approved reference: base #072027, darker edge
+   #04161B, soft glow #354950. Navbar only; the rest of the console keeps the
+   token-driven surfaces. */
+.tabibi-topbar {
+  background:
+    radial-gradient(120% 220% at 50% -80%, rgba(53, 73, 80, 0.9) 0%, rgba(7, 32, 39, 0) 60%),
+    linear-gradient(90deg, #04161B 0%, #072027 45%, #072027 60%, #0B2A31 100%);
 }

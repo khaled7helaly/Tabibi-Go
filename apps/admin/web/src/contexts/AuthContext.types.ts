@@ -22,6 +22,13 @@ export interface AuthContextValue extends AuthState {
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
   /**
+   * PATCH /auth/change-password for the signed-in staff member (self only).
+   * On success the context adopts the fresh session the backend returns (every
+   * other device is signed out server-side). Throws an Error with the server's
+   * own message on failure.
+   */
+  changePassword: (currentPassword: string, newPassword: string, newPasswordConfirm: string) => Promise<void>
+  /**
    * Completes the second login step. Pass exactly one of `code` (6-digit TOTP) or `recoveryCode`.
    */
   verifyMfa: (payload: { code?: string; recoveryCode?: string }) => Promise<void>

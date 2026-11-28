@@ -90,6 +90,11 @@ export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth,
   tagTypes: TAG_TYPES,
+  // Keep unused query data for five minutes: navigating back to a page shows the
+  // cached data instantly instead of a blank wait. Mutations still invalidate their
+  // tags, so anything changed HERE refetches immediately; a change made by someone
+  // else surfaces on the next visit after the entry is dropped (five minutes at most).
+  keepUnusedDataFor: 300,
   // Endpoints are injected per feature so this file never grows into a monolith.
   endpoints: () => ({}),
 })

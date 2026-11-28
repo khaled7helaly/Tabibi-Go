@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AlertCircle, AlertTriangle, Clock, Copy, CopyCheck, KeyRound, Loader, ShieldCheck } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 
@@ -46,6 +47,7 @@ export function MfaEnrollForm() {
     mfaEnrollComplete,
     enrollError,
   } = useAuth()
+  const { t } = useTranslation()
 
   const [code, setCode] = useState('')
   const [localError, setLocalError] = useState<string | null>(null)
@@ -91,7 +93,7 @@ export function MfaEnrollForm() {
     event.preventDefault()
     if (isLoading || expired) return
     if (!/^\d{6}$/.test(code)) {
-      setLocalError('Enter the 6-digit code shown in your authenticator app')
+      setLocalError(t('mfa.errorEnrollCode'))
       return
     }
     await confirmMfaEnrollment(code)
@@ -104,24 +106,23 @@ export function MfaEnrollForm() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle as="h1" className="flex items-center gap-2 text-2xl">
-            <ShieldCheck className="h-6 w-6 text-success-foreground" />
-            Two-factor enabled
+            <ShieldCheck className="h-5 w-5 text-success-foreground" />
+            {t('mfa.enabledTitle')}
           </CardTitle>
-          <CardDescription>Save your recovery codes — they are shown only once</CardDescription>
+          <CardDescription>{t('mfa.enabledDesc')}</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4">
           <div className="flex items-start gap-2 rounded-md border border-warning/50 bg-warning p-4 text-sm text-warning-foreground">
             <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
             <p>
-              <strong>Important:</strong> each code can be used once to sign in if you lose your
-              authenticator device. Store them somewhere safe.
+              <strong>{t('mfa.codesWarningTitle')}</strong> {t('mfa.codesWarningBody')}
             </p>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Recovery codes</Label>
+              <Label>{t('mfa.recoveryCodesLabel')}</Label>
               <Button
                 type="button"
                 size="sm"
@@ -129,7 +130,7 @@ export function MfaEnrollForm() {
                 onClick={() => copy(recoveryCodes.join('\n'), 'codes')}
               >
                 {copied === 'codes' ? <CopyCheck className="h-4 w-4 text-success-foreground" /> : <Copy className="h-4 w-4" />}
-                Copy all
+                {t('mfa.copyAll')}
               </Button>
             </div>
             <div className="grid gap-2">
@@ -147,7 +148,7 @@ export function MfaEnrollForm() {
 
         <CardFooter>
           <Button className="w-full" onClick={clearMfaEnrollState}>
-            Continue to dashboard
+            {t('mfa.continueToDashboard')}
           </Button>
         </CardFooter>
       </Card>
@@ -161,20 +162,17 @@ export function MfaEnrollForm() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle as="h1" className="flex items-center gap-2 text-2xl text-destructive">
-            <AlertCircle className="h-6 w-6" />
-            Setup expired
+            <AlertCircle className="h-5 w-5" />
+            {t('mfa.setupExpiredTitle')}
           </CardTitle>
-          <CardDescription>The 10-minute enrollment window has closed</CardDescription>
+          <CardDescription>{t('mfa.setupExpiredDesc')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">
-            For security reasons the setup key is no longer valid. Please sign in again to restart
-            two-factor enrollment.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('mfa.setupExpiredBody')}</p>
         </CardContent>
         <CardFooter>
           <Button variant="outline" className="w-full" onClick={clearMfaState}>
-            Back to sign in
+            {t('mfa.backToSignIn')}
           </Button>
         </CardFooter>
       </Card>
@@ -187,11 +185,11 @@ export function MfaEnrollForm() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle as="h1" className="flex items-center gap-2 text-2xl">
-          <KeyRound className="h-6 w-6" />
-          Set up two-factor authentication
+          <KeyRound className="h-5 w-5" />
+          {t('mfa.enrollTitle')}
         </CardTitle>
         <CardDescription className="flex items-center justify-between">
-          <span>Scan the QR code with Google Authenticator</span>
+          <span>{t('mfa.scanWithApp')}</span>
           <span className="flex items-center gap-1 font-mono text-sm tabular-nums">
             <Clock className="h-3.5 w-3.5" />
             {formatTimeLeft(timeLeft)}
@@ -202,15 +200,15 @@ export function MfaEnrollForm() {
       <CardContent className="space-y-6">
         {loadingKey && (
           <div className="flex items-center justify-center py-8">
-            <Loader className="h-8 w-8 animate-spin text-primary" />
-            <span className="sr-only">Preparing your setup key…</span>
+            <Loader className="h-5 w-5 animate-spin text-primary" />
+            <span className="sr-only">{t('mfa.preparingKey')}</span>
           </div>
         )}
 
         {message && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+            className="flex items-start gap-2 rounded-md border border-[#FECACA] bg-[#FEE2E2] p-3 text-sm text-[#7F1D1D] dark:border-[#7F1D1D] dark:bg-[#7F1D1D]/30 dark:text-[#FECACA]"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
             <span>{message}</span>
@@ -219,33 +217,31 @@ export function MfaEnrollForm() {
 
         {otpauthUrl && (
           <div className="space-y-3 text-center">
-            <Label>Scan QR code</Label>
+            <Label>{t('mfa.scanQrLabel')}</Label>
             <div className="inline-block rounded-lg bg-white p-4">
               <QRCodeSVG value={otpauthUrl} size={192} level="M" marginSize={0} bgColor="#ffffff" fgColor="#000000" />
             </div>
-            <p className="text-xs text-muted-foreground">
-              Open Google Authenticator, tap +, and scan this code.
-            </p>
+            <p className="text-xs text-muted-foreground">{t('mfa.scanQrHint')}</p>
           </div>
         )}
 
         {secret && (
           <div className="space-y-2">
-            <Label htmlFor="manual-key">Or enter this setup key manually</Label>
+            <Label htmlFor="manual-key">{t('mfa.manualKeyLabel')}</Label>
             <div className="flex items-center gap-2">
               <Input
                 id="manual-key"
                 value={secret}
                 readOnly
                 className="flex-1 font-mono text-sm tracking-wider"
-                aria-label="Two-factor setup key for manual entry"
+                aria-label={t('mfa.manualKeyAria')}
               />
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
                 onClick={() => copy(secret, 'secret')}
-                aria-label={copied === 'secret' ? 'Copied' : 'Copy setup key'}
+                aria-label={copied === 'secret' ? t('mfa.copied') : t('mfa.copyKey')}
               >
                 {copied === 'secret' ? <CopyCheck className="h-4 w-4 text-success-foreground" /> : <Copy className="h-4 w-4" />}
               </Button>
@@ -256,7 +252,7 @@ export function MfaEnrollForm() {
         {(otpauthUrl || secret) && (
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="code">Enter the 6-digit code from the app</Label>
+              <Label htmlFor="code">{t('mfa.codeLabel')}</Label>
               <Input
                 id="code"
                 type="text"
@@ -272,17 +268,17 @@ export function MfaEnrollForm() {
                 placeholder="000000"
                 className="text-center font-mono text-lg tracking-[0.3em]"
               />
-              <p className="text-xs text-muted-foreground">The code refreshes every 30 seconds.</p>
+              <p className="text-xs text-muted-foreground">{t('mfa.codeHint')}</p>
             </div>
 
             <Button type="submit" className="w-full" disabled={isLoading || code.length !== 6}>
               {isLoading ? (
                 <>
                   <Loader className="mr-2 h-4 w-4 animate-spin" />
-                  Verifying…
+                  {t('mfa.verifying')}
                 </>
               ) : (
-                'Enable two-factor authentication'
+                t('mfa.enableAction')
               )}
             </Button>
           </form>
@@ -291,10 +287,10 @@ export function MfaEnrollForm() {
 
       <CardFooter className="justify-between border-t pt-4">
         <Button type="button" variant="ghost" size="sm" onClick={handleNewKey} disabled={isLoading}>
-          New setup key
+          {t('mfa.newKey')}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={clearMfaState} disabled={isLoading}>
-          Back to sign in
+          {t('mfa.backToSignIn')}
         </Button>
       </CardFooter>
     </Card>

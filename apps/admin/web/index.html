@@ -4,7 +4,33 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>web</title>
+    <!-- Admin console behind authentication: it must not be indexed. The title,
+         description and Open Graph tags below are what a reviewer sees when the
+         link is shared; the pages themselves require sign-in. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Tabibi Go Admin Console - operations dashboard for the Tabibi Go home-care platform: providers, patients, services, bookings, balance and staff." />
+    <meta name="theme-color" content="#072027" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tabibi Go Admin" />
+    <meta property="og:title" content="Tabibi Go - Admin Console" />
+    <meta property="og:description" content="Operations dashboard for the Tabibi Go home-care platform." />
+    <meta property="og:image" content="/brand/tabibigo-wordmark.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Tabibi Go - Admin Console · p34</title>
+    <script>
+      try {
+        if (localStorage.getItem('tabibi-admin-theme') === 'dark') document.documentElement.classList.add('dark')
+      } catch (e) { /* private mode: default to light */ }
+      // Build marker (not part of the UI): proves which patch build is being
+      // served - check the tab title or run `window.__TABIBI_BUILD` in the console.
+      window.__TABIBI_BUILD = 'p34'
+      console.info('[TabibiGo] admin build p34 (2026-11-28)')
+    </script>
   </head>
   <body>
     <div id="root"></div>

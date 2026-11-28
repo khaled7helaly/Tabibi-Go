@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AlertCircle, KeyRound, Loader, ShieldCheck, Timer } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -25,6 +26,15 @@ import { useAuth } from '@/hooks/useAuth'
 const CODE_LENGTH = 6
 const CHALLENGE_SECONDS = 300 // MFA.challengeMinutes = 5
 
+// Arabic keyboards produce Arabic-Indic digits (٠١٢٣...) and some layouts the extended
+// Persian range (۰۱۲۳...): normalize both to ASCII before the digit filter, otherwise
+// the boxes stay empty and the focus never advances.
+function toAsciiDigits(value: string): string {
+  return value
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+}
+
 function formatTime(seconds: number) {
   const mins = Math.floor(seconds / 60)
   const secs = seconds % 60
@@ -32,6 +42,7 @@ function formatTime(seconds: number) {
 }
 
 export function MfaVerifyForm() {
+  const { t } = useTranslation()
   const { verifyMfa, isLoading, error, clearMfaState } = useAuth()
 
   const [mode, setMode] = useState<'totp' | 'recovery'>('totp')
@@ -61,7 +72,7 @@ export function MfaVerifyForm() {
   }
 
   const handleChange = (index: number, raw: string) => {
-    const value = raw.replace(/\D/g, '')
+    const value = toAsciiDigits(raw).replace(/\D/g, '')
     if (!value) {
       setDigit(index, '')
       return
@@ -83,7 +94,7 @@ export function MfaVerifyForm() {
   }
 
   const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
-    const text = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, CODE_LENGTH)
+    const text = toAsciiDigits(event.clipboardData.getData('text')).replace(/\D/g, '').slice(0, CODE_LENGTH)
     if (!text) return
     event.preventDefault()
     const next = Array<string>(CODE_LENGTH).fill('')
@@ -108,14 +119,14 @@ export function MfaVerifyForm() {
     if (mode === 'totp') {
       const code = digits.join('')
       if (!/^\d{6}$/.test(code)) {
-        setLocalError('Enter the 6-digit code from your authenticator app')
+        setLocalError(t('mfa.errorTotp'))
         return
       }
       await verifyMfa({ code })
     } else {
       const value = recoveryCode.trim()
       if (value.length < 6) {
-        setLocalError('Enter one of the recovery codes you saved earlier')
+        setLocalError(t('mfa.errorRecovery'))
         return
       }
       await verifyMfa({ recoveryCode: value })
@@ -126,13 +137,11 @@ export function MfaVerifyForm() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle as="h1" className="flex items-center gap-2 text-2xl">
-          <KeyRound className="h-6 w-6" />
-          Two-factor authentication
+          <KeyRound className="h-5 w-5" />
+          {t('mfa.verifyTitle')}
         </CardTitle>
         <CardDescription>
-          {mode === 'totp'
-            ? 'Enter the 6-digit code from your authenticator app to finish signing in'
-            : 'Enter one of the recovery codes you saved when you enabled two-factor authentication'}
+          {mode === 'totp' ? t('mfa.verifyDescTotp') : t('mfa.verifyDescRecovery')}
         </CardDescription>
       </CardHeader>
 
@@ -141,7 +150,7 @@ export function MfaVerifyForm() {
           <div className="mb-6 flex items-center justify-center gap-2">
             <Timer className="h-4 w-4 text-muted-foreground" />
             <span className={`text-sm font-medium ${timeLeft <= 60 ? 'text-destructive' : 'text-muted-foreground'}`}>
-              Code expires in {formatTime(timeLeft)}
+              {t('mfa.codeExpiresIn', { time: formatTime(timeLeft) })}
             </span>
           </div>
         )}
@@ -150,13 +159,13 @@ export function MfaVerifyForm() {
           <div className="space-y-4 text-center">
             <div
               role="alert"
-              className="flex items-start justify-center gap-2 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+              className="flex items-start justify-center gap-2 rounded-md border border-[#FECACA] bg-[#FEE2E2] p-3 text-sm text-[#7F1D1D] dark:border-[#7F1D1D] dark:bg-[#7F1D1D]/30 dark:text-[#FECACA]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-              <span>This verification session has expired for security reasons. Please sign in again.</span>
+              <span>{t('mfa.sessionExpired')}</span>
             </div>
             <Button className="w-full" onClick={clearMfaState}>
-              Back to sign in
+              {t('mfa.backToSignIn')}
             </Button>
           </div>
         ) : (
@@ -164,7 +173,7 @@ export function MfaVerifyForm() {
             {message && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+                className="flex items-start gap-2 rounded-md border border-[#FECACA] bg-[#FEE2E2] p-3 text-sm text-[#7F1D1D] dark:border-[#7F1D1D] dark:bg-[#7F1D1D]/30 dark:text-[#FECACA]"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
                 <span>{message}</span>
@@ -172,7 +181,9 @@ export function MfaVerifyForm() {
             )}
 
             {mode === 'totp' ? (
-              <div className="flex justify-center gap-2">
+              // Always LTR: the code is typed and assembled left to right, also on the Arabic (RTL)
+              // login page. Without this, box order flips and the first typed digit lands in the last box.
+              <div className="flex justify-center gap-2" dir="ltr">
                 {digits.map((digit, index) => (
                   <Input
                     key={index}
@@ -188,14 +199,14 @@ export function MfaVerifyForm() {
                     onKeyDown={(event) => handleKeyDown(index, event)}
                     onPaste={handlePaste}
                     disabled={isLoading}
-                    aria-label={`Digit ${index + 1}`}
+                    aria-label={t('mfa.digitLabel', { n: index + 1 })}
                     className="h-12 w-12 text-center text-xl font-bold tracking-wider"
                   />
                 ))}
               </div>
             ) : (
               <div className="space-y-2">
-                <Label htmlFor="recoveryCode">Recovery code</Label>
+                <Label htmlFor="recoveryCode">{t('mfa.recoveryCodeLabel')}</Label>
                 <Input
                   id="recoveryCode"
                   type="text"
@@ -217,12 +228,12 @@ export function MfaVerifyForm() {
               {isLoading ? (
                 <>
                   <Loader className="mr-2 h-4 w-4 animate-spin" />
-                  Verifying…
+                  {t('mfa.verifying')}
                 </>
               ) : (
                 <>
                   <ShieldCheck className="mr-2 h-4 w-4" />
-                  Verify
+                  {t('mfa.verify')}
                 </>
               )}
             </Button>
@@ -234,7 +245,7 @@ export function MfaVerifyForm() {
                 onClick={() => switchMode(mode === 'totp' ? 'recovery' : 'totp')}
                 disabled={isLoading}
               >
-                {mode === 'totp' ? 'Use a recovery code' : 'Use an authenticator code'}
+                {mode === 'totp' ? t('mfa.useRecovery') : t('mfa.useTotp')}
               </button>
               <button
                 type="button"
@@ -242,7 +253,7 @@ export function MfaVerifyForm() {
                 onClick={clearMfaState}
                 disabled={isLoading}
               >
-                Back to sign in
+                {t('mfa.backToSignIn')}
               </button>
             </div>
           </form>

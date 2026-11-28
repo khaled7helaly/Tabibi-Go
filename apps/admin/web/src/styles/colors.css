@@ -11,9 +11,9 @@
  * | Deep Teal         | #2D6975   | Secondary elements and surfaces              |
  * | Brand Dark        | #072027   | Dark theme background, primary dark surfaces |
  * | Soft Mint         | #C3D9D7   | Accents and supporting elements              |
- * | Light Background  | #F2F8F7   | Light theme supporting backgrounds           |
+ * | Light Background  | #F3F8F9   | Light theme supporting backgrounds           |
  * | Off White         | #F9FAFC   | Main light surfaces and cards                |
- * | Pale Mint         | #EAF3F1   | Subtle backgrounds and selected states       |
+ * | Pale Mint         | #EDF4F4   | Subtle backgrounds and selected states       |
  * | Muted Text        | #55777B   | Secondary visual elements (WCAG AA compliant)                    |
  * | Border            | #DCE8E7   | Borders and dividers                         |
  *
@@ -36,32 +36,32 @@
 
 :root {
   /* ── Background System ────────────────────────────────────────── */
-  --background: #F2F8F7;           /* Light Background - main application background */
-  --card: #F9FAFC;                 /* Off White - cards and panels */
-  --popover: #F9FAFC;             /* Off White - popover backgrounds */
+  --background: #E9F2F3;           /* Light Background - main application background */
+  --card: #D7ECEF;                 /* Soft Mint - cards and panels (Stitch surface-container) */
+  --popover: #FFFFFF;             /* Off White - popover backgrounds */
   --popover-foreground: #072027;  /* Brand Dark - text on light surfaces */
 
   /* Light theme supporting sections */
-  --muted: #F2F8F7;               /* Light Background */
-  --accent: #C3D9D7;              /* Soft Mint - accents */
-  --secondary: #EAF3F1;           /* Pale Mint - subtle backgrounds */
+  --muted: #E9F2F3;               /* Light Background */
+  --accent: #D7ECEF;              /* Soft Mint - accents */
+  --secondary: #D7ECEF;           /* Pale Mint - subtle backgrounds */
 
   /* ── Text Colors ──────────────────────────────────────────────── */
   --foreground: #072027;          /* Brand Dark - primary text */
   --card-foreground: #072027;    /* Brand Dark - card text */
-  --muted-foreground: #55777B;    /* Muted Teal (adjusted for WCAG AA on light) */
-  --secondary-foreground: #2D6975; /* Deep Teal - secondary text/actions */
+  --muted-foreground: #33555C;    /* On Surface Variant - secondary text (Stitch) */
+  --secondary-foreground: #33555C; /* Deep Teal - secondary text/actions */
 
   /* ── Primary Brand Colors ─────────────────────────────────────── */
-  --primary: #298288;             /* Primary Teal - primary buttons */
+  --primary: #123F46;             /* Primary Teal - primary buttons */
   --primary-foreground: #FFFFFF;   /* White - text on primary */
-  --primary-hover: #236F75;       /* Primary Hover - hover states */
+  --primary-hover: #072027;       /* Primary Hover - hover states */
 
   /* ── Accent Colors ───────────────────────────────────────────── */
   --accent-foreground: #072027;   /* Brand Dark - text on accent */
 
   /* ── Status Colors ───────────────────────────────────────────── */
-  --destructive: #B91C1C;         /* Deep red for destructive actions (AA) */
+  --destructive: #BA1A1A;         /* Deep red for destructive actions (AA) */
   --destructive-foreground: #FFFFFF; /* White text on destructive */
   --success: #E7F6EC;             /* Success surface (pairs with success-foreground) */
   --success-foreground: #14532D;  /* Success text/icon on success surface (AA) */
@@ -69,29 +69,29 @@
   --warning-foreground: #7C2D12;  /* Warning text/icon on warning surface (AA) */
 
   /* ── Borders & Inputs ────────────────────────────────────────── */
-  --border: #DCE8E7;              /* Border - dividers */
-  --input: #55777B;               /* Muted Teal - input borders (better visibility) */
-  --ring: #298288;               /* Focus ring color (Primary Teal) */
+  --border: #A8CDD2;              /* Border - dividers */
+  --input: #1F4E56;               /* Muted Teal - input borders (better visibility) */
+  --ring: #123F46;               /* Focus ring color (Primary Teal) */
 
   /* ── Sidebar Colors ─────────────────────────────────────────── */
-  --sidebar: #F9FAFC;            /* Off White */
-  --sidebar-foreground: #072027; /* Brand Dark - text */
-  --sidebar-primary: #298288;   /* Primary Teal */
-  --sidebar-primary-foreground: #FFFFFF; /* White on primary (WCAG AA) */
-  --sidebar-accent: #C3D9D7;     /* Soft Mint */
-  --sidebar-accent-foreground: #072027; /* Brand Dark on accent (11.43:1 WCAG AA) */
-  --sidebar-border: #DCE8E7;     /* Border */
-  --sidebar-ring: #298288;       /* Focus ring */
+  --sidebar: #123F46;            /* Off White */
+  --sidebar-foreground: #E9F2F3; /* Brand Dark - text */
+  --sidebar-primary: #55E6AE;   /* Primary Teal */
+  --sidebar-primary-foreground: #072027; /* White on primary (WCAG AA) */
+  --sidebar-accent: #072027;     /* Soft Mint */
+  --sidebar-accent-foreground: #E9F2F3; /* Brand Dark on accent (11.43:1 WCAG AA) */
+  --sidebar-border: #072027;     /* Border */
+  --sidebar-ring: #55E6AE;       /* Focus ring */
 
   /* ── Chart Colors ───────────────────────────────────────────── */
-  --chart-1: #298288;            /* Primary Teal (was bg color - fixed) */
-  --chart-2: #236F75;            /* Primary Hover */
-  --chart-3: #5AC0B6;            /* Lighter Primary Teal */
-  --chart-4: #C3D9D7;            /* Soft Mint */
-  --chart-5: #2D6975;            /* Deep Teal */
+  --chart-1: #123F46;            /* Primary Teal (was bg color - fixed) */
+  --chart-2: #087C68;            /* Primary Hover */
+  --chart-3: #55E6AE;            /* Lighter Primary Teal */
+  --chart-4: #D7ECEF;            /* Soft Mint */
+  --chart-5: #1F4E56;            /* Deep Teal */
 
   /* ── Radius ─────────────────────────────────────────────────── */
-  --radius: 0.625rem;
+  --radius: 1.5rem;
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -105,67 +105,67 @@
 .dark {
   /* ── Main Background (Brand Dark) ─────────────────────────────── */
   --background: #072027;           /* Brand Dark - main dark background */
-  --foreground: #F9FAFC;           /* Off White - primary text */
+  --foreground: #E9F2F3;           /* Off White - primary text */
 
   /* ── Cards & Elevated Surfaces (Deep Teal) ───────────────────── */
-  --card: #2D6975;                 /* Deep Teal - cards and panels */
-  --card-foreground: #F9FAFC;      /* Off White - text on cards */
+  --card: #10353C;                 /* Deep Teal - cards and panels */
+  --card-foreground: #E9F2F3;      /* Off White - text on cards */
 
   /* ── Popovers & Floating Elements ────────────────────────────── */
-  --popover: #236F75;              /* Primary Hover - supporting surfaces */
-  --popover-foreground: #F9FAFC;   /* Off White - text on popovers */
+  --popover: #123F46;              /* Primary Hover - supporting surfaces */
+  --popover-foreground: #E9F2F3;   /* Off White - text on popovers */
 
   /* ── Supporting Surfaces ─────────────────────────────────────── */
-  --muted: #236F75;               /* Primary Hover - supporting sections */
-  --accent: #C3D9D7;              /* Soft Mint - accents */
-  --secondary: #0F2A30;           /* Darkened secondary */
+  --muted: #123F46;               /* Primary Hover - supporting sections */
+  --accent: #55E6AE;              /* Soft Mint - accents */
+  --secondary: #123F46;           /* Darkened secondary */
 
   /* ── Text Colors ──────────────────────────────────────────────── */
-  --foreground: #F9FAFC;           /* Off White - primary text */
-  --card-foreground: #F9FAFC;     /* Off White - card text */
-  --muted-foreground: #DFE6E7;    /* Soft white - adjusted for WCAG AA on dark */
-  --secondary-foreground: #F9FAFC; /* Off White - text on secondary (dark) */
+  --foreground: #E9F2F3;           /* Off White - primary text */
+  --card-foreground: #E9F2F3;     /* Off White - card text */
+  --muted-foreground: #D7ECEF;    /* Soft white - adjusted for WCAG AA on dark */
+  --secondary-foreground: #E9F2F3; /* Off White - text on secondary (dark) */
 
   /* ── Primary Brand Colors (adapted for dark) ─────────────────── */
-  --primary: #298288;             /* Primary Teal - primary buttons */
-  --primary-foreground: #FFFFFF;   /* White - text on primary (for WCAG AA) */
-  --primary-hover: #236F75;       /* Primary Hover - hover states */
+  --primary: #55E6AE;             /* Primary Teal - primary buttons */
+  --primary-foreground: #072027;   /* White - text on primary (for WCAG AA) */
+  --primary-hover: #7CECBC;       /* Primary Hover - hover states */
 
   /* ── Accent Colors ───────────────────────────────────────────── */
   --accent-foreground: #072027;    /* Brand Dark - text on accent */
 
   /* ── Status Colors ─────────────────────────────────────────── */
   --destructive: #F87171;         /* Lighter red for dark theme (AA) */
-  --destructive-foreground: #1A0404; /* Dark text on destructive */
+  --destructive-foreground: #072027; /* Dark text on destructive */
   --success: #123524;             /* Success surface (dark) */
   --success-foreground: #86EFAC;  /* Success text/icon on success surface (AA) */
   --warning: #3B2A0F;             /* Warning surface (dark) */
   --warning-foreground: #FCD34D;  /* Warning text/icon on warning surface (AA) */
 
   /* ── Borders & Inputs (Deep Teal) ─────────────────────────── */
-  --border: #2D6975;               /* Deep Teal - borders and dividers */
-  --input: #C3D9D7;               /* Soft Mint - better contrast for dark theme inputs */
-  --ring: #C3D9D7;                /* Focus ring color (Soft Mint) */
+  --border: #1F4E56;               /* Deep Teal - borders and dividers */
+  --input: #A8CDD2;               /* Soft Mint - better contrast for dark theme inputs */
+  --ring: #55E6AE;                /* Focus ring color (Soft Mint) */
 
   /* ── Sidebar Colors ─────────────────────────────────────────── */
-  --sidebar: #2D6975;            /* Deep Teal - sidebar background */
-  --sidebar-foreground: #F9FAFC;  /* Off White - text on sidebar */
-  --sidebar-primary: #298288;     /* Primary Teal */
-  --sidebar-primary-foreground: #FFFFFF; /* White on primary (WCAG AA) */
-  --sidebar-accent: #236F75;      /* Primary Hover */
-  --sidebar-accent-foreground: #FFFFFF; /* White on dark accent (WCAG AA) */
-  --sidebar-border: #2D6975;      /* Deep Teal border */
-  --sidebar-ring: #C3D9D7;        /* Focus ring (Soft Mint) */
+  --sidebar: #123F46;            /* Deep Teal - sidebar background */
+  --sidebar-foreground: #E9F2F3;  /* Off White - text on sidebar */
+  --sidebar-primary: #55E6AE;     /* Primary Teal */
+  --sidebar-primary-foreground: #072027; /* White on primary (WCAG AA) */
+  --sidebar-accent: #1F4E56;      /* Primary Hover */
+  --sidebar-accent-foreground: #E9F2F3; /* White on dark accent (WCAG AA) */
+  --sidebar-border: #1F4E56;      /* Deep Teal border */
+  --sidebar-ring: #55E6AE;        /* Focus ring (Soft Mint) */
 
   /* ── Chart Colors ───────────────────────────────────────────── */
-  --chart-1: #298288;            /* Primary Teal (was bg color - fixed) */
-  --chart-2: #236F75;            /* Primary Hover */
-  --chart-3: #5AC0B6;            /* Lighter Primary Teal */
-  --chart-4: #C3D9D7;            /* Soft Mint */
-  --chart-5: #2D6975;            /* Deep Teal */
+  --chart-1: #55E6AE;            /* Primary Teal (was bg color - fixed) */
+  --chart-2: #087C68;            /* Primary Hover */
+  --chart-3: #A8CDD2;            /* Lighter Primary Teal */
+  --chart-4: #1F4E56;            /* Soft Mint */
+  --chart-5: #D7ECEF;            /* Deep Teal */
 
   /* ── Radius ─────────────────────────────────────────────────── */
-  --radius: 0.625rem;
+  --radius: 1.5rem;
 }
 
 /* ─────────────────────────────────────────────────────────────────

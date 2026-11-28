@@ -27,6 +27,7 @@ export function createAuthValue(overrides: Partial<AuthContextValue> = {}): Auth
 
     login: async () => {},
     logout: async () => {},
+    changePassword: () => Promise.reject(new Error('changePassword is not stubbed for this test')),
     verifyMfa: async () => {},
     startMfaEnrollment: async () => {},
     confirmMfaEnrollment: async () => {},

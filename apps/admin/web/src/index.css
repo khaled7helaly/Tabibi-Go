@@ -29,12 +29,14 @@
 @import "@fontsource-variable/geist";
 
 /* ── Arabic font (Cairo) ─────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap');
+/* Google Fonts (Sora / DM Sans / IBM Plex Sans Arabic) are loaded via <link> tags in
+   index.html: an @import here is dropped by the production CSS bundler, which is why
+   the fonts silently fell back to system fonts in the built app. */
 
 /* ── Custom CSS variants ─────────────────────────────────────────────── */
 /* @custom-variant must come after imports to work properly with Tailwind */
 @custom-variant dark (&:is(.dark *));
-@custom-variant rtl (&:is([dir="rtl"]));
+@custom-variant rtl (&:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *));
 
 /* ── Utilities layer ─────────────────────────────────────────────────── */
 @layer utilities {

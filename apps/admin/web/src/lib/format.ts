@@ -11,16 +11,26 @@
  * matching the backend (utils/time.js, utils/reportRange.js).
  */
 
+import i18n from '@/i18n'
+
+
 const CAIRO = 'Africa/Cairo'
 
-const egp = new Intl.NumberFormat('en-EG', {
-  style: 'currency',
-  currency: 'EGP',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
+// Formatters follow the UI language (i18n): Arabic gets ar-EG (Arabic-Indic digits
+// and Arabic month names), English keeps the original en-EG/en-GB formats.
+const locale = () => (i18n.language === 'ar' ? 'ar-EG' : 'en-EG')
+const dateLocale = () => (i18n.language === 'ar' ? 'ar-EG' : 'en-GB')
+const relativeLocale = () => (i18n.language === 'ar' ? 'ar' : 'en')
 
-const number = new Intl.NumberFormat('en-EG')
+const egp = () =>
+  new Intl.NumberFormat(locale(), {
+    style: 'currency',
+    currency: 'EGP',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+
+const number = () => new Intl.NumberFormat(locale())
 
 // ------------------------------------------------------------------
 // Money
@@ -29,13 +39,13 @@ const number = new Intl.NumberFormat('en-EG')
 /** Format an integer piastres amount as EGP (e.g. 20000 -> "EGP 200.00"). */
 export function formatPiastres(piastres: number | null | undefined): string {
   if (piastres === null || piastres === undefined) return '—'
-  return egp.format(piastres / 100)
+  return egp().format(piastres / 100)
 }
 
 /** Format an amount that is already in EGP (booking price, priceReference). */
 export function formatEgp(amount: number | null | undefined): string {
   if (amount === null || amount === undefined) return '—'
-  return egp.format(amount)
+  return egp().format(amount)
 }
 
 /** Piastres -> a plain decimal string, for prefilling an input (no currency symbol). */
@@ -47,7 +57,7 @@ export function piastresToEgpInput(piastres: number | null | undefined): string 
 /** A signed amount (ledger entries are positive credits, negative debits). */
 export function formatSignedPiastres(piastres: number): string {
   const sign = piastres > 0 ? '+' : piastres < 0 ? '−' : ''
-  return `${sign}${egp.format(Math.abs(piastres) / 100)}`
+  return `${sign}${egp().format(Math.abs(piastres) / 100)}`
 }
 
 // ------------------------------------------------------------------
@@ -56,7 +66,7 @@ export function formatSignedPiastres(piastres: number): string {
 
 export function formatNumber(value: number | null | undefined): string {
   if (value === null || value === undefined) return '—'
-  return number.format(value)
+  return number().format(value)
 }
 
 // ------------------------------------------------------------------
@@ -65,14 +75,14 @@ export function formatNumber(value: number | null | undefined): string {
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—'
-  return new Intl.DateTimeFormat('en-GB', { timeZone: CAIRO, day: '2-digit', month: 'short', year: 'numeric' }).format(
+  return new Intl.DateTimeFormat(dateLocale(), { timeZone: CAIRO, day: '2-digit', month: 'short', year: 'numeric' }).format(
     new Date(iso),
   )
 }
 
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—'
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat(dateLocale(), {
     timeZone: CAIRO,
     day: '2-digit',
     month: 'short',
@@ -84,7 +94,7 @@ export function formatDateTime(iso: string | null | undefined): string {
 
 export function formatTime(iso: string | null | undefined): string {
   if (!iso) return '—'
-  return new Intl.DateTimeFormat('en-GB', { timeZone: CAIRO, hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+  return new Intl.DateTimeFormat(dateLocale(), { timeZone: CAIRO, hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 }
 
 /** "in 3 hours", "2 days ago" — used for queue ageing ("oldest waiting since ..."). */
@@ -101,7 +111,7 @@ export function formatRelative(iso: string | null | undefined): string {
     ['hour', 60],
     ['minute', 1],
   ]
-  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
+  const rtf = new Intl.RelativeTimeFormat(relativeLocale(), { numeric: 'auto' })
   for (const [unit, perUnit] of units) {
     if (minutes >= perUnit || unit === 'minute') {
       const value = Math.round(minutes / perUnit)
@@ -121,6 +131,28 @@ export function ageFromDob(iso: string | null | undefined): number | null {
   const monthDiff = now.getMonth() - dob.getMonth()
   if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < dob.getDate())) age -= 1
   return age
+}
+
+// ------------------------------------------------------------------
+// Egypt calendar dates (YYYY-MM-DD), for the report range pickers
+// ------------------------------------------------------------------
+
+const YMD = new Intl.DateTimeFormat('en-CA', { timeZone: CAIRO, year: 'numeric', month: '2-digit', day: '2-digit' })
+
+/** Today in Cairo as YYYY-MM-DD. */
+export function cairoToday(): string {
+  return YMD.format(new Date())
+}
+
+/** Plain calendar arithmetic on a YYYY-MM-DD date. */
+export function addDaysYmd(ymd: string, n: number): string {
+  const [y, m, d] = ymd.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10)
+}
+
+/** Whole days between two YYYY-MM-DD dates (b - a). */
+export function daysBetweenYmd(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000)
 }
 
 // ------------------------------------------------------------------

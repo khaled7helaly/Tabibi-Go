@@ -14,7 +14,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'rounded-lg border bg-card text-card-foreground shadow-sm',
+      'rounded-[32px] border bg-card text-card-foreground',
       className
     )}
     {...props}
@@ -47,7 +47,7 @@ type CardTitleProps = React.HTMLAttributes<HTMLHeadingElement> & {
 }
 
 const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
-  ({ className, as = 'h3', ...props }, ref) =>
+  ({ className, as = 'h2', ...props }, ref) =>
     React.createElement(as, {
       ref,
       className: cn('font-bold text-card-foreground', className),

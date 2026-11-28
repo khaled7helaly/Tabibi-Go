@@ -28,17 +28,17 @@
 
 @theme inline {
   /* English primary font - Geist Variable */
-  --font-sans: 'Geist Variable', 'Cairo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'DM Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   /* Arabic font stack - Cairo for proper Arabic typography */
-  --font-arabic: 'Cairo', 'Segoe UI Arabic', 'Tahoma', 'Arial', sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Cairo', 'Segoe UI Arabic', 'Tahoma', 'Arial', sans-serif;
 
   /* Font stacks for bilingual content */
-  --font-sans-en: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-sans-ar: 'Cairo', 'Segoe UI Arabic', 'Tahoma', 'Arial', sans-serif;
+  --font-sans-en: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans-ar: 'IBM Plex Sans Arabic', 'Cairo', 'Segoe UI Arabic', 'Tahoma', 'Arial', sans-serif;
 
   /* Heading font (same as body for clean admin UI) */
-  --font-heading: var(--font-sans);
+  --font-heading: 'Sora', 'DM Sans', 'IBM Plex Sans Arabic', sans-serif;
 }
 
 /*

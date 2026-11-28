@@ -55,11 +55,13 @@ describe('AdminLayout', () => {
     expect(main).toHaveAttribute('tabindex', '-1')
   })
 
-  it('shows the signed-in staff member and their role label', () => {
+  it('shows the signed-in staff member and their role label in the header and the sidebar', () => {
     renderLayout({ user: owner, token: 'token' })
 
-    expect(screen.getByText('Khaled')).toBeInTheDocument()
-    expect(screen.getByText('Owner')).toBeInTheDocument()
+    // Header (links to account settings) plus the bottom of both Sidebar
+    // instances (the desktop rail and the mobile drawer).
+    expect(screen.getAllByText('Khaled')).toHaveLength(3)
+    expect(screen.getAllByText('Owner')).toHaveLength(3)
   })
 
   it('calls logout when the sign-out button is activated', async () => {

@@ -14,7 +14,7 @@
  */
 
 import { useEffect, useReducer, useRef, useCallback, useState } from 'react'
-import { toast } from 'sonner'
+import { notify } from '@/lib/notify'
 
 import type {
   AuthState,
@@ -36,6 +36,7 @@ import {
 } from '@/lib/api'
 
 import { AuthContext, type AuthContextValue, type AuthProviderProps } from './AuthContext.types'
+import i18n from '@/i18n'
 
 // How often the in-memory access token is renewed while signed in. Access tokens last 5 minutes
 // (SESSION_POLICY), so refreshing every 4 minutes keeps a comfortable margin.
@@ -181,7 +182,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setAccessToken(null)
       mfaTokenRef.current = null
       dispatch({ type: 'LOGOUT' })
-      toast.error('Your session has expired. Please sign in again.')
+      notify.error(i18n.t('auth.sessionExpiredToast'))
     })
     return () => setUnauthorizedHandler(null)
   }, [])
@@ -236,7 +237,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             token: success.token,
           },
         })
-        toast.success('Welcome back')
+        notify.success(i18n.t('auth.welcomeBack'))
       } else if ('mfaRequired' in response) {
         const mfa = response as LoginMfaResponse
         mfaTokenRef.current = mfa.mfaToken
@@ -249,9 +250,35 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch (error) {
       const message = getApiErrorMessage(error)
       dispatch({ type: 'LOGIN_ERROR', payload: message })
-      toast.error(message)
+      notify.error(message)
     }
   }, [])
+
+  // ------------------------------------------------------------------
+  // Change password (self-service, any role)
+  // ------------------------------------------------------------------
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string, newPasswordConfirm: string) => {
+      try {
+        const response = await api.changePassword(currentPassword, newPassword, newPasswordConfirm)
+        // The backend revoked every session and issued a fresh one; adopt it so
+        // this device keeps working without a new sign-in.
+        setAccessToken(response.token)
+        dispatch({
+          type: 'TOKEN_REFRESH',
+          payload: {
+            staff: response.data.staff,
+            session: enrichSession(response.data.session, response.data.staff.role, true),
+            token: response.token,
+          },
+        })
+      } catch (error) {
+        throw new Error(getApiErrorMessage(error), { cause: error })
+      }
+    },
+    [],
+  )
 
   // ------------------------------------------------------------------
   // Logout
@@ -267,7 +294,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     mfaTokenRef.current = null
     clearMfaEnrollState()
     dispatch({ type: 'LOGOUT' })
-    toast.success('Signed out')
+    notify.success(i18n.t('auth.signedOut'))
   }, [clearMfaEnrollState])
 
   // ------------------------------------------------------------------
@@ -277,7 +304,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const verifyMfa = useCallback(async ({ code, recoveryCode }: { code?: string; recoveryCode?: string }) => {
     const token = mfaTokenRef.current
     if (!token) {
-      toast.error('Your verification session has expired. Please sign in again.')
+      notify.error(i18n.t('auth.mfaExpiredToast'))
       dispatch({ type: 'CLEAR_AUTH' })
       return
     }
@@ -295,11 +322,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           token: response.token,
         },
       })
-      toast.success('Two-factor authentication verified')
+      notify.success(i18n.t('auth.mfaVerified'))
     } catch (error) {
       const message = getApiErrorMessage(error)
       dispatch({ type: 'LOGIN_ERROR', payload: message })
-      toast.error(message)
+      notify.error(message)
     }
   }, [])
 
@@ -310,7 +337,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const startMfaEnrollment = useCallback(async () => {
     const token = mfaTokenRef.current
     if (!token) {
-      toast.error('Your setup session has expired. Please sign in again.')
+      notify.error(i18n.t('auth.setupExpiredToast'))
       dispatch({ type: 'CLEAR_AUTH' })
       return
     }
@@ -328,14 +355,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch (error) {
       const message = getApiErrorMessage(error)
       setMfaEnrollState((prev) => ({ ...prev, enrollError: message }))
-      toast.error(message)
+      notify.error(message)
     }
   }, [])
 
   const confirmMfaEnrollment = useCallback(async (code: string) => {
     const token = mfaTokenRef.current
     if (!token) {
-      toast.error('Your setup session has expired. Please sign in again.')
+      notify.error(i18n.t('auth.setupExpiredToast'))
       dispatch({ type: 'CLEAR_AUTH' })
       return
     }
@@ -363,11 +390,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
           token: response.token,
         },
       })
-      toast.success('Two-factor authentication enabled')
+      notify.success(i18n.t('auth.mfaEnabledToast'))
     } catch (error) {
       const message = getApiErrorMessage(error)
       dispatch({ type: 'LOGIN_ERROR', payload: message })
-      toast.error(message)
+      notify.error(message)
     }
   }, [])
 
@@ -429,7 +456,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           token: response.token,
         },
       })
-      toast.success('Two-factor authentication disabled')
+      notify.success(i18n.t('auth.mfaDisabledToast'))
       return response
     },
     [],
@@ -449,6 +476,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     ...state,
     login,
     logout,
+    changePassword,
     verifyMfa,
     startMfaEnrollment,
     confirmMfaEnrollment,

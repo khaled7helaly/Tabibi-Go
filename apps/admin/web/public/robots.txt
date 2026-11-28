@@ -1,0 +1,5 @@
+# Tabibi Go Admin Console. This app sits behind staff sign-in and is not a
+# public site, so crawlers are asked to stay out (defense in depth next to
+# the noindex meta tag and the login wall itself).
+User-agent: *
+Disallow: /
