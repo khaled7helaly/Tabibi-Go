@@ -55,8 +55,10 @@ and enums, and the same indexes.
 > collections that Admin never touches. They live in `tabibi_go` alongside everything else, so they
 > are "shared-database, client-owned" rather than literally shared.
 
-`interviews`, `practicalexams`, `providerdocuments` and `platformsettings` are declared by SCHEMA.md as
-shared (Admin writes, Client reads). They currently exist only on the Admin side — see §6.
+`interviews`, `practicalexams`, `providerdocuments` and `platformsettings` are **shared by contract**
+(SCHEMA.md: the Admin API writes them, the Client API reads them) but the Client API has **no model**
+for them yet, so today they exist only on the Admin side. They are therefore grouped separately in
+§4 D — they are *not* Admin-private data.
 
 ---
 
@@ -85,18 +87,29 @@ collection.
 
 ## 4. C. Admin-specific collections
 
-Written and read **only** by the Admin API. The Client API has no access.
+Written and read **only** by the Admin API. The Client API has **no** model and **no** reference to any
+of them. `staffs`, `sessions` and `mfacredentials` are the Admin's own authentication stack and must
+stay exclusively the Admin's.
 
 | Collection | Model | Purpose |
 |---|---|---|
-| `staffs` | `staffModel.js` | admin panel accounts (owner / super-admin / admin) |
+| `staffs` | `staffModel.js` | admin panel accounts (owner / super-admin / admin) + permissions |
 | `sessions` | `sessionModel.js` | one doc per logged-in admin device (refresh-token family) |
 | `mfacredentials` | `mfaCredentialModel.js` | TOTP two-factor secrets (AES-256-GCM) + recovery codes |
 | `auditlogs` | `auditLogModel.js` | append-only "who did what" log |
-| `interviews` | `interviewModel.js` | provider interview (Admin writes; Client reads when implemented) |
-| `practicalexams` | `practicalExamModel.js` | practical exams (Admin writes; Client reads when implemented) |
-| `providerdocuments` | `providerDocumentModel.js` | provider documents in the Admin contract shape |
-| `platformsettings` | `platformSettingModel.js` | e.g. `commission_rate` |
+
+## 4. D. Shared by contract, Client side not yet implemented
+
+SCHEMA.md marks these as shared (Admin writes, Client reads), but the Client API has **no model** for
+them yet, so today they exist only on the Admin side. They are pending Client work (see §6), not
+Admin-private data.
+
+| Collection | Admin model | Intended access | Current state |
+|---|---|---|---|
+| `providerdocuments` | `providerDocumentModel.js` | Client creates, Admin decides | Client uploads land in its own `User_Documents` instead (§6) |
+| `interviews` | `interviewModel.js` | Admin writes, Client reads | Client read not implemented |
+| `practicalexams` | `practicalExamModel.js` | Admin writes, Client reads | Client read not implemented |
+| `platformsettings` | `platformSettingModel.js` | Admin writes, Client reads | Client read not implemented; Client uses its own rate (§6) |
 
 ---
 
@@ -130,19 +143,25 @@ notifications.userId  ──► users
 
 The integration took the **pragmatic** route: renames + shared fields the Admin actually reads, while
 keeping the Client's own auth, extra fields, routes and responses working. Consequently a few
-SCHEMA.md shared collections are not yet used by the Client API:
+SCHEMA.md shared collections are not yet used by the Client API.
 
-| Area | Current state | Impact | Planned |
-|---|---|---|---|
-| Provider documents | Client uploads to its own `User_Documents` (versioned), not `providerdocuments` | Admin provider-application review reads documents from `providerdocuments`; client uploads are not visible there yet | Bridge the client document service to also write `providerdocuments`, or align the Admin reader |
-| Interviews / practical exams | Admin writes; Client has no model yet | Client cannot yet show the provider the interview/exam date | Add a read-only Client model over `interviews` / `practicalexams` |
-| Platform settings | Admin writes `platformsettings.commission_rate` | Client commission currently uses its own rate source | Client should read `platformsettings` for the commission rate |
-| Provider identity verification | Client keeps `Provider_Verifications` separate from the application | Double bookkeeping for provider vetting | Consolidate onto `providerapplications` over time |
+**Type** column: *Unfinished* = a feature that simply is not wired yet (nothing is broken);
+*Inconsistency* = the two servers would compute/store different values for the same thing.
 
-These are documented, not hidden. They do not affect the shared entities that *are* wired
+| Area | Current state | Type | Impact | Planned |
+|---|---|---|---|---|
+| Provider documents | Client uploads to its own `User_Documents` (versioned, `userId`-keyed); Admin reads `providerdocuments` (`applicationId`/`providerId`-keyed) | Unfinished (structural mismatch) | An Admin reviewing an application sees no documents uploaded through the Client app | Bridge the Client document service to also write `providerdocuments`, or align the Admin reader |
+| Interviews / practical exams | Admin writes; Client has no model yet | Unfinished | Client cannot show the provider the interview/exam date | Add a read-only Client model over `interviews` / `practicalexams` |
+| Commission rate | Admin owns `platformsettings.commission_rate` (default 0.10); Client computes commission from its own `Provider_Balances.commissionRate` (default 0.15) | Inconsistency | Commission charged/reported by the Client can differ from the platform setting the Admin shows | Client should read `platformsettings` for the commission rate |
+| Welcome credit | SCHEMA.md §4.14 says the Client writes a `welcome_credit` ledger row (5000 piastres) on provider creation; no Client code writes it (the enum value exists only in `models/Ledger.js`) | Unfinished | New providers get no welcome credit through the Client flow | Implement the welcome-credit write at provider creation |
+| Provider identity verification | Client keeps `Provider_Verifications` separate from the application | Unfinished (double bookkeeping) | Provider vetting state exists in two places | Consolidate onto `providerapplications` over time |
+| Legacy internal review API | Client still mounts `/api/internal/reviews` (HMAC `verifyInternalService`) — the old service-to-service design that SCHEMA.md A-02 replaced with the shared database | Legacy / dead code | Unused surface; two review paths exist and can confuse | Remove once confirmed unused; not an error |
+
+These are documented, not hidden. None of them is a runtime error: every existing Client and Admin
+endpoint keeps working. The shared entities that *are* wired
 (`users`, `providerprofiles`, `providerapplications`, `providerserviceaccesses`, `professions`,
 `servicecatalogs`, `services`, `bookings`, `notifications`, `ledgerentries`, `banktopups`,
-`patientprofiles`, `patientverifications`).
+`patientprofiles`, `patientverifications`) are consistent on both sides.
 
 ---
 

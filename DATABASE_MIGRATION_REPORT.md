@@ -55,8 +55,9 @@ Based on the models in both servers (see [DATABASE_ARCHITECTURE.md](DATABASE_ARC
   `Document_Audit_Logs`, `Service_Audit_Logs`, `Exceptional_Cancellation_Requests`,
   `Service_Categories`, `Time_Proposals`, `Provider_Balances`, `otpcodes`, `refreshtokens`,
   `offers`, `ratings`.
-* **Admin-only (never copied from the Client DB):** `staffs`, `sessions`, `mfacredentials`,
-  `auditlogs`, `interviews`, `practicalexams`, `providerdocuments`, `platformsettings`.
+* **Never copied from the Client DB:** the Admin-only collections (`staffs`, `sessions`,
+  `mfacredentials`, `auditlogs`) and the contract-shared-but-Admin-side-only collections
+  (`interviews`, `practicalexams`, `providerdocuments`, `platformsettings`).
 * **Similar-but-different names that must NOT be merged:** e.g. `User_Documents` (Client) vs
   `providerdocuments` (Admin); `Provider_Verifications` (Client) vs `providerapplications` (Admin).
   These represent different entities.
