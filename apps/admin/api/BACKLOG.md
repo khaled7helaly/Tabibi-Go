@@ -14,7 +14,7 @@ Khaled asks.
 - A separate Owner collection, token or secret: one Staff collection + the rank rule + the unique owner index cover it.
 - zod / joi / express-validator: the validators in `src/validators` (no package) cover it.
 - express-mongo-sanitize / xss-clean / hpp: `sanitizeFilter` + `typeof` checks cover it.
-- Session limits read from config.env (ADR-028 says configurable): today `SESSION_POLICY` in `src/constants/security.js`.
+- Session limits read from .env (ADR-028 says configurable): today `SESSION_POLICY` in `src/constants/security.js`.
 - Password reset by email, and a forced password change flow.
 - A version check (`__v` or `If-Match`) on the edits that are last-write-wins today: staff permissions / role /
   active flag, profession edits, catalog field edits, the commission rate (`docs/SECURITY-REVIEW-ADMIN.md` item 9).

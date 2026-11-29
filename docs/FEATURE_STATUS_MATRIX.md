@@ -1,7 +1,7 @@
 # Backend Feature Status Matrix - Tabibi Go Admin API
 
 **Audit Date:** 2026-11-26  
-**Source of Truth:** `SCHEMA.md` (v2, 2026-11-26), `config.env.example`, `package.json`, Postman collection, all source files in `apps/admin/api/src/`
+**Source of Truth:** `SCHEMA.md` (v2, 2026-11-26), `.env.example`, `package.json`, Postman collection, all source files in `apps/admin/api/src/`
 
 ---
 
@@ -30,7 +30,7 @@
 | DELETE `/auth/sessions/:id` | ✅ COMPLETE | Revokes specific session |
 | PATCH `/auth/change-password` | ✅ COMPLETE | Requires current password, logs out other devices |
 | Session policies per role (owner/super-admin/admin/staff) | ✅ COMPLETE | Defined in `src/constants/security.js` - 5min token / 15min idle / 8hr max for owner |
-| `RATE_LIMIT_GLOBAL_MAX` configurable (default 300/10min) | ✅ COMPLETE | In `config.env.example`, applied in `src/app.js` |
+| `RATE_LIMIT_GLOBAL_MAX` configurable (default 300/10min) | ✅ COMPLETE | In `.env.example`, applied in `src/app.js` |
 
 ---
 
@@ -271,8 +271,8 @@
 | MongoDB indexes (created at startup if `MONGO_AUTO_INDEX=true`) | ✅ COMPLETE | `npm run db:indexes` for production; all indexes defined in SCHEMA.md |
 | MongoDB transactions (require replica set/Atlas) | 🚫 BLOCKED | All multi-document writes use transactions; will fail on standalone MongoDB |
 | Optimistic locking (conditional updates → 409) | ✅ COMPUTE_STATUS | All status transitions use `findOneAndUpdate` with status filter |
-| `config.env.example` placeholders only (no real secrets) | ✅ COMPLETE | Verified: NODE_ENV, PORT, MONGO_URI, JWT_SECRET, MFA_ENCRYPTION_KEY, CORS_ORIGINS, TRUST_PROXY, RATE_LIMIT_GLOBAL_MAX, MONGO_AUTO_INDEX, OWNER_NAME, OWNER_EMAIL |
-| `.gitignore` excludes `config.env`, `node_modules`, build output | ✅ COMPLETE | Verified |
+| `.env.example` placeholders only (no real secrets) | ✅ COMPLETE | Verified: NODE_ENV, PORT, MONGO_URI, JWT_SECRET, MFA_ENCRYPTION_KEY, CORS_ORIGINS, TRUST_PROXY, RATE_LIMIT_GLOBAL_MAX, MONGO_AUTO_INDEX, OWNER_NAME, OWNER_EMAIL |
+| `.gitignore` excludes `.env`, `node_modules`, build output | ✅ COMPLETE | Verified |
 
 ---
 

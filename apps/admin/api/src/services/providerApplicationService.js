@@ -380,3 +380,17 @@ exports.decideDocument = async (ctx, applicationId, documentId, status, rejectio
   }
   return serializeDocument(updated);
 };
+
+// GET /provider-applications/:id/documents/:docId/download-url
+// Resolves the document exactly like the review screen does (so a document of ANOTHER application can never
+// be opened), then the Admin API turns its opaque fileUrl into a short-lived presigned GET URL using the
+// Admin backend's Object Read Only credentials. The URL is temporary and is never stored.
+exports.documentForDownload = async (applicationId, documentId) => {
+  const application = await ProviderApplication.findOne({ _id: applicationId, status: notDraft() });
+  if (!application) throw new AppError('No application found with that ID', 404);
+
+  const document = await ProviderDocument.findOne({ _id: documentId, applicationId: application._id });
+  if (!document) throw new AppError('No document found with that ID in this application', 404);
+
+  return serializeDocument(document);
+};

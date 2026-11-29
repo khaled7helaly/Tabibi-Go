@@ -52,6 +52,14 @@ const userDocumentSchema = new mongoose.Schema(
       trim: true
     },
 
+    // Where the bytes live: "local" (legacy disk upload) or "r2" (Cloudflare R2 object storage). Selects
+    // the right download/delete strategy without changing the legacy field meaning.
+    storageProvider: {
+      type: String,
+      enum: ["local", "r2"],
+      default: "local"
+    },
+
     fileUrl: {
       type: String,
       default: null,

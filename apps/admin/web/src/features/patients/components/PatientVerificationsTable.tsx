@@ -1,14 +1,24 @@
 /**
  * src/features/patients/components/PatientVerificationsTable.tsx
  * ------------------------------------------------------------------
- * Patient verifications queue table with filters, pagination, and actions.
+ * Patient verifications queue table with server-side search, filters, pagination, and actions.
  */
 
 'use client';
 
 import { useState } from 'react';
-import { Search, MoreHorizontal, Eye, Clock, Calendar, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
+import {
+  Search,
+  MoreHorizontal,
+  Eye,
+  Clock,
+  Calendar,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  FilterX,
+  Loader2,
+} from 'lucide-react';
 
 import {
   Table,
@@ -36,12 +46,19 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { formatDateOnly, formatDateTime } from '@/lib/format';
+import { queryErrorMessage } from '@/lib/queryError';
 
 import { toast } from 'sonner';
-import { queryErrorMessage } from '@/lib/queryError';
-import type { PatientVerificationListItem, PatientVerificationListParams } from '../types';
+import type {
+  PatientVerificationListItem,
+  PatientVerificationListParams,
+  VerificationActionResult,
+} from '../types';
 import {
+  getGenderLabel,
   getVerificationStatusBadgeClass,
+  useDebouncedSearch,
 } from '../hooks/usePatients';
 
 interface PatientVerificationsTableProps {
@@ -50,11 +67,15 @@ interface PatientVerificationsTableProps {
   total: number;
   onPageChange: (page: number) => void;
   onFilterChange: (filters: PatientVerificationListParams) => void;
+  onSearchChange: (search: string) => void;
   initialFilters: PatientVerificationListParams;
   isLoading: boolean;
+  isFetching: boolean;
+  error: unknown;
+  onRetry: () => void;
   onRowClick?: (verification: PatientVerificationListItem) => void;
-  onApprove?: (id: string) => Promise<void>;
-  onReject?: (id: string, reason: string) => Promise<void>;
+  onApprove?: (id: string) => Promise<VerificationActionResult>;
+  onReject?: (id: string, reason: string) => Promise<VerificationActionResult>;
 }
 
 const STATUS_OPTIONS: { value: 'pending' | 'verified' | 'rejected' | 'all'; label: string }[] = [
@@ -64,49 +85,59 @@ const STATUS_OPTIONS: { value: 'pending' | 'verified' | 'rejected' | 'all'; labe
   { value: 'rejected', label: 'Rejected' },
 ];
 
+const ITEMS_PER_PAGE = 20;
+
 export function PatientVerificationsTable({
   verifications,
   currentPage,
   total,
   onPageChange,
   onFilterChange,
+  onSearchChange,
   initialFilters,
   isLoading,
+  isFetching,
+  error,
+  onRetry,
   onRowClick,
   onApprove,
   onReject,
 }: PatientVerificationsTableProps) {
-  const [localFilters, setLocalFilters] = useState<PatientVerificationListParams>(initialFilters);
-  const [searchQuery, setSearchQuery] = useState('');
-  const totalPages = Math.ceil(total / 20) || 1;
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const [selectedVerification, setSelectedVerification] = useState<PatientVerificationListItem | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
 
-  const filteredVerifications = searchQuery.trim()
-    ? verifications.filter((v) => {
-        const needle = searchQuery.trim().toLowerCase();
-        return (
-          (v.patient?.fullName?.toLowerCase().includes(needle) ?? false) ||
-          (v.patient?.governorate?.toLowerCase().includes(needle) ?? false) ||
-          v.id.toLowerCase().includes(needle)
-        );
-      })
-    : verifications;
+  const status = initialFilters.status || 'all';
+  const search = initialFilters.search || '';
+  const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
+  const hasFilters = Boolean(search || status !== 'all');
+  const isBeyondLastPage = currentPage > totalPages;
+  const reasonLength = rejectionReason.trim().length;
+  const handleSearch = useDebouncedSearch(onSearchChange, 300, search);
 
-  const handleStatusChange = (value: PatientVerificationListParams['status']) => {
-    const newFilters = { ...localFilters, status: value as PatientVerificationListParams['status'], page: 1 };
-    setLocalFilters(newFilters);
-    onFilterChange(newFilters);
+  const handleStatusChange = (value: NonNullable<PatientVerificationListParams['status']>) => {
+    onFilterChange({
+      page: 1,
+      status: value === 'all' ? undefined : value,
+    });
+  };
+
+  const clearFilters = () => {
+    onFilterChange({ page: 1 });
   };
 
   const handleApprove = async (id: string) => {
-    if (!onApprove) return;
+    if (!onApprove || approvingId) return;
+    setApprovingId(id);
     try {
-      await onApprove(id);
-    } catch (error) {
-      toast.error(queryErrorMessage(error, 'Failed to approve verification'));
+      const result = await onApprove(id);
+      if (!result.success) return;
+    } catch (approveError) {
+      toast.error(queryErrorMessage(approveError, 'Failed to approve verification'));
+    } finally {
+      setApprovingId(null);
     }
   };
 
@@ -117,14 +148,16 @@ export function PatientVerificationsTable({
   };
 
   const handleConfirmReject = async () => {
-    if (!selectedVerification || !onReject || !rejectionReason.trim()) return;
+    if (!selectedVerification || !onReject || reasonLength < 5 || reasonLength > 500) return;
     setIsSubmitting(true);
     try {
-      await onReject(selectedVerification.id, rejectionReason.trim());
+      const result = await onReject(selectedVerification.id, rejectionReason.trim());
+      if (!result.success) return;
       setRejectDialogOpen(false);
       setSelectedVerification(null);
-    } catch (error) {
-      console.error('Failed to reject:', error);
+      setRejectionReason('');
+    } catch (rejectError) {
+      toast.error(queryErrorMessage(rejectError, 'Failed to reject verification'));
     } finally {
       setIsSubmitting(false);
     }
@@ -132,7 +165,7 @@ export function PatientVerificationsTable({
 
   if (isLoading) {
     return (
-      <Card>
+      <Card aria-busy="true" aria-label="Loading verifications">
         <CardContent className="p-4">
           <div className="space-y-3">
             <div className="flex items-center gap-4">
@@ -142,21 +175,23 @@ export function PatientVerificationsTable({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-12">Patient</TableHead>
+                  <TableHead>Patient</TableHead>
                   <TableHead>Age</TableHead>
+                  <TableHead>Gender</TableHead>
                   <TableHead>Governorate</TableHead>
                   <TableHead>Submissions</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="w-40">Submitted</TableHead>
-                  <TableHead className="w-40">Reviewed</TableHead>
-                  <TableHead className="w-12"></TableHead>
+                  <TableHead>Submitted</TableHead>
+                  <TableHead>Reviewed</TableHead>
+                  <TableHead className="w-32">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i}>
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <TableRow key={index}>
                     <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                     <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
                     <TableCell><Skeleton className="h-4 w-28" /></TableCell>
                     <TableCell><Skeleton className="h-4 w-16" /></TableCell>
                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
@@ -173,88 +208,121 @@ export function PatientVerificationsTable({
     );
   }
 
+  if (error) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center gap-3 p-8 text-center" role="alert">
+          <AlertCircle className="h-8 w-8 text-destructive" />
+          <div>
+            <h2 className="text-lg font-semibold">Unable to load verifications</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {queryErrorMessage(error, 'Failed to load verifications')}
+            </p>
+          </div>
+          <Button variant="outline" onClick={onRetry}>Retry</Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <>
-      <Card>
-        <CardContent className="p-4 space-y-4">
-          {/* Filters */}
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <Card aria-busy={isFetching}>
+        <CardContent className="space-y-4 p-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <div className="relative w-full sm:max-w-sm">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
+                key={search}
                 type="search"
-                placeholder="Filter current page by patient name or governorate..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-                aria-label="Search verifications by patient name"
+                placeholder="Search by patient, phone, location, or ID..."
+                defaultValue={search}
+                onChange={(event) => handleSearch(event.target.value)}
+                className="ps-10"
+                aria-label="Search verifications by patient, phone, location, or ID"
               />
             </div>
-            <div className="flex items-center gap-2">
-              <Select value={localFilters.status || 'all'} onValueChange={(value) => handleStatusChange(value as 'pending' | 'verified' | 'rejected' | 'all')}>
-                <SelectTrigger className="w-[160px]">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  {STATUS_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <Select value={status} onValueChange={handleStatusChange}>
+              <SelectTrigger className="w-full sm:w-[180px]" aria-label="Filter by verification status">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUS_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {hasFilters && (
+              <Button type="button" variant="ghost" onClick={clearFilters} className="w-full sm:w-auto">
+                <FilterX className="me-1.5 h-4 w-4" aria-hidden="true" />
+                Clear filters
+              </Button>
+            )}
+            <p className="text-sm text-muted-foreground sm:ms-auto" aria-live="polite">
+              {isFetching ? 'Updating…' : `${total} ${total === 1 ? 'verification' : 'verifications'}`}
+            </p>
           </div>
 
-          {/* Table */}
+          {isBeyondLastPage && (
+            <div className="flex flex-col items-start justify-between gap-3 rounded-md border border-amber-500/40 bg-amber-500/10 p-4 text-sm sm:flex-row sm:items-center" role="status">
+              <p>This page is beyond the available verification results.</p>
+              <Button variant="outline" size="sm" onClick={() => onPageChange(totalPages)}>
+                Go to last page
+              </Button>
+            </div>
+          )}
+
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-12">Patient</TableHead>
+                  <TableHead>Patient</TableHead>
                   <TableHead>Age</TableHead>
                   <TableHead>Gender</TableHead>
                   <TableHead>Governorate</TableHead>
                   <TableHead>Submissions</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="w-40">Submitted</TableHead>
-                  <TableHead className="w-40">Reviewed</TableHead>
-                  <TableHead className="w-12"></TableHead>
+                  <TableHead>Submitted</TableHead>
+                  <TableHead>Reviewed</TableHead>
+                  <TableHead className="w-32">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredVerifications.length === 0 ? (
+                {verifications.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
-                      No verifications found
+                    <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
+                      {isBeyondLastPage
+                        ? 'No verifications found on this page.'
+                        : hasFilters
+                          ? 'No verifications match your search or filters.'
+                          : 'No verifications found.'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredVerifications.map((verification) => (
-                    <TableRow
-                      key={verification.id}
-                      onClick={() => onRowClick?.(verification)}
-                      className={onRowClick ? 'cursor-pointer hover:bg-muted/50' : ''}
-                    >
+                  verifications.map((verification) => (
+                    <TableRow key={verification.id}>
                       <TableCell className="font-medium">
-                        {verification.patient?.fullName || <span className="text-muted-foreground">—</span>}
-                      </TableCell>
-                      <TableCell>
-                        {verification.patient?.age !== null && verification.patient?.age !== undefined ? (
-                          verification.patient.age
+                        {onRowClick ? (
+                          <Button
+                            variant="link"
+                            className="h-auto p-0 text-start font-medium"
+                            onClick={() => onRowClick(verification)}
+                            aria-label={`View verification details for ${verification.patient?.fullName || 'unknown patient'}`}
+                          >
+                            {verification.patient?.fullName || 'Unknown patient'}
+                          </Button>
                         ) : (
-                          <span className="text-muted-foreground">—</span>
+                          verification.patient?.fullName || <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
                       <TableCell>
-                        {verification.patient?.gender ? (
-                          <Badge variant="secondary" className="text-xs">
-                            {verification.patient.gender.charAt(0).toUpperCase() + verification.patient.gender.slice(1)}
-                          </Badge>
-                        ) : (
-                          <span className="text-muted-foreground">—</span>
-                        )}
+                        {verification.patient?.age !== null && verification.patient?.age !== undefined
+                          ? verification.patient.age
+                          : <span className="text-muted-foreground">—</span>}
                       </TableCell>
+                      <TableCell>{getGenderLabel(verification.patient?.gender ?? null)}</TableCell>
                       <TableCell>
                         {verification.patient?.governorate || <span className="text-muted-foreground">—</span>}
                       </TableCell>
@@ -265,70 +333,77 @@ export function PatientVerificationsTable({
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-1">
-                          <Calendar className="h-3 w-3 text-muted-foreground" />
-                          {format(parseISO(verification.createdAt), 'PP')}
+                        <div className="flex items-center gap-1 whitespace-nowrap">
+                          <Calendar className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
+                          {formatDateOnly(verification.createdAt)}
                         </div>
                       </TableCell>
                       <TableCell>
                         {verification.reviewedAt ? (
-                          <div className="flex items-center gap-1">
-                            <Clock className="h-3 w-3 text-muted-foreground" />
-                            {format(parseISO(verification.reviewedAt), 'PP')}
+                          <div className="flex items-center gap-1 whitespace-nowrap">
+                            <Clock className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
+                            {formatDateOnly(verification.reviewedAt)}
                           </div>
                         ) : (
                           <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
                       <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" aria-label="More actions">
-                              <MoreHorizontal className="h-4 w-4" />
+                        <div className="flex items-center justify-end gap-1">
+                          {onRowClick && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => onRowClick(verification)}
+                              aria-label={`View ${verification.patient?.fullName || 'patient'} verification`}
+                            >
+                              <Eye className="h-4 w-4" aria-hidden="true" />
                             </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>
-                              {verification.patient?.fullName || 'Verification'}
-                            </DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onRowClick?.(verification); }}>
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            {verification.status === 'pending' && (
-                              <>
-                                <DropdownMenuItem
-                                  onClick={() => handleApprove(verification.id)}
-                                  className="text-green-600 focus:text-green-600"
-                                >
-                                  <CheckCircle className="mr-2 h-4 w-4" />
-                                  Approve
+                          )}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Actions for ${verification.patient?.fullName || 'verification'}`}
+                              >
+                                <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>
+                                {verification.patient?.fullName || 'Verification'}
+                              </DropdownMenuLabel>
+                              <DropdownMenuSeparator />
+                              {onRowClick && (
+                                <DropdownMenuItem onSelect={() => onRowClick(verification)}>
+                                  <Eye className="me-2 h-4 w-4" aria-hidden="true" />
+                                  View Details
                                 </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={(e) => { e.stopPropagation(); handleOpenReject(verification); }}
-                                  className="text-red-600 focus:text-red-600"
-                                >
-                                  <XCircle className="mr-2 h-4 w-4" />
-                                  Reject
-                                </DropdownMenuItem>
-                              </>
-                            )}
-                            {verification.status === 'rejected' && (
-                              <DropdownMenuItem className="text-muted-foreground" disabled>
-                                <AlertCircle className="mr-2 h-4 w-4" />
-                                Rejected
-                              </DropdownMenuItem>
-                            )}
-                            {verification.status === 'verified' && (
-                              <DropdownMenuItem className="text-muted-foreground" disabled>
-                                <CheckCircle className="mr-2 h-4 w-4" />
-                                Verified
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                              )}
+                              {verification.status === 'pending' && onApprove && onReject && (
+                                <>
+                                  {onRowClick && <DropdownMenuSeparator />}
+                                  <DropdownMenuItem
+                                    onSelect={() => void handleApprove(verification.id)}
+                                    disabled={approvingId !== null}
+                                  >
+                                    {approvingId === verification.id ? (
+                                      <Loader2 className="me-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                                    ) : (
+                                      <CheckCircle className="me-2 h-4 w-4" aria-hidden="true" />
+                                    )}
+                                    {approvingId === verification.id ? 'Approving…' : 'Approve'}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem onSelect={() => handleOpenReject(verification)}>
+                                    <XCircle className="me-2 h-4 w-4" aria-hidden="true" />
+                                    Reject
+                                  </DropdownMenuItem>
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
@@ -337,11 +412,10 @@ export function PatientVerificationsTable({
             </Table>
           </div>
 
-          {/* Pagination */}
           {totalPages > 1 && (
             <div className="pt-4">
               <Pagination
-                currentPage={currentPage}
+                currentPage={Math.min(currentPage, totalPages)}
                 totalPages={totalPages}
                 onPageChange={onPageChange}
                 showFirstLast
@@ -353,7 +427,6 @@ export function PatientVerificationsTable({
         </CardContent>
       </Card>
 
-      {/* Reject Dialog */}
       <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
@@ -362,14 +435,14 @@ export function PatientVerificationsTable({
               Provide a reason for rejecting this verification. The patient will see this reason.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4 space-y-4">
+          <div className="space-y-4 py-4">
             {selectedVerification && (
               <div className="space-y-2">
                 <p className="text-sm">
                   <strong>Patient:</strong> {selectedVerification.patient?.fullName || 'Unknown'}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Submitted: {format(parseISO(selectedVerification.createdAt), 'PPp')}
+                  Submitted: {formatDateTime(selectedVerification.createdAt)}
                 </p>
               </div>
             )}
@@ -378,19 +451,29 @@ export function PatientVerificationsTable({
               <Textarea
                 id="rejectionReason"
                 value={rejectionReason}
-                onChange={(e) => setRejectionReason(e.target.value)}
+                onChange={(event) => setRejectionReason(event.target.value)}
                 placeholder="Enter the reason for rejection..."
                 rows={4}
+                maxLength={500}
                 required
+                aria-describedby="rejectionReasonHelp"
               />
+              <p id="rejectionReasonHelp" className="text-xs text-muted-foreground">
+                Use 5–500 characters. {reasonLength}/500
+              </p>
             </div>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setRejectDialogOpen(false)} disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button type="button" onClick={handleConfirmReject} disabled={isSubmitting || !rejectionReason.trim()} variant="destructive">
-              {isSubmitting ? 'Rejecting...' : 'Reject'}
+            <Button
+              type="button"
+              onClick={handleConfirmReject}
+              disabled={isSubmitting || reasonLength < 5}
+              variant="destructive"
+            >
+              {isSubmitting ? 'Rejecting…' : 'Reject'}
             </Button>
           </DialogFooter>
         </DialogContent>

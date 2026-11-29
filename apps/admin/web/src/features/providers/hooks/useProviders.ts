@@ -10,6 +10,7 @@ import type { ProviderApplicationStatus, ProviderApplicationListParams } from '.
 import {
   useGetProviderApplicationsQuery,
   useGetProviderApplicationQuery,
+  useLazyGetDocumentDownloadUrlQuery,
   useStartReviewMutation,
   useRequireInterviewMutation,
   useApproveApplicationMutation,
@@ -53,6 +54,21 @@ export function useProviderApplication(id: string | undefined, enabled = true) {
   return useGetProviderApplicationQuery(id ?? '', {
     skip: !canView,
   });
+}
+
+/**
+ * Lazily request a short-lived, backend-generated download target for a single provider document.
+ * The frontend never assembles object-storage URLs itself: the Admin API authorizes the request and
+ * returns either a temporary presigned URL (R2) or an absolute legacy URL, which the browser opens
+ * directly. Credentials and URL signing stay entirely on the backend.
+ */
+export function useDocumentDownloadUrl() {
+  const [requestDownloadUrl, { isFetching }] = useLazyGetDocumentDownloadUrlQuery();
+
+  return {
+    requestDownloadUrl,
+    isFetchingDownloadUrl: isFetching,
+  };
 }
 
 export function useProviderApplicationActions() {

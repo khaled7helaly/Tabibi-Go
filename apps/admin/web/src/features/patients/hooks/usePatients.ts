@@ -4,9 +4,10 @@
  * Custom hooks for patients with URL-synced filters, status helpers, and action hooks.
  */
 
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router';
 import { useAccess } from '@/hooks/useAccess';
+import { queryErrorMessage } from '@/lib/queryError';
 import {
   useGetPatientsQuery,
   useGetPatientQuery,
@@ -22,9 +23,44 @@ import type {
   PatientIdentityStatus,
   PatientVerificationListParams,
   PatientVerificationListItem,
+  VerificationActionResult,
 } from '../types';
 
-export type { PatientListParams, PatientListItem, PatientDetail, PatientIdentityStatus, PatientVerificationListParams, PatientVerificationListItem };
+export type { PatientListParams, PatientListItem, PatientDetail, PatientIdentityStatus, PatientVerificationListParams, PatientVerificationListItem, VerificationActionResult };
+
+const parsePage = (value: string | null) => {
+  const page = Number.parseInt(value || '1', 10);
+  return Number.isFinite(page) && page > 0 ? page : 1;
+};
+
+export function useDebouncedSearch(
+  onSearch: (value: string) => void,
+  delay = 300,
+  resetKey?: string,
+) {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onSearchRef = useRef(onSearch);
+
+  useEffect(() => {
+    onSearchRef.current = onSearch;
+  }, [onSearch]);
+
+  useEffect(() => {
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+  }, [resetKey]);
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  return useCallback((value: string) => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => onSearchRef.current(value.trim()), delay);
+  }, [delay]);
+}
 
 // Status badge styling helpers
 export const getIdentityStatusBadgeClass = (status: PatientIdentityStatus) => {
@@ -74,75 +110,88 @@ export function usePatientsList(initialFilters?: PatientListParams) {
   const canView = hasPermission('patients');
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Parse URL params
-  const page = parseInt(searchParams.get('page') || '1', 10);
-  const identityStatus = (searchParams.get('identityStatus') as PatientListParams['identityStatus']) || 'all';
+  const page = parsePage(searchParams.get('patientPage') ?? searchParams.get('page'));
+  const statusParam = searchParams.get('identityStatus');
+  const identityStatus: PatientIdentityStatus | 'all' =
+    statusParam === 'none' || statusParam === 'pending' || statusParam === 'verified' || statusParam === 'rejected'
+      ? statusParam
+      : 'all';
+  const search = searchParams.get('patientSearch')?.trim() || '';
 
   const params: PatientListParams = {
     page,
     limit: 20,
     identityStatus: identityStatus === 'all' ? undefined : identityStatus,
+    search: search || undefined,
     ...initialFilters,
   };
 
-  const { data, isLoading, isFetching, refetch, error } = useGetPatientsQuery(params, {
+  const { currentData, isLoading, isFetching, refetch, error } = useGetPatientsQuery(params, {
     skip: !canView,
   });
 
   const handleFilterChange = useCallback(
     (filters: PatientListParams) => {
-      const params = new URLSearchParams();
-      const tab = searchParams.get('tab');
-      if (tab) {
-        params.set('tab', tab);
-      }
-      if (filters.identityStatus && filters.identityStatus !== 'all') {
-        params.set('identityStatus', filters.identityStatus);
-      }
-      if (filters.page && filters.page > 1) {
-        params.set('page', String(filters.page));
-      }
-      setSearchParams(params, { replace: true });
+      const next = new URLSearchParams(searchParams);
+      if (filters.identityStatus && filters.identityStatus !== 'all') next.set('identityStatus', filters.identityStatus);
+      else next.delete('identityStatus');
+      const nextSearch = filters.search?.trim() || '';
+      if (nextSearch) next.set('patientSearch', nextSearch);
+      else next.delete('patientSearch');
+      next.delete('patientPage');
+      next.delete('page');
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      const next = new URLSearchParams(searchParams);
+      if (value) next.set('patientSearch', value);
+      else next.delete('patientSearch');
+      next.delete('patientPage');
+      next.delete('page');
+      setSearchParams(next, { replace: true });
     },
     [searchParams, setSearchParams]
   );
 
   const handlePageChange = useCallback(
     (newPage: number) => {
-      const params = new URLSearchParams(searchParams);
-      if (newPage > 1) {
-        params.set('page', String(newPage));
-      } else {
-        params.delete('page');
-      }
-      setSearchParams(params, { replace: true });
+      const next = new URLSearchParams(searchParams);
+      if (newPage > 1) next.set('patientPage', String(newPage));
+      else next.delete('patientPage');
+      next.delete('page');
+      setSearchParams(next, { replace: true });
     },
     [searchParams, setSearchParams]
   );
 
   return {
-    patients: canView ? data?.patients || [] : [],
-    total: canView ? data?.total || 0 : 0,
-    currentPage: data?.page || 1,
-    isLoading: isLoading && canView,
+    patients: canView ? currentData?.patients || [] : [],
+    total: canView ? currentData?.total || 0 : 0,
+    currentPage: currentData?.page || page,
+    isLoading: (isLoading || (isFetching && !currentData)) && canView,
     isFetching: isFetching && canView,
     refetch,
     error,
-    currentFilters: { page, identityStatus: identityStatus as PatientIdentityStatus | 'all' },
+    currentFilters: { page, identityStatus, search },
     handleFilterChange,
+    handleSearchChange,
     handlePageChange,
   };
 }
 
 // Patient detail hook
 export function usePatientDetail(id: string | null) {
-  const { data, isLoading, isFetching, refetch, error } = useGetPatientQuery(id || '', {
+  const { currentData, isLoading, isFetching, refetch, error } = useGetPatientQuery(id || '', {
     skip: !id,
   });
 
   return {
-    patient: data?.patient || null,
-    isLoading,
+    patient: currentData?.patient || null,
+    isLoading: isLoading || (isFetching && !currentData),
     isFetching,
     refetch,
     error,
@@ -155,79 +204,90 @@ export function useVerificationsList(initialFilters?: PatientVerificationListPar
   const canView = hasPermission('patients');
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Parse URL params
-  const page = parseInt(searchParams.get('page') || '1', 10);
-  const status = (searchParams.get('status') as PatientVerificationListParams['status']) || 'all';
+  const page = parsePage(searchParams.get('verificationPage') ?? searchParams.get('page'));
+  const statusParam = searchParams.get('status');
+  const status: PatientVerificationListParams['status'] =
+    statusParam === 'pending' || statusParam === 'verified' || statusParam === 'rejected' ? statusParam : 'all';
+  const search = searchParams.get('verificationSearch')?.trim() || '';
 
   const params: PatientVerificationListParams = {
     page,
     limit: 20,
     status,
+    search: search || undefined,
     ...initialFilters,
   };
 
-  const { data, isLoading, isFetching, refetch, error } = useGetVerificationsQuery(params, {
+  const { currentData, isLoading, isFetching, refetch, error } = useGetVerificationsQuery(params, {
     skip: !canView,
   });
 
   const handleFilterChange = useCallback(
     (filters: PatientVerificationListParams) => {
-      const params = new URLSearchParams();
-      const tab = searchParams.get('tab');
-      if (tab) {
-        params.set('tab', tab);
-      }
-      if (filters.status) {
-        params.set('status', filters.status);
-      }
-      if (filters.page && filters.page > 1) {
-        params.set('page', String(filters.page));
-      }
-      setSearchParams(params, { replace: true });
+      const next = new URLSearchParams(searchParams);
+      if (filters.status) next.set('status', filters.status);
+      else next.delete('status');
+      const nextSearch = filters.search?.trim() || '';
+      if (nextSearch) next.set('verificationSearch', nextSearch);
+      else next.delete('verificationSearch');
+      next.delete('verificationPage');
+      next.delete('page');
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      const next = new URLSearchParams(searchParams);
+      if (value) next.set('verificationSearch', value);
+      else next.delete('verificationSearch');
+      next.delete('verificationPage');
+      next.delete('page');
+      setSearchParams(next, { replace: true });
     },
     [searchParams, setSearchParams]
   );
 
   const handlePageChange = useCallback(
     (newPage: number) => {
-      const params = new URLSearchParams(searchParams);
-      if (newPage > 1) {
-        params.set('page', String(newPage));
-      } else {
-        params.delete('page');
-      }
-      setSearchParams(params, { replace: true });
+      const next = new URLSearchParams(searchParams);
+      if (newPage > 1) next.set('verificationPage', String(newPage));
+      else next.delete('verificationPage');
+      next.delete('page');
+      setSearchParams(next, { replace: true });
     },
     [searchParams, setSearchParams]
   );
 
   return {
-    verifications: canView ? data?.verifications || [] : [],
-    total: canView ? data?.total || 0 : 0,
-    currentPage: data?.page || 1,
-    isLoading: isLoading && canView,
+    verifications: canView ? currentData?.verifications || [] : [],
+    total: canView ? currentData?.total || 0 : 0,
+    currentPage: currentData?.page || page,
+    isLoading: (isLoading || (isFetching && !currentData)) && canView,
     isFetching: isFetching && canView,
     refetch,
     error,
-    currentFilters: { page, status: status as PatientVerificationListParams['status'] },
+    currentFilters: { page, status, search },
     handleFilterChange,
+    handleSearchChange,
     handlePageChange,
   };
 }
 
 // Verification detail hook
 export function useVerificationDetail(id: string | null) {
-  const { data, isLoading, isFetching, refetch, error } = useGetVerificationQuery(id || '', {
+  const { currentData, isLoading, isFetching, refetch, error } = useGetVerificationQuery(id || '', {
     skip: !id,
   });
 
   return {
-    detail: data ?? null,
-    verification: data?.verification ?? null,
-    patient: data?.patient ?? null,
-    user: data?.user ?? null,
-    history: data?.history ?? [],
-    isLoading,
+    detail: currentData ?? null,
+    verification: currentData?.verification ?? null,
+    patient: currentData?.patient ?? null,
+    user: currentData?.user ?? null,
+    history: currentData?.history ?? [],
+    isLoading: isLoading || (isFetching && !currentData),
     isFetching,
     refetch,
     error,
@@ -240,26 +300,24 @@ export function useVerificationActions() {
   const [rejectVerification] = useRejectVerificationMutation();
 
   const handleApprove = useCallback(
-    async (id: string) => {
+    async (id: string): Promise<VerificationActionResult> => {
       try {
         await approveVerification(id).unwrap();
         return { success: true };
       } catch (error: unknown) {
-        const err = error as { data?: { message?: string } };
-        return { success: false, error: err.data?.message || 'Failed to approve verification' };
+        return { success: false, error: queryErrorMessage(error, 'Failed to approve verification') };
       }
     },
     [approveVerification]
   );
 
   const handleReject = useCallback(
-    async (id: string, rejectionReason: string) => {
+    async (id: string, rejectionReason: string): Promise<VerificationActionResult> => {
       try {
         await rejectVerification({ id, data: { rejectionReason } }).unwrap();
         return { success: true };
       } catch (error: unknown) {
-        const err = error as { data?: { message?: string } };
-        return { success: false, error: err.data?.message || 'Failed to reject verification' };
+        return { success: false, error: queryErrorMessage(error, 'Failed to reject verification') };
       }
     },
     [rejectVerification]

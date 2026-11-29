@@ -156,6 +156,7 @@ const handleDocumentUpload = (req, res, next) => {
 
 module.exports = {
   handleDocumentUpload,
+  validateFileBufferSignature,
   UPLOADS_DIR,
   MAX_FILE_SIZE,
   ALLOWED_MIME_EXT_MAP

@@ -4,6 +4,8 @@ const { UserDocument } = require("../models/UserDocument");
 const { DocumentAuditLog } = require("../models/DocumentAuditLog");
 const ProviderProfile = require("../models/ProviderProfile");
 const PatientProfile = require("../models/PatientProfile");
+const r2 = require("./r2.service");
+const { R2_CONFIG } = require("../config/r2");
 const {
   PATIENT_DOCUMENTS_CONFIG,
   PROFESSION_DOCUMENT_CONFIGS
@@ -86,27 +88,31 @@ const getRequiredDocumentsStatus = async (user) => {
 };
 
 /**
- * Upload a document or replacement version safely
- * Supports:
- * 1. Multiple documents of types that have allowMultiple: true (e.g. experience_certificate)
- * 2. Versioned replacement for single-document types, preserving old records, status, and rejection history
+ * Resolve the rule (allowed types, multi-file flag) for a document type on a given user, or throw a
+ * 400 when the type is not valid for the user's role/profession.
  */
-const saveUserDocument = async (user, { documentType, file, replaceDocumentId = null }) => {
-  // Validate that documentType is allowed for user's role and profession
+const resolveUserDocumentRule = async (user, documentType) => {
   const requiredList = await getRequiredDocumentsStatus(user);
   const matchedRule = requiredList.find(
     (r) => r.documentType === documentType || (r.legacyType && r.legacyType === documentType)
   );
 
   if (!matchedRule) {
-    if (file && fs.existsSync(file.path)) {
-      fs.unlinkSync(file.path);
-    }
     const error = new Error(`Document type '${documentType}' is not valid for role '${user.role}'.`);
     error.statusCode = 400;
     throw error;
   }
 
+  return matchedRule;
+};
+
+/**
+ * Persist one document version for a user. Shared by BOTH the legacy multipart upload (temporary file on
+ * disk) and the R2 direct upload (bytes already in object storage), so the versioning, audit history and
+ * status rules behave identically whichever storage holds the bytes.
+ * `fileMeta`: { originalFileName, storedFileName, mimeType, fileSize, storageKey, storageProvider, fileUrl? }
+ */
+const persistUserDocument = async (user, { matchedRule, fileMeta, replaceDocumentId = null, cleanupPath = null }) => {
   const targetDocType = matchedRule.documentType;
   const allowMultiple = matchedRule.allowMultiple;
 
@@ -137,11 +143,13 @@ const saveUserDocument = async (user, { documentType, file, replaceDocumentId = 
     const newDoc = await UserDocument.create({
       userId: user._id,
       documentType: targetDocType,
-      originalFileName: file.originalname,
-      storedFileName: file.filename,
-      mimeType: file.mimetype,
-      fileSize: file.size,
-      storageKey: file.path,
+      originalFileName: fileMeta.originalFileName,
+      storedFileName: fileMeta.storedFileName,
+      mimeType: fileMeta.mimeType,
+      fileSize: fileMeta.fileSize,
+      storageKey: fileMeta.storageKey,
+      storageProvider: fileMeta.storageProvider || "local",
+      fileUrl: fileMeta.fileUrl || null,
       status: "pending_review",
       rejectionReason: null,
       isActiveVersion: true,
@@ -202,11 +210,52 @@ const saveUserDocument = async (user, { documentType, file, replaceDocumentId = 
 
     return newDoc;
   } catch (dbError) {
-    if (file && fs.existsSync(file.path)) {
-      fs.unlinkSync(file.path);
+    if (cleanupPath && fs.existsSync(cleanupPath)) {
+      fs.unlinkSync(cleanupPath);
     }
     throw dbError;
   }
+};
+
+/**
+ * Save a document whose bytes were uploaded straight to object storage (R2) by the browser. No temporary
+ * local file exists, so there is nothing to clean up on failure.
+ */
+const saveRemoteUserDocument = async (user, { documentType, replaceDocumentId = null, fileMeta }) => {
+  const matchedRule = await resolveUserDocumentRule(user, documentType);
+  return persistUserDocument(user, { matchedRule, replaceDocumentId, fileMeta });
+};
+
+/**
+ * Upload a document or replacement version safely through the legacy multipart endpoint.
+ * Supports:
+ * 1. Multiple documents of types that have allowMultiple: true (e.g. experience_certificate)
+ * 2. Versioned replacement for single-document types, preserving old records, status, and rejection history
+ */
+const saveUserDocument = async (user, { documentType, file, replaceDocumentId = null }) => {
+  let matchedRule;
+  try {
+    matchedRule = await resolveUserDocumentRule(user, documentType);
+  } catch (err) {
+    if (file && fs.existsSync(file.path)) {
+      fs.unlinkSync(file.path);
+    }
+    throw err;
+  }
+
+  return persistUserDocument(user, {
+    matchedRule,
+    replaceDocumentId,
+    cleanupPath: file.path,
+    fileMeta: {
+      originalFileName: file.originalname,
+      storedFileName: file.filename,
+      mimeType: file.mimetype,
+      fileSize: file.size,
+      storageKey: file.path,
+      storageProvider: "local"
+    }
+  });
 };
 
 /**
@@ -237,7 +286,10 @@ const getDocumentById = async (documentId, userId) => {
 };
 
 /**
- * Get document stream/file for private authenticated download
+ * Get document stream/file for private authenticated download.
+ * - local documents: the path on disk is returned (the controller streams it).
+ * - R2 documents: a temporary presigned GET URL is generated; the controller redirects to it. The URL is
+ *   never stored and never logged.
  */
 const getDocumentFileForDownload = async (documentId, userId) => {
   const doc = await UserDocument.findOne({ _id: documentId, userId });
@@ -245,6 +297,19 @@ const getDocumentFileForDownload = async (documentId, userId) => {
     const error = new Error("Document not found or access denied.");
     error.statusCode = 404;
     throw error;
+  }
+
+  if (doc.storageProvider === "r2") {
+    return {
+      provider: "r2",
+      url: await r2.createDownloadUrl({
+        key: doc.storageKey,
+        fileName: doc.originalFileName,
+        contentType: doc.mimeType
+      }),
+      mimeType: doc.mimeType,
+      fileName: doc.originalFileName
+    };
   }
 
   const resolvedPath = path.resolve(doc.storageKey);
@@ -255,10 +320,40 @@ const getDocumentFileForDownload = async (documentId, userId) => {
   }
 
   return {
+    provider: "local",
     filePath: resolvedPath,
     mimeType: doc.mimeType,
     fileName: doc.originalFileName
   };
+};
+
+/**
+ * Return a temporary download URL for an owned document without transferring the bytes through the
+ * backend (used by the client app to open/view its own files).
+ */
+const getDocumentDownloadUrl = async (documentId, userId) => {
+  const doc = await UserDocument.findOne({ _id: documentId, userId });
+  if (!doc) {
+    const error = new Error("Document not found or access denied.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (doc.storageProvider === "r2") {
+    return {
+      url: await r2.createDownloadUrl({
+        key: doc.storageKey,
+        fileName: doc.originalFileName,
+        contentType: doc.mimeType
+      }),
+      expiresIn: R2_CONFIG.downloadExpiresSeconds,
+      provider: "r2"
+    };
+  }
+
+  // Legacy local file, served by the static /uploads route. Absolute URL so the client app can open it.
+  const base = (process.env.CLIENT_PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/+$/, "");
+  return { url: `${base}/uploads/${doc.storedFileName}`, expiresIn: null, provider: "local" };
 };
 
 /**
@@ -278,12 +373,19 @@ const deleteUserDocument = async (documentId, userId) => {
     throw error;
   }
 
-  // Remove physical file
-  if (doc.storageKey && fs.existsSync(doc.storageKey)) {
+  // Remove the stored bytes. The local path is only removed on disk; an R2 object is deleted with the
+  // Client backend's Read & Write credentials. Deletion is internal only, never a public API of its own.
+  if (doc.storageProvider === "r2") {
+    try {
+      await r2.deleteObject(doc.storageKey);
+    } catch (err) {
+      console.warn("Could not delete R2 object:", err.name || err.message);
+    }
+  } else if (doc.storageKey && fs.existsSync(doc.storageKey)) {
     try {
       fs.unlinkSync(doc.storageKey);
     } catch (err) {
-      console.warn("Could not delete file:", doc.storageKey, err.message);
+      console.warn("Could not delete file:", err.message);
     }
   }
 
@@ -303,10 +405,14 @@ const deleteUserDocument = async (documentId, userId) => {
 module.exports = {
   getRequiredDocumentsStatus,
   getProviderDocumentRules,
+  resolveUserDocumentRule,
+  persistUserDocument,
   saveUserDocument,
+  saveRemoteUserDocument,
   getUserDocuments,
   getUserDocumentHistory,
   getDocumentById,
   getDocumentFileForDownload,
+  getDocumentDownloadUrl,
   deleteUserDocument
 };

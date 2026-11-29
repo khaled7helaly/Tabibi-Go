@@ -28,3 +28,5 @@ exports.readReason = (value, field = 'rejectionReason') => {
   }
   return reason;
 };
+
+exports.readSearch = (value) => (typeof value === 'string' ? value.trim().slice(0, 80) : '');

@@ -12,6 +12,8 @@ export {
   useRejectApplicationMutation,
   useApproveDocumentMutation,
   useRejectDocumentMutation,
+  useGetDocumentDownloadUrlQuery,
+  useLazyGetDocumentDownloadUrlQuery,
   useScheduleInterviewMutation,
   useUpdateInterviewMutation,
   useRescheduleInterviewMutation,

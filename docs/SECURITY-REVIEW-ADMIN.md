@@ -120,13 +120,12 @@ field edits, and the commission rate. Acceptable for the MVP; a version check (`
 
 ## 11. Repository hygiene
 
-- `.gitignore` (repository root) ignores `config.env`, `.env`, `.env.*`, `node_modules/`, `postman/` and `.postman/`.
-- `config.env.example` lists exactly the variables the code reads: NODE_ENV, PORT, MONGO_URI, JWT_SECRET,
+- `.gitignore` (repository root) ignores `.env`, `.env.*`, `node_modules/`, `postman/` and `.postman/`.
+- `.env.example` lists exactly the variables the code reads: NODE_ENV, PORT, MONGO_URI, JWT_SECRET,
   MFA_ENCRYPTION_KEY, CORS_ORIGINS, TRUST_PROXY, RATE_LIMIT_GLOBAL_MAX, MONGO_AUTO_INDEX, OWNER_NAME, OWNER_EMAIL, with no value.
-- Search of the tracked files for a MongoDB connection string with a password or a long random string (config.env
-  and .env excluded): hits only in `apps/admin/api/package-lock.json` (the `integrity` hashes of npm packages) and
-  `apps/admin/api/TabibiGo-Admin.postman_collection.json` lines 3678, 5193, 12900, 14815, 15368 (a made-up test token
-  and URLs with the all-zero id). No secret.
+- Search of the tracked files for a MongoDB connection string with a password or a long random string (.env
+  excluded): the only hit is `apps/admin/api/package-lock.json` (the `integrity` hashes of npm packages).
+  The generated `TabibiGo-Admin.postman_collection.json` is a local artifact and is not tracked. No secret.
 
 ## 12. Performance by reading
 

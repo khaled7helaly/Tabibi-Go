@@ -18,13 +18,14 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { getCatalogStatusBadgeClass, getCatalogStatusLabel, type ServiceCatalogItem } from '../hooks/useServices';
+import type { ServiceActionResult } from '../types';
 
 interface ServiceCatalogDetailProps {
   item: ServiceCatalogItem | null;
   onClose: () => void;
   onEdit?: (item: ServiceCatalogItem) => void;
-  onActivate?: (id: string) => Promise<any>;
-  onDeactivate?: (id: string) => Promise<any>;
+  onActivate?: (id: string) => Promise<ServiceActionResult>;
+  onDeactivate?: (id: string) => Promise<ServiceActionResult>;
 }
 
 export function ServiceCatalogDetail({ item, onClose, onEdit, onActivate, onDeactivate }: ServiceCatalogDetailProps) {

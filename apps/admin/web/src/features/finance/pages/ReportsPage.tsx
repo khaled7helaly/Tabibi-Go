@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/select'
 import { useAccess } from '@/hooks/useAccess'
 import { downloadCsv, type CsvCell } from '@/lib/csv'
-import { addDaysYmd, getCairoDateYmd, toCairoDayIso } from '@/lib/format'
+import { addDaysYmd, getCairoDateYmd } from '@/lib/format'
 import { toast } from 'sonner'
 import { ReportCharts } from '../components/ReportCharts'
 import {
@@ -58,17 +58,19 @@ export function ReportsPage() {
   const daysCount = diffDaysInclusive(range.from, range.to)
   const effectiveGroupBy: ReportGroupBy = daysCount > 92 ? 'month' : range.groupBy
 
+  // /reports/* takes Cairo calendar dates (YYYY-MM-DD); `to` is inclusive of that whole day,
+  // so it is sent as-is (the API turns the range into the matching [start, end) instants itself).
   const apiRange = React.useMemo(() => {
     if (!range.from || !range.to || range.from > range.to || daysCount > 366) {
       const today = getCairoDateYmd()
       return {
-        from: toCairoDayIso(addDaysYmd(today, -29)),
-        to: toCairoDayIso(addDaysYmd(today, 1)),
+        from: addDaysYmd(today, -29),
+        to: today,
       }
     }
     return {
-      from: toCairoDayIso(range.from),
-      to: toCairoDayIso(addDaysYmd(range.to, 1)),
+      from: range.from,
+      to: range.to,
     }
   }, [range.from, range.to, daysCount])
 

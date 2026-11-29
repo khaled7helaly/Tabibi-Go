@@ -1,5 +1,5 @@
 // Security settings: session rules per role (ADR-028), two-factor (ADR-025) and the login lock.
-// They are fixed values of the product, not secrets, so they live in code (secrets stay in config.env).
+// They are fixed values of the product, not secrets, so they live in code (secrets stay in .env).
 
 const { ROLES } = require('./roles');
 

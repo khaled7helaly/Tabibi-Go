@@ -79,7 +79,7 @@ Tabibi-Go/
 │     ├─ api/                    ← ADMIN BACKEND (Express, port 5001)
 │     │  ├─ src/server.js        ← entry point
 │     │  ├─ src/config/  models/  routes/  controllers/  services/  middlewares/
-│     │  ├─ config.env.example
+│     │  ├─ .env.example
 │     │  └─ package.json
 │     └─ web/                    ← admin dashboard frontend (Vite + React)
 └─ scripts/
@@ -107,7 +107,7 @@ Tabibi-Go/
 * The Client API derives it from the URI too, and additionally accepts `MONGO_DB_NAME` (default
   `tabibi_go`) so the name is explicit in code (`apps/client/api/src/config/database.js`).
 * **Credentials are never committed.** Each server has its own ignored environment file
-  (`apps/client/api/.env`, `apps/admin/api/config.env`). Templates ship as `*.example`.
+  (`apps/client/api/.env`, `apps/admin/api/.env`). Templates ship as `*.example`.
 * Atlas **Network Access** must allow the machine's public IP (or `0.0.0.0/0` for local development).
 
 > Note: `docs/database/SCHEMA.md` §1 still says "Client 4000 / Admin 3000" — that is a historical
@@ -133,7 +133,7 @@ Tabibi-Go/
 | `SMTP_EMAIL`, `SMTP_APP_PASSWORD` | Nodemailer delivery for OTP emails |
 | `STORAGE_PROVIDER` | `local` (files under `storage/documents`) |
 
-### Admin API — `apps/admin/api/config.env` (template: `config.env.example`)
+### Admin API — `apps/admin/api/.env` (template: `.env.example`)
 
 | Variable | Purpose |
 |---|---|
@@ -160,7 +160,7 @@ npm install
 
 # Admin API
 cd d:\Khaled-Projects\tabibi-go\apps\admin\api
-Copy-Item config.env.example config.env   # then edit config.env and set MONGO_URI + secrets
+Copy-Item .env.example .env   # then edit .env and set MONGO_URI + secrets
 npm install
 ```
 
@@ -188,7 +188,7 @@ npm run dev        # nodemon src/app.js
 
 ```powershell
 cd d:\Khaled-Projects\tabibi-go\apps\admin\api
-npm start          # node src/server.js  (reads PORT from config.env)
+npm start          # node src/server.js  (reads PORT from .env)
 # or, with auto-reload:
 npm run dev        # nodemon src/server.js
 ```
@@ -228,10 +228,8 @@ node test_admin_client_e2e.js          # admin↔client end-to-end checks
 ```
 
 ```powershell
-# Admin API — QA helpers (need a running Admin API + database)
+# Admin API (needs a running Admin API + database)
 cd d:\Khaled-Projects\tabibi-go\apps\admin\api
-node qa-admin.js create                # create a throwaway admin for E2E sign-in
-node qa-admin.js delete                # remove it afterwards
 npm run db:indexes                     # (re)build the shared indexes
 ```
 
@@ -283,7 +281,7 @@ node migrate-to-tabibi-go.js --source "mongodb+srv://<user>:<pass>@…/TabibiGo-
   the admin web app, or their existing behaviour.
 * No force pushes; the default branch is never rewritten.
 * Committed: source code, `package-lock.json`, docs, migration scripts.
-  Excluded: `node_modules/`, `config.env`/`.env*`, `storage/`, `uploads/`, build output.
+  Excluded: `node_modules/`, `.env`/`.env.*`, `storage/`, `uploads/`, build output.
 
 ---
 

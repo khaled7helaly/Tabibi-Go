@@ -35,19 +35,20 @@ export interface VerificationSummary {
   id: string;
   status: 'pending' | 'verified' | 'rejected';
   createdAt: string;
-  reviewedAt?: string;
-  reviewedBy?: {
+  reviewedAt: string | null;
+  reviewedBy: {
     id: string;
     name: string;
     email: string;
     role: string;
-  };
+  } | null;
 }
 
 export interface PatientListParams {
   page?: number;
   limit?: number;
   identityStatus?: PatientIdentityStatus | 'all';
+  search?: string;
 }
 
 export interface PatientListResponse {
@@ -85,6 +86,7 @@ export interface PatientVerificationListParams {
   page?: number;
   limit?: number;
   status?: 'pending' | 'verified' | 'rejected' | 'all';
+  search?: string;
 }
 
 export interface PatientVerificationListResponse {
@@ -170,4 +172,9 @@ export interface RejectVerificationResponse {
       role: string;
     } | null;
   };
+}
+
+export interface VerificationActionResult {
+  success: boolean;
+  error?: string;
 }

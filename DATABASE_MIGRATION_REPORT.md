@@ -15,11 +15,11 @@
 |---|---|---|
 | Client API (before this work) | database `TabibiGo-Users`, documented in `apps/client/api/*` docs | legacy, name mismatch with the target |
 | Client API (now) | `MONGO_URI` + `MONGO_DB_NAME` (default `tabibi_go`) | `apps/client/api/src/config/database.js` |
-| Admin API | `MONGO_URI` (database name read from the URI) | `apps/admin/api/src/config/database.js`; `config.env.example` now points at `.../tabibi_go` |
+| Admin API | `MONGO_URI` (database name read from the URI) | `apps/admin/api/src/config/database.js`; `.env.example` now points at `.../tabibi_go` |
 | Target (both) | one database **`tabibi_go`** | `docs/database/SCHEMA.md` §1 |
 
-The Admin API's own environment file (`config.env`) is not committed, so its previously-used database
-name could not be read from the repository. `config.env.example` was updated to the shared URI with
+The Admin API's own environment file (`.env`) is not committed, so its previously-used database
+name could not be read from the repository. `.env.example` was updated to the shared URI with
 `.../tabibi_go`.
 
 ---
@@ -151,7 +151,7 @@ Legend: **PASS** = verified locally; **BLOCKED** = needs live Atlas credentials;
 | 12 | Reports/aggregations functional | BLOCKED | needs live DB |
 | 13 | Provider application workflow functional | PASS (static) | upsert path + partial indexes prevent the duplicate-key trap |
 | 14 | No duplicate collections created | PASS | both servers name shared collections identically; client-only collections preserved |
-| 15 | No secrets exposed in Git | PASS | `.env`/`config.env` ignored; `.env.example` files hold placeholders only |
+| 15 | No secrets exposed in Git | PASS | `.env` ignored; `.env.example` files hold placeholders only |
 
 ---
 
@@ -163,4 +163,4 @@ Legend: **PASS** = verified locally; **BLOCKED** = needs live Atlas credentials;
 | Duplicate users / unique-key collisions | Pre-flight duplicate report; resolve manually before apply |
 | Stale non-partial unique indexes in Atlas | Inspection lists indexes; rebuild with `npm run db:indexes` |
 | Client document workflow not yet on shared `providerdocuments` | Documented gap in DATABASE_ARCHITECTURE.md §6; does not block shared entities |
-| Credentials committed by accident | `.gitignore` covers `.env`/`config.env`/`storage`/`uploads`; templates only |
+| Credentials committed by accident | `.gitignore` covers `.env`/`storage`/`uploads`; templates only |

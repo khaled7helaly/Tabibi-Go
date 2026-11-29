@@ -20,7 +20,7 @@ This file is the single source of truth for the shape of the MongoDB database th
 
 ## 1. Architecture and ownership
 
-- One MongoDB Atlas cluster and ONE database. Each API reads its own `MONGO_URI` from its own `config.env`; both must name the same database.
+- One MongoDB Atlas cluster and ONE database. Each API reads its own `MONGO_URI` from its own `.env`; both must name the same database.
 - The Admin API (`apps/admin/api`, port 3000) and the Client API (`apps/client/api`, port 4000) are two separate programs: separate code, separate secrets, separate login systems. They never call each other over HTTP. The database is where they meet, and this file is the contract.
 - Admin-only collections (the Client API never reads or writes them): `staffs`, `sessions`, `mfacredentials`, `auditlogs`.
 - Everything else is shared, with the ownership below. Admin staff ids appear in shared collections only as plain ObjectIds (`reviewedBy`, `revokedBy`, `recordedBy`, `createdBy`, `updatedBy`). The Client API never populates them and never shows them.

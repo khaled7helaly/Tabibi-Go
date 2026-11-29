@@ -1,11 +1,11 @@
-// Environment configuration: loads config.env once, and checks the variables before anything uses them.
+// Environment configuration: loads .env once, and checks the variables before anything uses them.
 // Messages show variable NAMES only, never values. Used by server.js and by every script in src/scripts and src/dev-data.
-// The values live in config.env (Khaled's file, never committed); config.env.example lists the names.
+// The values live in .env (Khaled's file, never committed); .env.example lists the names.
 
 const path = require('path');
 const dotenv = require('dotenv');
 
-const ENV_FILE = path.join(__dirname, '..', '..', 'config.env'); // apps/admin/api/config.env, whatever the cwd
+const ENV_FILE = path.join(__dirname, '..', '..', '.env'); // apps/admin/api/.env, whatever the cwd
 
 let loaded = false;
 
@@ -27,15 +27,15 @@ exports.serverEnvProblems = () => {
   }
   // Encrypts the two-factor secrets: exactly 32 random bytes, written in base64
   if (process.env.MFA_ENCRYPTION_KEY && Buffer.from(process.env.MFA_ENCRYPTION_KEY, 'base64').length !== 32) {
-    problems.push('MFA_ENCRYPTION_KEY (must be 32 random bytes in base64, see config.env.example)');
+    problems.push('MFA_ENCRYPTION_KEY (must be 32 random bytes in base64, see .env.example)');
   }
   return problems;
 };
 
-// For scripts: throws "Missing in config.env: A, B" when one of these variables is empty
+// For scripts: throws "Missing in .env: A, B" when one of these variables is empty
 exports.requireEnv = (...names) => {
   const missing = names.filter((name) => !process.env[name]);
-  if (missing.length) throw new Error(`Missing in config.env: ${missing.join(', ')}`);
+  if (missing.length) throw new Error(`Missing in .env: ${missing.join(', ')}`);
 };
 
 // Fake-data seeds (src/dev-data) call this first: they refuse to run when NODE_ENV is production

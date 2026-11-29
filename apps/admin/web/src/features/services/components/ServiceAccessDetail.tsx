@@ -28,17 +28,23 @@ import {
   getExamResultBadgeClass,
   type ServiceAccessDetail,
 } from '../hooks/useServices';
+import type {
+  ServiceActionResult,
+  ScheduleExamRequest,
+  UpdateExamRequest,
+  CompleteExamRequest,
+} from '../types';
 
 interface ServiceAccessDetailProps {
   access: ServiceAccessDetail | null;
   onClose: () => void;
-  onApprove?: (id: string) => Promise<any>;
-  onReject?: (id: string, reason: string) => Promise<any>;
-  onRevoke?: (id: string, reason: string, password: string) => Promise<any>;
-  onScheduleExam?: (accessId: string, data: any) => Promise<any>;
-  onUpdateExam?: (accessId: string, examId: string, data: any) => Promise<any>;
-  onCompleteExam?: (accessId: string, examId: string, data: any) => Promise<any>;
-  onCancelExam?: (accessId: string, examId: string) => Promise<any>;
+  onApprove?: (id: string) => Promise<ServiceActionResult>;
+  onReject?: (id: string, reason: string) => Promise<ServiceActionResult>;
+  onRevoke?: (id: string, reason: string, password: string) => Promise<ServiceActionResult>;
+  onScheduleExam?: (accessId: string, data: ScheduleExamRequest) => Promise<ServiceActionResult>;
+  onUpdateExam?: (accessId: string, examId: string, data: UpdateExamRequest) => Promise<ServiceActionResult>;
+  onCompleteExam?: (accessId: string, examId: string, data: CompleteExamRequest) => Promise<ServiceActionResult>;
+  onCancelExam?: (accessId: string, examId: string) => Promise<ServiceActionResult>;
 }
 
 export function ServiceAccessDetail({

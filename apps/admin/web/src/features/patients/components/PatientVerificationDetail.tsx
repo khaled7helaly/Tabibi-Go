@@ -18,13 +18,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
+import { queryErrorMessage } from '@/lib/queryError';
 import { getGenderLabel, getVerificationStatusBadgeClass, useVerificationDetail } from '../hooks/usePatients';
+import type { VerificationActionResult } from '../types';
 
 interface PatientVerificationDetailProps {
   verificationId: string;
   onClose: () => void;
-  onApprove: (id: string) => Promise<void>;
-  onReject: (id: string, reason: string) => Promise<void>;
+  onApprove: (id: string) => Promise<VerificationActionResult>;
+  onReject: (id: string, reason: string) => Promise<VerificationActionResult>;
 }
 
 export function PatientVerificationDetail({
@@ -33,32 +35,49 @@ export function PatientVerificationDetail({
   onApprove,
   onReject,
 }: PatientVerificationDetailProps) {
-  const { verification, patient, user, history, isLoading } = useVerificationDetail(verificationId);
+  const { verification, patient, user, history, isLoading, error, refetch } = useVerificationDetail(verificationId);
   const [isRejecting, setIsRejecting] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittingAction, setSubmittingAction] = useState<'approve' | 'reject' | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const reasonLength = rejectionReason.trim().length;
+  const isSubmitting = submittingAction !== null;
 
   const handleApprove = async () => {
-    if (!verification) return;
-    setIsSubmitting(true);
+    if (!verification || isSubmitting) return;
+    setSubmittingAction('approve');
+    setActionError(null);
     try {
-      await onApprove(verification.id);
-      onClose();
+      const result = await onApprove(verification.id);
+      if (result.success) {
+        onClose();
+      } else {
+        setActionError(result.error ?? 'Failed to approve verification');
+      }
+    } catch (approveError) {
+      setActionError(queryErrorMessage(approveError, 'Failed to approve verification'));
     } finally {
-      setIsSubmitting(false);
+      setSubmittingAction(null);
     }
   };
 
   const handleReject = async () => {
-    if (!verification || !rejectionReason.trim()) return;
-    setIsSubmitting(true);
+    if (!verification || isSubmitting || reasonLength < 5 || reasonLength > 500) return;
+    setSubmittingAction('reject');
+    setActionError(null);
     try {
-      await onReject(verification.id, rejectionReason.trim());
-      setIsRejecting(false);
-      setRejectionReason('');
-      onClose();
+      const result = await onReject(verification.id, rejectionReason.trim());
+      if (result.success) {
+        setIsRejecting(false);
+        setRejectionReason('');
+        onClose();
+      } else {
+        setActionError(result.error ?? 'Failed to reject verification');
+      }
+    } catch (rejectError) {
+      setActionError(queryErrorMessage(rejectError, 'Failed to reject verification'));
     } finally {
-      setIsSubmitting(false);
+      setSubmittingAction(null);
     }
   };
 
@@ -71,6 +90,21 @@ export function PatientVerificationDetail({
           <Skeleton className="h-40 w-full" />
         </div>
         <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex min-h-64 flex-col items-center justify-center gap-3 text-center" role="alert">
+        <AlertCircle className="h-8 w-8 text-destructive" />
+        <div>
+          <h3 className="text-lg font-semibold">Unable to load verification</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {queryErrorMessage(error, 'Failed to load verification')}
+          </p>
+        </div>
+        <Button variant="outline" onClick={() => void refetch()}>Retry</Button>
       </div>
     );
   }
@@ -95,7 +129,7 @@ export function PatientVerificationDetail({
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h2 className="text-2xl font-bold">{patient?.fullName || 'Unknown patient'}</h2>
+            <h3 className="text-2xl font-bold">{patient?.fullName || 'Unknown patient'}</h3>
             <p className="text-sm text-muted-foreground">
               Submitted {format(parseISO(verification.createdAt), 'PPp')}
             </p>
@@ -107,8 +141,8 @@ export function PatientVerificationDetail({
         {isPending && !isRejecting && (
           <div className="flex items-center gap-2">
             <Button onClick={handleApprove} disabled={isSubmitting}>
-              <CheckCircle className="mr-2 h-4 w-4" />
-              Approve
+              <CheckCircle className="me-2 h-4 w-4" aria-hidden="true" />
+              {submittingAction === 'approve' ? 'Approving…' : 'Approve'}
             </Button>
             <Button variant="destructive" onClick={() => setIsRejecting(true)} disabled={isSubmitting}>
               <XCircle className="mr-2 h-4 w-4" />
@@ -117,6 +151,12 @@ export function PatientVerificationDetail({
           </div>
         )}
       </div>
+
+      {actionError && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+          {actionError}
+        </div>
+      )}
 
       {/* Reject form */}
       {isRejecting && (
@@ -130,7 +170,12 @@ export function PatientVerificationDetail({
             onChange={(e) => setRejectionReason(e.target.value)}
             placeholder="Explain why the verification is being rejected…"
             rows={3}
+            maxLength={500}
+            aria-describedby="verificationRejectionReasonHelp"
           />
+          <p id="verificationRejectionReasonHelp" className="text-xs text-muted-foreground">
+            Use 5–500 characters. {reasonLength}/500
+          </p>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setIsRejecting(false)} disabled={isSubmitting}>
               Cancel
@@ -138,9 +183,9 @@ export function PatientVerificationDetail({
             <Button
               variant="destructive"
               onClick={handleReject}
-              disabled={isSubmitting || !rejectionReason.trim()}
+              disabled={isSubmitting || reasonLength < 5}
             >
-              {isSubmitting ? 'Rejecting…' : 'Confirm rejection'}
+              {submittingAction === 'reject' ? 'Rejecting…' : 'Confirm rejection'}
             </Button>
           </div>
         </div>

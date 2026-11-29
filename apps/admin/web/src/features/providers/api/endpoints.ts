@@ -19,6 +19,7 @@ import type {
   ProviderApplicationDocument,
   ProviderApplicationInterview,
   ProviderApplicationExam,
+  DocumentDownloadUrl,
 } from '../types';
 
 export const providersApi = baseApi.injectEndpoints({
@@ -167,6 +168,18 @@ export const providersApi = baseApi.injectEndpoints({
     }),
 
     /**
+     * GET /provider-applications/:id/documents/:docId/download-url
+     * Returns a SHORT-LIVED presigned URL the browser uses to fetch the file straight from object storage.
+     * The frontend never builds the URL itself; the backend owns authorization and URL generation.
+     * Requires 'providers' permission.
+     */
+    getDocumentDownloadUrl: builder.query<DocumentDownloadUrl, { id: string; docId: string }>({
+      query: ({ id, docId }) => `/provider-applications/${id}/documents/${docId}/download-url`,
+      transformResponse: (response: unknown) =>
+        unwrapSingle(response as SingleEnvelope<DocumentDownloadUrl>),
+    }),
+
+    /**
      * POST /provider-applications/:id/interviews
      * Schedule an interview.
      * Requires 'providers' permission.
@@ -279,6 +292,8 @@ export const {
   useRejectApplicationMutation,
   useApproveDocumentMutation,
   useRejectDocumentMutation,
+  useGetDocumentDownloadUrlQuery,
+  useLazyGetDocumentDownloadUrlQuery,
   useScheduleInterviewMutation,
   useUpdateInterviewMutation,
   useRescheduleInterviewMutation,

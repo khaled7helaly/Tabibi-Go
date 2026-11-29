@@ -118,6 +118,18 @@ export interface ProviderApplicationDocument {
   updatedAt?: string;
 }
 
+/**
+ * Short-lived, backend-generated download target for one document. `url` is a temporary presigned URL
+ * (or, for legacy local files, an absolute URL). The frontend must never build this itself.
+ */
+export interface DocumentDownloadUrl {
+  url: string;
+  provider: 'r2' | 'external' | string;
+  expiresIn: number | null;
+  fileName?: string | null;
+  documentType?: string;
+}
+
 export interface ProviderApplicationInterview {
   id: string;
   interviewType: InterviewType;

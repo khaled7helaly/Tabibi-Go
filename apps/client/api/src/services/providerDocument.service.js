@@ -50,10 +50,12 @@ const CLIENT_STATUS_TO_SHARED = {
 
 const mapDocumentType = (clientType) => CLIENT_DOCUMENT_TYPE_TO_SHARED[clientType] || null;
 
-// The Admin API reads the file from `fileUrl`, so it must be an absolute URL it can reach. The Client stores
-// files under storage/documents and serves them at /uploads (see app.js), so build that absolute URL from the
-// stored file name. An already-absolute url (e.g. object storage) is kept as-is.
+// The value stored in the shared `fileUrl` is OPAQUE (SCHEMA.md 4.7: "opaque, never logged"). It is not a
+// permanent public URL: private documents must never be exposed that way.
+//   * R2 documents: the opaque object key. The Admin API turns it into a short-lived presigned GET URL.
+//   * Local documents: an absolute URL under the Client's /uploads static route (legacy transition path).
 const buildFileUrl = (doc) => {
+  if (doc.storageProvider === "r2" && doc.storageKey) return doc.storageKey;
   if (doc.fileUrl && /^https?:\/\//i.test(doc.fileUrl)) return doc.fileUrl;
   if (!doc.storedFileName) return null;
   const base = (process.env.CLIENT_PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/+$/, "");

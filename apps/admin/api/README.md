@@ -10,7 +10,7 @@ Node.js 22, Express 4, MongoDB with Mongoose 9. How the code is organized: [ARCH
 ## Run it locally
 
 1. `npm install`
-2. Copy `config.env.example` to `config.env` and fill in the values (never commit `config.env`).
+2. Copy `.env.example` to `.env` and fill in the values (never commit `.env`).
 3. MongoDB must be a replica set (Atlas, or a local replica set: see `docs/DEPLOY-ADMIN.md` section 1), because
    approvals and money routes use transactions.
 4. `npm run seed` once: it creates the owner and prints a random password once.
@@ -33,8 +33,9 @@ The order, what each creates and how to reset them: [docs/SEEDS.md](../../../doc
 
 ## Postman
 
-Import `TabibiGo-Admin.postman_collection.json` (Replace), fill `ownerEmail` and `ownerPassword` in the collection
-variables (Current value only), and run the folders in order. Each request says what to expect. The folder
+Run `npm run postman:build` to generate `TabibiGo-Admin.postman_collection.json` (it is a local artifact and is
+not committed). Import it (Replace), fill `ownerEmail` and `ownerPassword` in the collection variables
+(Current value only), and run the folders in order. Each request says what to expect. The folder
 "Step 17 - Smoke test" checks a deployed API.
 
 ## Documents

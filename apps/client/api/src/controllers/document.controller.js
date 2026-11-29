@@ -4,6 +4,7 @@ const {
   getUserDocuments,
   getDocumentById,
   getDocumentFileForDownload,
+  getDocumentDownloadUrl: getDocumentDownloadUrlService,
   deleteUserDocument
 } = require("../services/document.service");
 
@@ -129,12 +130,39 @@ const downloadDocument = async (req, res) => {
 
     const fileInfo = await getDocumentFileForDownload(documentId, req.user._id);
 
+    // R2 documents: the bytes are fetched straight from object storage with a temporary presigned URL.
+    // The URL is temporary and never stored; a 302 keeps this endpoint's contract unchanged.
+    if (fileInfo.provider === "r2") {
+      return res.redirect(302, fileInfo.url);
+    }
+
     res.setHeader("Content-Type", fileInfo.mimeType);
     res.setHeader("Content-Disposition", `inline; filename="${fileInfo.fileName}"`);
 
     return res.sendFile(fileInfo.filePath);
   } catch (error) {
     console.error("Download Document Error:", error.message);
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error."
+    });
+  }
+};
+
+// Temporary presigned download URL for an owned document (browser fetches R2 directly)
+const getDocumentDownloadUrl = async (req, res) => {
+  try {
+    const { documentId } = req.params;
+
+    const result = await getDocumentDownloadUrlService(documentId, req.user._id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Document download URL generated successfully.",
+      data: result
+    });
+  } catch (error) {
+    console.error("Get Document Download URL Error:", error.message);
     return res.status(error.statusCode || 500).json({
       success: false,
       message: error.message || "Internal server error."
@@ -168,5 +196,6 @@ module.exports = {
   getMyDocuments,
   getDocumentMetadata,
   downloadDocument,
+  getDocumentDownloadUrl,
   deleteDocument
 };

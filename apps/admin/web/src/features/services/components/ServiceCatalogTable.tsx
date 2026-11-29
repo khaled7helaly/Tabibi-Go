@@ -20,7 +20,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Pagination } from '@/components/ui/pagination';
 import { getCatalogStatusBadgeClass, getCatalogStatusLabel, type ServiceCatalogItem } from '../hooks/useServices';
 import { useProfessions } from '@/features/professions/hooks/useProfessions';
-import type { ServiceCatalogListParams } from '../types';
+import type { ServiceCatalogListParams, ServiceActionResult } from '../types';
 
 interface ServiceCatalogTableProps {
   items: ServiceCatalogItem[];
@@ -33,8 +33,8 @@ interface ServiceCatalogTableProps {
   onRowClick?: (item: ServiceCatalogItem) => void;
   onCreate?: () => void;
   onEdit?: (item: ServiceCatalogItem) => void;
-  onActivate?: (id: string) => Promise<any>;
-  onDeactivate?: (id: string) => Promise<any>;
+  onActivate?: (id: string) => Promise<ServiceActionResult>;
+  onDeactivate?: (id: string) => Promise<ServiceActionResult>;
 }
 
 export function ServiceCatalogTable({
@@ -87,7 +87,7 @@ export function ServiceCatalogTable({
 
   const handleActivate = (item: ServiceCatalogItem) => {
     if (onActivate) {
-      onActivate(item.id).then((result: any) => {
+      onActivate(item.id).then((result) => {
         if (result.success) toast.success('Item activated');
         else toast.error(result.error ?? 'Failed to activate item');
       });
@@ -96,7 +96,7 @@ export function ServiceCatalogTable({
 
   const handleDeactivate = (item: ServiceCatalogItem) => {
     if (onDeactivate) {
-      onDeactivate(item.id).then((result: any) => {
+      onDeactivate(item.id).then((result) => {
         if (result.success) toast.success('Item deactivated');
         else toast.error(result.error ?? 'Failed to deactivate item');
       });

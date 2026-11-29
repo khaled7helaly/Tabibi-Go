@@ -261,7 +261,16 @@ export interface ServiceAccessDetail {
   readyToApprove: boolean;
 }
 
-export interface ServiceAccessDetailResponse extends ServiceAccessDetail {}
+export type ServiceAccessDetailResponse = ServiceAccessDetail;
+
+/**
+ * Normalized result returned by service action handlers (RTK Query `.unwrap()` wrappers).
+ * Handlers resolve to either a success payload or a failure with a message.
+ */
+export interface ServiceActionResult {
+  success: boolean;
+  error?: string;
+}
 
 // Practical Exam scheduling
 export interface ScheduleExamRequest {

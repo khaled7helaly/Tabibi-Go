@@ -26,6 +26,8 @@ router.patch('/:id/reject', applicationValidator.reject, controller.rejectApplic
 
 router.patch('/:id/documents/:docId/approve', controller.approveDocument);
 router.patch('/:id/documents/:docId/reject', applicationValidator.reject, controller.rejectDocument);
+// Temporary presigned download URL for one document (browser fetches the file straight from R2)
+router.get('/:id/documents/:docId/download-url', controller.getDocumentDownloadUrl);
 
 // Interviews and practical exams (only while the application is interview_required)
 router.post('/:id/interviews', assessmentValidator.schedule('interviewType', 'interview'), interviews.schedule);

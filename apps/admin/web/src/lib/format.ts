@@ -114,6 +114,17 @@ export function formatDate(dateString: string, options?: Intl.DateTimeFormatOpti
   return date.toLocaleString('en-US', { ...defaultOptions, ...options })
 }
 
+/** Format a calendar date without its time component. */
+export function formatDateOnly(dateString: string): string {
+  return formatDate(dateString, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: undefined,
+    minute: undefined,
+  })
+}
+
 /**
  * Format a date range.
  * Example: formatDateRange('2024-01-01', '2024-01-31')

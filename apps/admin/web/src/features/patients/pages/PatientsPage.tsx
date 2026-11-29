@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Users, FileCheck, X, Shield } from 'lucide-react';
+import { Users, FileCheck, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { PatientsTable } from '../components/PatientsTable';
@@ -22,9 +22,9 @@ import {
   useVerificationActions,
 } from '../hooks/usePatients';
 import { useAccess } from '@/hooks/useAccess';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import type { VerificationActionResult } from '../types';
 
 type PatientsTab = 'patients' | 'verifications';
 
@@ -49,14 +49,22 @@ export function PatientsPage() {
     total: patientsTotal,
     currentPage: patientsPage,
     isLoading: patientsLoading,
+    isFetching: patientsFetching,
     refetch: refetchPatients,
+    error: patientsError,
     currentFilters: patientsFilters,
     handleFilterChange: handlePatientsFilterChange,
+    handleSearchChange: handlePatientsSearchChange,
     handlePageChange: handlePatientsPageChange,
   } = usePatientsList();
 
   // Patient detail (fetched by id, so verifications/location are complete)
-  const { patient: patientDetail } = usePatientDetail(detailDialogOpen ? selectedPatient : null);
+  const {
+    patient: patientDetail,
+    isLoading: patientDetailLoading,
+    error: patientDetailError,
+    refetch: refetchPatientDetail,
+  } = usePatientDetail(detailDialogOpen ? selectedPatient : null);
 
   // Verifications list
   const {
@@ -64,9 +72,12 @@ export function PatientsPage() {
     total: verificationsTotal,
     currentPage: verificationsPage,
     isLoading: verificationsLoading,
+    isFetching: verificationsFetching,
     refetch: refetchVerifications,
+    error: verificationsError,
     currentFilters: verificationsFilters,
     handleFilterChange: handleVerificationsFilterChange,
+    handleSearchChange: handleVerificationsSearchChange,
     handlePageChange: handleVerificationsPageChange,
   } = useVerificationsList();
 
@@ -99,26 +110,28 @@ export function PatientsPage() {
     setSelectedVerification(null);
   };
 
-  const handleApproveVerification = async (id: string) => {
+  const handleApproveVerification = async (id: string): Promise<VerificationActionResult> => {
     const result = await approveVerification(id);
     if (result.success) {
       toast.success('Verification approved');
       refetchVerifications();
-      refetchPatients(); // identityStatus may have changed
+      refetchPatients();
     } else {
       toast.error(result.error ?? 'Failed to approve verification');
     }
+    return result;
   };
 
-  const handleRejectVerification = async (id: string, reason: string) => {
+  const handleRejectVerification = async (id: string, reason: string): Promise<VerificationActionResult> => {
     const result = await rejectVerification(id, reason);
     if (result.success) {
       toast.success('Verification rejected');
       refetchVerifications();
-      refetchPatients(); // identityStatus may have changed
+      refetchPatients();
     } else {
       toast.error(result.error ?? 'Failed to reject verification');
     }
+    return result;
   };
 
   if (!canAccess) {
@@ -172,8 +185,12 @@ export function PatientsPage() {
             total={patientsTotal}
             onPageChange={handlePatientsPageChange}
             onFilterChange={handlePatientsFilterChange}
+            onSearchChange={handlePatientsSearchChange}
             initialFilters={patientsFilters}
             isLoading={patientsLoading}
+            isFetching={patientsFetching}
+            error={patientsError}
+            onRetry={() => void refetchPatients()}
             onRowClick={handlePatientClick}
           />
         </TabsContent>
@@ -186,8 +203,12 @@ export function PatientsPage() {
             total={verificationsTotal}
             onPageChange={handleVerificationsPageChange}
             onFilterChange={handleVerificationsFilterChange}
+            onSearchChange={handleVerificationsSearchChange}
             initialFilters={verificationsFilters}
             isLoading={verificationsLoading}
+            isFetching={verificationsFetching}
+            error={verificationsError}
+            onRetry={() => void refetchVerifications()}
             onRowClick={handleVerificationClick}
             onApprove={handleApproveVerification}
             onReject={handleRejectVerification}
@@ -196,21 +217,32 @@ export function PatientsPage() {
       </Tabs>
 
       {/* Patient Detail Dialog */}
-      <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
+      <Dialog open={detailDialogOpen} onOpenChange={(open) => {
+        if (!open) handleCloseDetail();
+      }}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <div className="flex items-center justify-between mb-4">
-            <DialogTitle className="text-lg">Patient Details</DialogTitle>
-            <Button variant="ghost" size="icon" onClick={handleCloseDetail} aria-label="Close">
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-          <PatientDetail patient={patientDetail} />
+          <DialogHeader>
+            <DialogTitle>Patient Details</DialogTitle>
+            <DialogDescription>Review the patient account and identity verification history.</DialogDescription>
+          </DialogHeader>
+          <PatientDetail
+            patient={patientDetail}
+            isLoading={patientDetailLoading}
+            error={patientDetailError}
+            onRetry={() => void refetchPatientDetail()}
+          />
         </DialogContent>
       </Dialog>
 
       {/* Verification Detail Dialog */}
-      <Dialog open={verificationDialogOpen} onOpenChange={setVerificationDialogOpen}>
+      <Dialog open={verificationDialogOpen} onOpenChange={(open) => {
+        if (!open) handleCloseVerification();
+      }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Verification Details</DialogTitle>
+            <DialogDescription>Review the submitted documents and record an identity decision.</DialogDescription>
+          </DialogHeader>
           {selectedVerification && (
             <PatientVerificationDetail
               verificationId={selectedVerification}

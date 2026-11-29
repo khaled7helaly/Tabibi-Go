@@ -40,7 +40,6 @@ import {
   formatNumber,
   formatPiastres,
   getCairoDateYmd,
-  toCairoDayIso,
 } from '@/lib/format'
 import { queryErrorMessage } from '@/lib/queryError'
 import { cn } from '@/lib/utils'
@@ -133,18 +132,19 @@ export function ReportCharts({
   const exceedsMaxDays = daysCount > 366
   const effectiveGroupBy: ReportGroupBy = daysCount > 92 ? 'month' : requestedGroupBy
 
-  // Convert Cairo YYYY-MM-DD dates into strict [from, to) ISO instants with +02:00/+03:00 offset
+  // /reports/* takes Cairo calendar dates (YYYY-MM-DD); `to` is inclusive of that whole day,
+  // so it is sent as-is (the API turns the range into the matching [start, end) instants itself).
   const apiRange = React.useMemo(() => {
     if (!fromYmd || !toYmd || isInvalidOrder || exceedsMaxDays) {
       const today = getCairoDateYmd()
       return {
-        from: toCairoDayIso(addDaysYmd(today, -29)),
-        to: toCairoDayIso(addDaysYmd(today, 1)),
+        from: addDaysYmd(today, -29),
+        to: today,
       }
     }
     return {
-      from: toCairoDayIso(fromYmd),
-      to: toCairoDayIso(addDaysYmd(toYmd, 1)),
+      from: fromYmd,
+      to: toYmd,
     }
   }, [fromYmd, toYmd, isInvalidOrder, exceedsMaxDays])
 

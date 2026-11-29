@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import { format, parseISO } from 'date-fns';
-import { MapPin } from 'lucide-react';
+import { AlertCircle, MapPin } from 'lucide-react';
 
 import {
   Card,
@@ -17,29 +17,65 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 
+import { queryErrorMessage } from '@/lib/queryError';
 import type { PatientDetail } from '../types';
 import { getIdentityStatusBadgeClass, getGenderLabel, getVerificationStatusBadgeClass } from '../hooks/usePatients';
 
 interface PatientDetailProps {
   patient: PatientDetail | null;
+  isLoading: boolean;
+  error: unknown;
+  onRetry: () => void;
 }
 
-export function PatientDetail({ patient }: PatientDetailProps) {
+export function PatientDetail({ patient, isLoading, error, onRetry }: PatientDetailProps) {
   const [activeTab, setActiveTab] = useState<'overview' | 'verifications'>('overview');
   const [nowMs] = useState(() => Date.now());
+
+  if (error) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center gap-3 p-8 text-center" role="alert">
+          <AlertCircle className="h-8 w-8 text-destructive" />
+          <div>
+            <h2 className="text-lg font-semibold">Unable to load patient</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {queryErrorMessage(error, 'Failed to load patient')}
+            </p>
+          </div>
+          <Button variant="outline" onClick={onRetry}>Retry</Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <Card aria-busy="true" aria-label="Loading patient details">
+        <CardContent className="space-y-4 p-6">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-4 w-72 max-w-full" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton key={index} className="h-24 w-full" />
+            ))}
+          </div>
+          <Skeleton className="h-48 w-full" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (!patient) {
     return (
       <Card>
-        <CardContent className="p-6 text-center">
-          <div className="space-y-3">
-            <Skeleton className="h-8 w-32 mx-auto" />
-            <Skeleton className="h-4 w-48 mx-auto" />
-          </div>
+        <CardContent className="p-8 text-center text-muted-foreground">
+          Patient not found.
         </CardContent>
       </Card>
     );
@@ -140,7 +176,7 @@ export function PatientDetail({ patient }: PatientDetailProps) {
                 </div>
                 <div className="space-y-1">
                   <Label className="text-sm text-muted-foreground">Account Active</Label>
-                  <p>{patient.user?.isActive ? 'Yes' : 'No'}</p>
+                  <p>{patient.user ? (patient.user.isActive ? 'Yes' : 'No') : '—'}</p>
                 </div>
                 <div className="space-y-1 sm:col-span-2">
                   <Label className="text-sm text-muted-foreground">Location</Label>

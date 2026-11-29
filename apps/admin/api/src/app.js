@@ -14,7 +14,7 @@ const { globalLimiter } = require('./middlewares/rateLimiters');
 
 const app = express();
 
-// Behind a proxy (Render, Railway, nginx) set TRUST_PROXY=1 in config.env so req.ip is the real client IP.
+// Behind a proxy (Render, Railway, nginx) set TRUST_PROXY=1 in .env so req.ip is the real client IP.
 // Without it every visitor shares the proxy's IP and the rate limits would hit everyone together.
 app.set('trust proxy', Number(process.env.TRUST_PROXY) || 0);
 

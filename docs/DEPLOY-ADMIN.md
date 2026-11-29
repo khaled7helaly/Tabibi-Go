@@ -1,7 +1,7 @@
 # Deploying the Admin API (Atlas + Render + Vercel)
 
 For someone who has never deployed it. You do the clicking; nothing here needs a code change. Variable NAMES come
-from `apps/admin/api/config.env.example`; the values are yours and never go into git.
+from `apps/admin/api/.env.example`; the values are yours and never go into git.
 
 ## 1. MongoDB Atlas (the database)
 

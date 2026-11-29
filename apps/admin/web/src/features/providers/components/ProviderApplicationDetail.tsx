@@ -67,6 +67,7 @@ import {
   useProviderApplication,
   useProviderApplicationActions,
   useProviderAssessments,
+  useDocumentDownloadUrl,
 } from '../hooks/useProviders';
 import {
   getApplicationProviderContact,
@@ -150,6 +151,7 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
   const { data: liveData, isLoading: detailLoading } = useProviderApplication(initialApplication.id);
   const actions = useProviderApplicationActions();
   const assessments = useProviderAssessments();
+  const { requestDownloadUrl, isFetchingDownloadUrl } = useDocumentDownloadUrl();
 
   const application = liveData?.application ?? initialApplication;
   const documents = liveData?.documents ?? [];
@@ -298,6 +300,21 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
       toast.success('Document approved');
     } catch (err) {
       toast.error(queryErrorMessage(err, 'Failed to approve document'));
+    }
+  };
+
+  const handleViewDocument = async (docId: string) => {
+    try {
+      // Ask the backend for a short-lived download target. The browser then fetches the file
+      // directly from object storage; the frontend never signs URLs or sees storage credentials.
+      const { url } = await requestDownloadUrl({ id: application.id, docId }).unwrap();
+      if (!url) {
+        toast.error('Document is not available for viewing');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      toast.error(queryErrorMessage(err, 'Failed to open document'));
     }
   };
 
@@ -738,11 +755,14 @@ export function ProviderApplicationDetail({ application: initialApplication }: P
                       </div>
 
                       <div className="flex shrink-0 flex-wrap items-center gap-2">
-                        <Button size="sm" variant="outline" asChild>
-                          <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink className="me-1.5 h-3.5 w-3.5" />
-                            View File
-                          </a>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleViewDocument(doc.id)}
+                          disabled={isFetchingDownloadUrl}
+                        >
+                          <ExternalLink className="me-1.5 h-3.5 w-3.5" />
+                          View File
                         </Button>
                         {doc.status === 'pending' && (
                           <>

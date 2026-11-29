@@ -42,7 +42,8 @@ const serviceCatalogSchema = new mongoose.Schema(
   }
 );
 
-serviceCatalogSchema.index({ professionId: 1, name: 1 }, { unique: true });
+// No unique index here: the Admin API owns this shared collection (SCHEMA.md 4.11). Its rows have no
+// professionId/name, so a unique { professionId, name } index would allow only one Admin catalog item.
 
 const ServiceCatalog = mongoose.model(
   "ServiceCatalog",

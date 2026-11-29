@@ -1,6 +1,6 @@
 # Seeds of the Admin API
 
-Run them yourself from `apps/admin/api`. They read `config.env` (`MONGO_URI`). The fake-data seeds refuse to run
+Run them yourself from `apps/admin/api`. They read `.env` (`MONGO_URI`). The fake-data seeds refuse to run
 with `NODE_ENV=production`, touch only their own marked records, and `-- --reset` deletes only those.
 Amounts are piastres (20000 = 200 EGP).
 

@@ -30,6 +30,7 @@ export const patientsApi = baseApi.injectEndpoints({
           page: params.page || 1,
           limit: params.limit || 20,
           identityStatus: params.identityStatus,
+          search: params.search || undefined,
         },
       }),
       transformResponse: (response: unknown) =>
@@ -59,6 +60,7 @@ export const patientsApi = baseApi.injectEndpoints({
           page: params.page || 1,
           limit: params.limit || 20,
           status: params.status,
+          search: params.search || undefined,
         },
       }),
       transformResponse: (response: unknown) =>
@@ -91,7 +93,7 @@ export const patientsApi = baseApi.injectEndpoints({
       invalidatesTags: (_result, _error, id) => [
         { type: 'Verifications', id },
         { type: 'Verifications', id: 'LIST' },
-        { type: 'Patients', id: 'LIST' },
+        { type: 'Patients' },
       ],
     }),
 
@@ -107,7 +109,7 @@ export const patientsApi = baseApi.injectEndpoints({
       invalidatesTags: (_result, _error, { id }) => [
         { type: 'Verifications', id },
         { type: 'Verifications', id: 'LIST' },
-        { type: 'Patients', id: 'LIST' },
+        { type: 'Patients' },
       ],
     }),
   }),

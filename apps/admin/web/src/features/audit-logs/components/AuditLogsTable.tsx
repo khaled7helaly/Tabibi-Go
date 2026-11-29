@@ -176,8 +176,8 @@ export function AuditLogsTable({
                   <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No audit logs found</TableCell>
                 </TableRow>
               ) : (
-                logs.map((log) => (
-                  <TableRow key={log.id}>
+                logs.map((log, index) => (
+                  <TableRow key={log.id || `${log.action}-${log.createdAt}-${index}`}>
                     <TableCell className="whitespace-nowrap font-mono text-sm">
                       <div className="flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5 text-muted-foreground" />
@@ -207,7 +207,11 @@ export function AuditLogsTable({
                     <TableCell>
                       {log.target ? (
                         <div>
-                          <div className="font-mono text-sm">{log.target.id.slice(0, 8)}...</div>
+                          {typeof log.target.id === 'string' && log.target.id ? (
+                            <div className="font-mono text-sm">{log.target.id.slice(0, 8)}...</div>
+                          ) : (
+                            <div className="text-sm text-muted-foreground">Target ID unavailable</div>
+                          )}
                           {log.target.name && <div className="text-xs text-muted-foreground">{log.target.name}</div>}
                           {log.target.status && (
                             <Badge variant="outline" className="mt-1">{log.target.status}</Badge>

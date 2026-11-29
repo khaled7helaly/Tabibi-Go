@@ -1,5 +1,5 @@
 // Protects two-factor data at rest. The TOTP secret is encrypted with AES-256-GCM using MFA_ENCRYPTION_KEY
-// (config.env, 32 bytes in base64) and tied to its staff account. Recovery codes are random, shown once, and only
+// (.env, 32 bytes in base64) and tied to its staff account. Recovery codes are random, shown once, and only
 // their SHA-256 hash is stored.
 
 const crypto = require('node:crypto');
