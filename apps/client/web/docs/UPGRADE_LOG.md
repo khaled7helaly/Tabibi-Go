@@ -205,13 +205,48 @@ src/
 
 ---
 
+## Step 2 — Dependencies & Security Hygiene (2026-11-30)
+
+### Vulnerability Scan
+
+```
+npm audit → 0 vulnerabilities found
+```
+
+### Outdated Package Review
+
+| Package | Current | Latest | Action |
+|---|---|---|---|
+| `eslint` | 9.39.0 | 10.x | **Held** — major bump, do not migrate without user ask |
+| `typescript` | 5.9.3 | 7.x | **Held** — major bump |
+| `@types/node` | 22.15.0 | 26.x | **Held** — major bump |
+| All others | — | — | At latest within current major |
+
+Patch and minor updates: none needed — all dependencies are current within their declared ranges.
+
+### Changes Applied
+
+| File | Change |
+|---|---|
+| `.nvmrc` | Created — pins Node.js to `22` |
+| `package.json` | Added `engines: { node: ">=22.0.0", npm: ">=10.0.0" }` |
+| `.env.example` | Rewritten with section comments; added commented-out `NEXT_PUBLIC_DEFAULT_LOCALE` for Step 5 |
+
+### Post-Change Verification
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | ✅ 0 errors |
+
+---
+
 ## Steps Index
 
 | Step | Title | Status |
 |---|---|---|
 | 0 | Setup & Detection | ✅ Done |
 | 1 | Baseline Audit | ✅ Done |
-| 2 | Dependencies & Security Hygiene | — |
+| 2 | Dependencies & Security Hygiene | ✅ Done |
 | 3 | Architecture & Folder Structure | — |
 | 4 | Styles Architecture & Design System | — |
 | 5 | i18n Foundation | — |
@@ -240,3 +275,4 @@ src/
 | 2026-11-30 | 0 | Branched from `chore/perf-seo-a11y` not `main` | Parent branch held untracked error/loading boundaries worth preserving |
 | 2026-11-30 | 0 | Kept untracked error/loading files as-is | Well-structured, no changes needed before committing |
 | 2026-11-30 | 1 | Used static analysis only (no headless browser) | Lighthouse scores deferred to Step 9 when dev server can be exercised |
+| 2026-11-30 | 2 | Held eslint 9→10, typescript 5→7, @types/node 22→26 | Major-version bumps — spec rule: do not migrate without being asked; listed as recommendations in final report |
