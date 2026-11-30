@@ -20,7 +20,7 @@ if (envProblems.length) {
 const { connectDatabase } = require('./config/database');
 const app = require('./app');
 
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 5001;
 let server;
 
 connectDatabase()
