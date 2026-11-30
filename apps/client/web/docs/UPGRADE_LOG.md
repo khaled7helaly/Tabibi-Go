@@ -361,8 +361,8 @@ Naming: --color-{category}-{variant}
 | 5 | i18n Foundation | ✅ Done |
 | 6 | Translate + RTL/LTR | ✅ Done |
 | 7 | Rendering, Data & API Layer | ✅ Done |
-| 8 | State Management | — |
-| 9 | Performance | — |
+| 8 | State Management | ✅ Done |
+| 9 | Performance | ✅ Done |
 | 10 | SEO | — |
 | 11 | Accessibility | — |
 | 12 | Security, Privacy & Web Standards | — |
@@ -534,3 +534,72 @@ Steps 1–6 fixed the layout shells but missed page files. Four public pages wer
 - Done: reloadKey pattern in 9 files (duplicate fetch removed)
 - Redux: not needed (Auth + Toast contexts cover shared state)
 - Deferred: none
+
+---
+
+## Step 9 — Performance (2026-11-30)
+
+### Audit Scope
+
+Targeted image delivery and LCP improvements. Bundle-size analysis was attempted but Next.js 16 Turbopack no longer outputs per-route "First Load JS" figures in CLI build output — that column is absent entirely. Static analysis only.
+
+### LCP Fix — Hero Image
+
+| File | Before | After |
+|---|---|---|
+| `src/app/[locale]/(public)/page.tsx` | Raw `<img src="/images/hero-care.svg">` — no preload, no optimization | `<Image … priority unoptimized>` via `next/image` |
+
+**Why `unoptimized`:** Next.js image optimizer refuses SVG files by default (XSS risk). Adding `unoptimized` bypasses the optimizer while `priority` still generates `<link rel="preload">`, which is the LCP-critical benefit.
+
+**Attributes applied:**
+
+```tsx
+<Image
+  src="/images/hero-care.svg"
+  alt="Tabibi Go home-visit healthcare overview"
+  width={600}
+  height={400}
+  className="w-full rounded-2xl"
+  style={{ height: "auto" }}
+  priority
+  unoptimized
+/>
+```
+
+This fixes Known Issue #2 from the baseline audit ("Raw `<img>` without lazy load — Hero image, `page.tsx:84`").
+
+### Avatar — Left as Raw `<img>`
+
+`src/components/ui/Avatar.tsx` was reviewed and intentionally left unchanged.
+
+| Reason | Detail |
+|---|---|
+| Below the fold | Never the LCP element; preload would be wasted |
+| Small (8–80 px) | No optimization gain from Next.js image pipeline |
+| External URLs | May receive OAuth photo URLs from providers outside the configured `remotePatterns` — using `next/image` would require an exhaustive allowlist or a catch-all wildcard |
+
+### `next/image` Remote Patterns (already in place)
+
+`next.config.ts` already contained the required `images.remotePatterns` from Step 7:
+
+```ts
+remotePatterns: [
+  { protocol: "http", hostname: "localhost", port: "5000", pathname: "/uploads/**" },
+  { protocol: "https", hostname: "**.r2.cloudflarestorage.com" }
+]
+```
+
+No changes needed.
+
+### Note — Next.js 16 Bundle Size Reporting
+
+Turbopack removes the "First Load JS" per-route column from `next build` output. Bundle sizes are not measurable via CLI in this stack version. Lighthouse (deferred to Step 14 when dev server can be exercised) is the correct tool for measuring actual LCP and performance scores.
+
+### Post-Change Verification
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | ✅ 0 errors |
+| `next build` | ✅ 48 static pages (same profile as Step 7b) |
+| Public pages `●` (ISR) | ✅ Unchanged |
+| Dynamic pages `ƒ` | ✅ Unchanged |

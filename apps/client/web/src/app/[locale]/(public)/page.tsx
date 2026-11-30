@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import {
   ShieldCheck,
@@ -80,11 +81,15 @@ export default async function HomePage() {
 
           <div className="lg:col-span-5">
             <div className="rounded-3xl border border-teal-100 bg-white p-4 shadow-lg">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+                <Image
                 src="/images/hero-care.svg"
                 alt="Tabibi Go home-visit healthcare overview"
+                width={600}
+                height={400}
                 className="w-full rounded-2xl"
+                style={{ height: "auto" }}
+                priority
+                unoptimized
               />
             </div>
           </div>
