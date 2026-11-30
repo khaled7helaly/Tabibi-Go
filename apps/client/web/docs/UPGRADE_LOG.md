@@ -366,7 +366,7 @@ Naming: --color-{category}-{variant}
 | 10 | SEO | ✅ Done |
 | 11 | Accessibility | ✅ Done |
 | 12 | Security, Privacy & Web Standards | ✅ Done |
-| 13 | Tests, CI & Docs | — |
+| 13 | Tests, CI & Docs | ✅ Done |
 | 14 | Final Verification & Report | — |
 
 ---
@@ -754,4 +754,56 @@ Audit all public-facing components for WCAG 2.2 AA compliance and apply targeted
 
 | Check | Result |
 |---|---|
+| `tsc --noEmit` | ✅ 0 errors |
+
+---
+
+## Step 13 — Tests, CI & Docs (2026-11-30)
+
+### Files Added
+
+| File | Purpose |
+|---|---|
+| `vitest.config.mts` | Vitest config — `node` environment, `@/*` path alias |
+| `src/lib/utils/cn.test.ts` | Unit tests for `cn` utility (5 tests) |
+| `src/lib/utils/format.test.ts` | Unit tests for formatting helpers (15 tests) |
+| `.github/workflows/ci.yml` | GitHub Actions CI workflow (3 jobs) |
+
+### Test Coverage
+
+| Module | Tests | Scenarios |
+|---|---|---|
+| `cn` | 5 | merge, Tailwind dedup, falsy filter, conditional objects, empty |
+| `formatCurrency` | 2 | integer format, custom currency |
+| `formatDate` | 3 | null/undefined → `—`, invalid string → `—`, valid ISO date |
+| `formatFileSize` | 4 | falsy → `0 KB`, bytes, KB, MB |
+| `formatRelativeTime` | 2 | falsy → `""`, "just now" |
+| `getInitials` | 3 | fallback `TG`, single word, multi-word |
+| `toDateTimeLocalValue` | 1 | `yyyy-MM-ddTHH:mm` format |
+
+### CI Workflow
+
+Three parallel jobs on `ubuntu-latest`, Node 22, triggered on push to `main` / `chore/world-class-frontend` and on PRs to `main`:
+
+| Job | Command | Purpose |
+|---|---|---|
+| `typecheck` | `npm run typecheck` | `tsc --noEmit` on every push |
+| `lint` | `npm run lint` | ESLint on every push |
+| `test` | `npm test` | Vitest run on every push |
+
+### Design Decisions
+
+| Decision | Rationale |
+|---|---|
+| Vitest over Jest | Zero-config TypeScript, ESM-native, no Babel transform — faster cold start and better `.mts` support |
+| `vitest.config.mts` extension | Avoids CJS-loading warning in Vite's native config loader; uses `import.meta.dirname` over `__dirname` |
+| Pure utility tests only | First test suite targets side-effect-free functions; no React/DOM dependency so no jsdom overhead |
+| Three separate CI jobs | Parallel execution; each job fails independently so a lint error doesn't hide type errors |
+| `cache-dependency-path` scoped to `apps/client/web` | Monorepo root has no `package-lock.json`; cache key must point to the app's lockfile |
+
+### Post-Change Verification
+
+| Check | Result |
+|---|---|
+| `vitest run` | ✅ 20/20 tests pass |
 | `tsc --noEmit` | ✅ 0 errors |
