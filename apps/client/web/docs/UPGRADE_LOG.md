@@ -240,6 +240,64 @@ Patch and minor updates: none needed — all dependencies are current within the
 
 ---
 
+## Step 3 — Architecture & Folder Structure (2026-11-30)
+
+### Assessment
+
+The existing folder structure is already feature-based and well-organized:
+
+```
+src/
+  config/      env.ts, navigation.ts, site.ts
+  constants/   locations.ts, statuses.ts
+  lib/         utils/, auth/, api/, validations/
+  providers/   ToastProvider, AuthProvider
+  hooks/       useAuth, useToast, useDebounce, usePagination
+  components/
+    ui/         15 primitive components
+    forms/      FormField, PasswordInput, OtpInput, ContactForm
+    shared/     StatusBadge, Pagination, RatingStars, ConfirmDialog, PageHeader, AddressFields, RoleGuard
+    layouts/    PublicNavbar, PublicFooter, AuthShell, PatientShell, ProviderShell
+  features/
+    auth/           types, schemas, services, hooks, components
+    services/       (public) services
+    providers/      (public) provider views
+    patient/        requests, bookings, chat, notifications, profile
+    provider/       applications, bookings, chat, documents, notifications, profile, schedule, services
+  types/       index.ts (shared types)
+  app/         Next.js App Router — route groups, layouts, pages
+```
+
+**Import convention** (already established):
+- Within a feature: relative imports (`../services/auth.service`)
+- Across features/layers: `@/` alias (`@/components/ui/Button`, `@/features/services/...`)
+
+### Changes Made
+
+Added barrel `index.ts` exports for all component layers, enabling cleaner imports from later steps:
+
+| File | Purpose |
+|---|---|
+| `src/components/ui/index.ts` | Re-exports all 15 UI primitives + their TypeScript interfaces |
+| `src/components/forms/index.ts` | Re-exports ContactForm, FormField, OtpInput, PasswordInput |
+| `src/components/shared/index.ts` | Re-exports all 7 shared components |
+| `src/components/layouts/index.ts` | Re-exports all 5 layout shells |
+| `src/hooks/index.ts` | Re-exports all 4 global hooks |
+
+### No Structural Changes Needed
+
+- Path alias `@/*` → `./src/*` already configured in `tsconfig.json`
+- No files moved — existing structure is correct feature-based layout
+- `src/features/providers` (plural) = public facing; `src/features/provider` (singular) = authenticated — naming intentional, left as-is
+
+### Post-Change Verification
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | ✅ 0 errors |
+
+---
+
 ## Steps Index
 
 | Step | Title | Status |
@@ -247,7 +305,7 @@ Patch and minor updates: none needed — all dependencies are current within the
 | 0 | Setup & Detection | ✅ Done |
 | 1 | Baseline Audit | ✅ Done |
 | 2 | Dependencies & Security Hygiene | ✅ Done |
-| 3 | Architecture & Folder Structure | — |
+| 3 | Architecture & Folder Structure | ✅ Done |
 | 4 | Styles Architecture & Design System | — |
 | 5 | i18n Foundation | — |
 | 6 | Translate + RTL/LTR | — |
@@ -276,3 +334,4 @@ Patch and minor updates: none needed — all dependencies are current within the
 | 2026-11-30 | 0 | Kept untracked error/loading files as-is | Well-structured, no changes needed before committing |
 | 2026-11-30 | 1 | Used static analysis only (no headless browser) | Lighthouse scores deferred to Step 9 when dev server can be exercised |
 | 2026-11-30 | 2 | Held eslint 9→10, typescript 5→7, @types/node 22→26 | Major-version bumps — spec rule: do not migrate without being asked; listed as recommendations in final report |
+| 2026-11-30 | 3 | No structural moves — only barrel exports added | Existing feature-based layout is already correct; barrels add clean import paths without touching app code |
