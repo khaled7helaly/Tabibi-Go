@@ -388,3 +388,39 @@ Naming: --color-{category}-{variant}
 | 2026-11-30 | 3 | No structural moves — only barrel exports added | Existing feature-based layout is already correct; barrels add clean import paths without touching app code |
 | 2026-11-30 | 4 | Font vars moved from globals.css to typography.css | Semantic split — font tokens belong in typography; existing behavior unchanged |
 | 2026-11-30 | 4 | body class changed to semantic tokens | `bg-slate-50 text-slate-900` → `bg-surface text-content-primary`; same visual output, now uses design tokens |
+| 2026-11-30 | 5 | next-intl installed | `next-intl@4.16.2`, 0 vulnerabilities |
+| 2026-11-30 | 5 | route groups moved under `[locale]` | all 4 route groups are now under `src/app/[locale]/`; English URLs unchanged (`localePrefix: "as-needed"`) |
+| 2026-11-30 | 5 | root layout stripped to passthrough | `html`/`body`/fonts/providers moved to `[locale]/layout.tsx` |
+| 2026-11-30 | 5 | `tsc --noEmit` after Step 5 | 0 errors |
+
+---
+
+## Step 5 — i18n Foundation (2026-11-30)
+
+### Package
+- Installed `next-intl@4.16.2`
+
+### New Files
+| File | Purpose |
+|---|---|
+| `src/i18n/routing.ts` | `defineRouting` — `locales: ["en","ar"]`, `defaultLocale: "en"`, `localePrefix: "as-needed"` |
+| `src/i18n/request.ts` | `getRequestConfig` — awaits `requestLocale`, loads `messages/{locale}.json` |
+| `src/i18n/navigation.ts` | `createNavigation(routing)` — locale-aware `Link`, `redirect`, `usePathname`, `useRouter` |
+| `src/middleware.ts` | `createMiddleware(routing)` — handles locale detection, redirects, cookie persistence |
+| `messages/en.json` | English strings: `Meta`, `Nav`, `LocaleSwitcher`, `Common` namespaces |
+| `messages/ar.json` | Arabic strings: same namespaces, RTL-appropriate phrasing |
+| `src/app/[locale]/layout.tsx` | Locale layout: `<html lang dir>`, fonts, `NextIntlClientProvider`, `ToastProvider`, `AuthProvider` |
+| `src/components/shared/LocaleSwitcher.tsx` | Client component — renders EN/AR toggle using `useLocale` + `router.replace` |
+
+### Modified Files
+| File | Change |
+|---|---|
+| `next.config.ts` | Wrapped with `createNextIntlPlugin("./src/i18n/request.ts")` |
+| `src/app/layout.tsx` | Stripped to passthrough `return <>{children}</>` |
+| `src/components/shared/index.ts` | Added `LocaleSwitcher` export |
+
+### Routing Decision
+`localePrefix: "as-needed"` — English routes stay exactly as-is (`/`, `/services`, etc.). Arabic gets `/ar` prefix. No existing URL is broken.
+
+### TypeScript
+`tsc --noEmit` → **0 errors** (after clearing stale `.next/dev/types` cache from pre-move build artifacts)

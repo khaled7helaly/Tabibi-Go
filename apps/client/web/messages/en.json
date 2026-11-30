@@ -1,0 +1,34 @@
+{
+  "Meta": {
+    "title": "Tabibi Go | Licensed Home-Visit Healthcare in Egypt",
+    "description": "Connect with verified Nurses and Physical Therapists for safe, transparent home healthcare visits across Egypt."
+  },
+  "Nav": {
+    "home": "Home",
+    "services": "Services",
+    "providers": "Providers",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Log in",
+    "register": "Get started",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu"
+  },
+  "LocaleSwitcher": {
+    "label": "Switch language",
+    "ar": "العربية",
+    "en": "English"
+  },
+  "Common": {
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "retry": "Try again",
+    "back": "Back",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "search": "Search",
+    "submit": "Submit"
+  }
+}

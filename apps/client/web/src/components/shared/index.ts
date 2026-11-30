@@ -1,4 +1,5 @@
 export { AddressFields } from "./AddressFields";
+export { LocaleSwitcher } from "./LocaleSwitcher";
 export { ConfirmDialog } from "./ConfirmDialog";
 export { PageHeader } from "./PageHeader";
 export { Pagination } from "./Pagination";
