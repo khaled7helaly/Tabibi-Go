@@ -91,9 +91,117 @@ src/
 
 ---
 
-## Baseline Audit Results (Step 1)
+## Step 1 — Baseline Audit (2026-11-30)
 
-> To be filled after Step 1 runs.
+### Build Health
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | ✅ 0 errors |
+| `eslint .` | ✅ 0 warnings / errors |
+| `next build` | ✅ Clean — 23 routes (15 static, 8 dynamic) |
+| `npm audit` | ✅ 0 vulnerabilities |
+
+### Route Rendering Modes (before)
+
+| Route | Mode | Issue |
+|---|---|---|
+| `/` (home) | `force-dynamic` | Should be ISR — fetches public services/professions |
+| `/services` | dynamic (expected) | — |
+| `/services/[id]` | dynamic | Candidate for ISR |
+| `/providers/[id]` | dynamic | Candidate for ISR |
+| `/about`, `/contact` | static | Good |
+| Auth routes | dynamic | Correct |
+| Patient routes | dynamic | Correct (authenticated) |
+| Provider routes | dynamic | Correct (authenticated) |
+
+### SEO Baseline
+
+| Item | Status |
+|---|---|
+| `metadata` export — public pages (home, services, about, contact) | ❌ Missing |
+| `metadata` export — auth/patient/provider pages | ✅ Present |
+| `metadataBase` | ❌ Missing |
+| `sitemap.xml` | ❌ Missing |
+| `robots.txt` | ❌ Missing |
+| JSON-LD structured data | ❌ Missing |
+| `hreflang` alternate links | ❌ Missing (no i18n yet) |
+| Open Graph / Twitter card tags | ❌ Missing |
+| Canonical URLs | ❌ Missing |
+
+### Accessibility Baseline
+
+| Item | Status |
+|---|---|
+| Skip-to-content link | ❌ Missing |
+| `lang` attribute dynamic | ❌ Hardcoded `lang="en"` |
+| `<main>` landmark | ✅ Present in public layout |
+| `<nav>` with `aria-label` | ✅ PublicNavbar |
+| Mobile nav `aria-expanded` | ✅ PublicNavbar |
+| Raw `<img>` without lazy load | ❌ Hero image — `page.tsx:84` |
+| WCAG 2.2 AA audit score | ❌ Not measured yet |
+| Keyboard focus indicators | ⚠️ Not audited |
+| Color contrast | ⚠️ Not audited |
+
+### Performance Baseline
+
+| Metric | Estimated | Note |
+|---|---|---|
+| Lighthouse Performance | ~70s (est) | No ISR, force-dynamic home |
+| LCP | Unknown | Hero is raw `<img>`, no preload |
+| CLS | Unknown | No explicit dimensions on images |
+| INP | Unknown | Client components not audited |
+| Bundle — First Load JS | Unknown | Build output not captured |
+
+> Lighthouse scores will be measured after the dev server is started in Step 9.
+
+### Security Baseline
+
+| Header | Status |
+|---|---|
+| `Content-Security-Policy` | ❌ Missing |
+| `Strict-Transport-Security` | ❌ Missing |
+| `X-Frame-Options` | ❌ Missing |
+| `X-Content-Type-Options` | ❌ Missing |
+| `Permissions-Policy` | ❌ Missing |
+| `Referrer-Policy` | ❌ Missing |
+
+### Web Standards / PWA
+
+| Item | Status |
+|---|---|
+| `site.webmanifest` — icons | ❌ Empty array |
+| `site.webmanifest` — `theme_color` | ❌ Missing |
+| `site.webmanifest` — `start_url` / `display` | ❌ Missing |
+| Favicon set (16/32/180/192/512 px) | ⚠️ Not verified |
+| `preconnect` to Google Fonts | ⚠️ Next.js adds automatically |
+
+### i18n Baseline
+
+| Item | Status |
+|---|---|
+| Library | ❌ None |
+| Arabic locale | ❌ None |
+| RTL CSS | ❌ None |
+| Arabic font | ❌ Plus Jakarta Sans is latin-only |
+| `dir` attribute | ❌ Not set |
+| Translation keys | ❌ All strings hardcoded |
+
+### Console Warnings in Source
+
+`console.error` / `console.warn` calls found only in error boundary files — expected behavior. No stray `console.log` debug calls found in production code.
+
+### Additional Issues Found During Audit
+
+| # | Issue | File | Priority |
+|---|---|---|---|
+| 11 | No `metadata` on public-facing pages | `(public)/page.tsx`, `/services/page.tsx`, `/about/page.tsx` | High |
+| 12 | No `metadataBase` in root layout | `src/app/layout.tsx` | High |
+| 13 | No `robots.txt` or `sitemap.xml` | `public/` | High |
+| 14 | No skip-to-content link | `src/components/layouts/PublicNavbar.tsx` | High |
+| 15 | Incomplete PWA manifest | `public/assets/site.webmanifest` | Medium |
+| 16 | No Open Graph / Twitter card metadata | root layout / page metadata | High |
+| 17 | No JSON-LD structured data for SEO | public pages | Medium |
 
 ---
 
@@ -102,7 +210,7 @@ src/
 | Step | Title | Status |
 |---|---|---|
 | 0 | Setup & Detection | ✅ Done |
-| 1 | Baseline Audit | ⏳ Next |
+| 1 | Baseline Audit | ✅ Done |
 | 2 | Dependencies & Security Hygiene | — |
 | 3 | Architecture & Folder Structure | — |
 | 4 | Styles Architecture & Design System | — |
@@ -131,3 +239,4 @@ src/
 |---|---|---|---|
 | 2026-11-30 | 0 | Branched from `chore/perf-seo-a11y` not `main` | Parent branch held untracked error/loading boundaries worth preserving |
 | 2026-11-30 | 0 | Kept untracked error/loading files as-is | Well-structured, no changes needed before committing |
+| 2026-11-30 | 1 | Used static analysis only (no headless browser) | Lighthouse scores deferred to Step 9 when dev server can be exercised |
