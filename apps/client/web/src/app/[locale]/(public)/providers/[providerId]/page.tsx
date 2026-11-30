@@ -8,9 +8,43 @@ import { publicProvidersService } from "@/features/providers/services/publicProv
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Provider Profile"
-};
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ providerId: string; locale: string }>;
+}): Promise<Metadata> {
+  const { providerId, locale } = await params;
+  const response = await publicProvidersService.serverGetPublicProfile(providerId);
+
+  if (!response?.success || !response.data) {
+    return { title: "Provider Not Found" };
+  }
+
+  const provider = response.data.provider;
+  const name = provider.fullName;
+  const desc = provider.bio?.slice(0, 160) ??
+    `Book a home visit with ${name}, a verified healthcare practitioner on Tabibi Go.`;
+  const isAr = locale === "ar";
+  const canonical = `https://tabibigo.com/providers/${providerId}`;
+  const canonicalAr = `https://tabibigo.com/ar/providers/${providerId}`;
+
+  return {
+    title: name,
+    description: desc,
+    openGraph: {
+      title: `${name} — Tabibi Go`,
+      description: desc,
+      url: isAr ? canonicalAr : canonical,
+      siteName: "Tabibi Go",
+      type: "profile"
+    },
+    twitter: { card: "summary", title: `${name} — Tabibi Go`, description: desc },
+    alternates: {
+      canonical,
+      languages: { en: canonical, ar: canonicalAr }
+    }
+  };
+}
 
 export default async function PublicProviderProfilePage({
   params

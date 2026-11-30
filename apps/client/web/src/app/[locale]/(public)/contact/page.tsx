@@ -7,7 +7,30 @@ import { ContactForm } from "@/components/forms/ContactForm";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Contact Us"
+  title: "Contact Us",
+  description:
+    "Reach Tabibi Go support for questions about home-visit bookings, provider verification, or platform help. Available Saturday – Thursday, 9 AM – 8 PM EET.",
+  openGraph: {
+    title: "Contact Tabibi Go Support",
+    description:
+      "Questions about home-visit bookings or practitioner verification? Our team is available Saturday – Thursday, 9 AM – 8 PM EET.",
+    url: "https://tabibigo.com/contact",
+    siteName: "Tabibi Go",
+    type: "website"
+  },
+  twitter: {
+    card: "summary",
+    title: "Contact Tabibi Go Support",
+    description:
+      "Questions about home-visit bookings or practitioner verification? Our team is available Saturday – Thursday, 9 AM – 8 PM EET."
+  },
+  alternates: {
+    canonical: "https://tabibigo.com/contact",
+    languages: {
+      en: "https://tabibigo.com/contact",
+      ar: "https://tabibigo.com/ar/contact"
+    }
+  }
 };
 
 export default function ContactPage() {

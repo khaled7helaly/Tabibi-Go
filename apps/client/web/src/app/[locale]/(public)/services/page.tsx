@@ -7,7 +7,30 @@ import { publicServicesService } from "@/features/services/services/services.ser
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Available Services"
+  title: "Available Services",
+  description:
+    "Browse home-visit Nursing and Physical Therapy services from MOHP-verified practitioners across Egypt. Filter by specialty, compare pricing, and book a home visit today.",
+  openGraph: {
+    title: "Home-Visit Healthcare Services — Tabibi Go",
+    description:
+      "Browse home-visit Nursing and Physical Therapy services from MOHP-verified practitioners across Egypt.",
+    url: "https://tabibigo.com/services",
+    siteName: "Tabibi Go",
+    type: "website"
+  },
+  twitter: {
+    card: "summary",
+    title: "Home-Visit Healthcare Services — Tabibi Go",
+    description:
+      "Browse home-visit Nursing and Physical Therapy services from MOHP-verified practitioners across Egypt."
+  },
+  alternates: {
+    canonical: "https://tabibigo.com/services",
+    languages: {
+      en: "https://tabibigo.com/services",
+      ar: "https://tabibigo.com/ar/services"
+    }
+  }
 };
 
 export default async function ServicesPage() {

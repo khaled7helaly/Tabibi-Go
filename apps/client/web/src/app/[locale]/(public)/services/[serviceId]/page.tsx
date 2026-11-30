@@ -8,9 +8,41 @@ import { publicServicesService } from "@/features/services/services/services.ser
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Service Details"
-};
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ serviceId: string; locale: string }>;
+}): Promise<Metadata> {
+  const { serviceId, locale } = await params;
+  const response = await publicServicesService.serverGetDetail(serviceId);
+
+  if (!response?.success || !response.data) {
+    return { title: "Service Not Found" };
+  }
+
+  const { title, description } = response.data;
+  const desc = description?.slice(0, 160);
+  const isAr = locale === "ar";
+  const canonical = `https://tabibigo.com/services/${serviceId}`;
+  const canonicalAr = `https://tabibigo.com/ar/services/${serviceId}`;
+
+  return {
+    title,
+    description: desc,
+    openGraph: {
+      title,
+      description: desc,
+      url: isAr ? canonicalAr : canonical,
+      siteName: "Tabibi Go",
+      type: "website"
+    },
+    twitter: { card: "summary", title, description: desc },
+    alternates: {
+      canonical,
+      languages: { en: canonical, ar: canonicalAr }
+    }
+  };
+}
 
 export default async function ServiceDetailPage({
   params

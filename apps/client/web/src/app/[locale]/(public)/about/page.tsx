@@ -9,7 +9,30 @@ import { PageHeader } from "@/components/shared/PageHeader";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "About Us"
+  title: "About Us",
+  description:
+    "Learn how Tabibi Go verifies nurses and physical therapists with MOHP licensing, syndicate membership, and BLS credentials to deliver safe home-visit care across Egypt.",
+  openGraph: {
+    title: "About Tabibi Go",
+    description:
+      "Strict clinical verification, patient-first design, and focused specialties for safe home-visit healthcare in Egypt.",
+    url: "https://tabibigo.com/about",
+    siteName: "Tabibi Go",
+    type: "website"
+  },
+  twitter: {
+    card: "summary",
+    title: "About Tabibi Go",
+    description:
+      "Strict clinical verification, patient-first design, and focused specialties for safe home-visit healthcare in Egypt."
+  },
+  alternates: {
+    canonical: "https://tabibigo.com/about",
+    languages: {
+      en: "https://tabibigo.com/about",
+      ar: "https://tabibigo.com/ar/about"
+    }
+  }
 };
 
 export default function AboutPage() {

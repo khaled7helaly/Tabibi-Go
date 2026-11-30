@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import {
   ShieldCheck,
@@ -15,8 +16,57 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { ServiceCard } from "@/features/services/components/ServiceCard";
 import { publicServicesService } from "@/features/services/services/services.service";
+import { siteConfig } from "@/config/site";
 
 export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "Tabibi Go — Licensed Home-Visit Healthcare in Egypt"
+  },
+  description: siteConfig.description,
+  openGraph: {
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.description,
+    url: "https://tabibigo.com",
+    siteName: siteConfig.name,
+    locale: "en_EG",
+    type: "website"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name} — ${siteConfig.tagline}`,
+    description: siteConfig.description
+  },
+  alternates: {
+    canonical: "https://tabibigo.com",
+    languages: {
+      en: "https://tabibigo.com",
+      ar: "https://tabibigo.com/ar"
+    }
+  }
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: siteConfig.name,
+  url: "https://tabibigo.com",
+  description: siteConfig.description,
+  contactPoint: {
+    "@type": "ContactPoint",
+    telephone: siteConfig.supportPhone,
+    email: siteConfig.supportEmail,
+    contactType: "customer support",
+    areaServed: "EG",
+    availableLanguage: ["English", "Arabic"]
+  },
+  address: {
+    "@type": "PostalAddress",
+    addressCountry: "EG",
+    addressLocality: "Cairo"
+  }
+};
 
 export default async function HomePage() {
   const [servicesRes, professionsRes] = await Promise.all([
@@ -29,6 +79,10 @@ export default async function HomePage() {
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-slate-200/80 bg-linear-to-b from-teal-50/70 via-white to-white">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">

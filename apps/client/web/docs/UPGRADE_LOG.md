@@ -363,7 +363,7 @@ Naming: --color-{category}-{variant}
 | 7 | Rendering, Data & API Layer | ✅ Done |
 | 8 | State Management | ✅ Done |
 | 9 | Performance | ✅ Done |
-| 10 | SEO | — |
+| 10 | SEO | ✅ Done |
 | 11 | Accessibility | — |
 | 12 | Security, Privacy & Web Standards | — |
 | 13 | Tests, CI & Docs | — |
@@ -603,3 +603,54 @@ Turbopack removes the "First Load JS" per-route column from `next build` output.
 | `next build` | ✅ 48 static pages (same profile as Step 7b) |
 | Public pages `●` (ISR) | ✅ Unchanged |
 | Dynamic pages `ƒ` | ✅ Unchanged |
+
+---
+
+## Step 10 — SEO (2026-11-30)
+
+### Objective
+
+Add comprehensive, production-grade SEO to all public-facing pages: metadata, Open Graph, Twitter cards, hreflang alternates, sitemap.xml, robots.txt, and JSON-LD structured data.
+
+### New Files
+
+| File | Purpose |
+|---|---|
+| `src/app/sitemap.ts` | Dynamic `MetadataRoute.Sitemap` — 4 static public pages with hreflang alternates (`en`, `ar`, `x-default`) and ISR-matched priorities |
+| `src/app/robots.ts` | `MetadataRoute.Robots` — allows `/`, disallows all authenticated + API paths; references `sitemap.xml` |
+
+### Modified Files
+
+| File | Change |
+|---|---|
+| `src/app/layout.tsx` | Added `export const metadata` with `metadataBase: new URL("https://tabibigo.com")` and `title.template: "%s \| Tabibi Go"` |
+| `src/app/[locale]/(public)/page.tsx` | Full metadata export (`title.absolute` to bypass template, OG, Twitter, hreflang alternates); JSON-LD `Organization` schema injected via `<script type="application/ld+json">` |
+| `src/app/[locale]/(public)/about/page.tsx` | Full static metadata (title, description, OG, Twitter, alternates) |
+| `src/app/[locale]/(public)/contact/page.tsx` | Full static metadata (title, description, OG, Twitter, alternates) |
+| `src/app/[locale]/(public)/services/page.tsx` | Full static metadata (title, description, OG, Twitter, alternates) |
+| `src/app/[locale]/(public)/services/[serviceId]/page.tsx` | Static `metadata` replaced with async `generateMetadata` — fetches service title + description at render time |
+| `src/app/[locale]/(public)/providers/[providerId]/page.tsx` | Static `metadata` replaced with async `generateMetadata` — fetches `response.data.provider` (typed as `PublicProviderSummary`) for `fullName` and `bio` |
+
+### Design Decisions
+
+| Decision | Rationale |
+|---|---|
+| `title.template: "%s \| Tabibi Go"` in root layout | Child pages set a plain string title; home page uses `title.absolute` to bypass the template |
+| `metadataBase` in `src/app/layout.tsx` (passthrough) | Next.js reads `metadata` exports from any layout in the tree; root layout is the right place even though it has no `<html>` element |
+| `alternates.languages` on every public page | Signals hreflang to crawlers for English (`/`) and Arabic (`/ar/...`) variants |
+| `x-default` in sitemap alternates | Points to the English URL — signals canonical for crawlers that encounter either locale |
+| `type: "profile"` OG on provider pages | Semantic OG type for person/practitioner pages |
+| `twitter.card: "summary_large_image"` on home only | Only the home page has a hero image large enough to warrant a large card |
+| `generateMetadata` over static `metadata` on dynamic pages | Dynamic pages need per-entity titles; Next.js deduplicates `fetch` calls so double-fetching is eliminated at build/request time |
+| `publicProviders.service.ts` data shape | `response.data` is `PublicProviderResponse` with a `provider: PublicProviderSummary` sub-key — `generateMetadata` accesses `response.data.provider.fullName` |
+
+### TypeScript Fix
+
+`generateMetadata` in `providers/[providerId]/page.tsx` initially accessed `response.data.fullName` — incorrect. `PublicProviderResponse` wraps the practitioner under `provider: PublicProviderSummary`. Fixed to `response.data.provider`.
+
+### Post-Change Verification
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | ✅ 0 errors |
+| `next build` | ✅ Compiled successfully |
