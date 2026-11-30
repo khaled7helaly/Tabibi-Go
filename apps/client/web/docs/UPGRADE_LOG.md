@@ -367,7 +367,7 @@ Naming: --color-{category}-{variant}
 | 11 | Accessibility | ✅ Done |
 | 12 | Security, Privacy & Web Standards | ✅ Done |
 | 13 | Tests, CI & Docs | ✅ Done |
-| 14 | Final Verification & Report | — |
+| 14 | Final Verification & Report | ✅ Done |
 
 ---
 
@@ -807,3 +807,49 @@ Three parallel jobs on `ubuntu-latest`, Node 22, triggered on push to `main` / `
 |---|---|
 | `vitest run` | ✅ 20/20 tests pass |
 | `tsc --noEmit` | ✅ 0 errors |
+
+---
+
+## Step 14 — Final Verification & Report (2026-11-30)
+
+### Lint Fixes
+
+Three `as any` casts in navigation shell components were replaced with the type-safe `Parameters<typeof t>[0]` narrowing. The pattern is identical in all three files: `t(item.i18nKey as any)` → `t(item.i18nKey as Parameters<typeof t>[0])`.
+
+| File | Line | Before | After |
+|---|---|---|---|
+| `src/components/layouts/PublicNavbar.tsx` | 54 | `as any` | `as Parameters<typeof t>[0]` |
+| `src/components/layouts/PublicNavbar.tsx` | 115 | `as any` | `as Parameters<typeof t>[0]` |
+| `src/components/layouts/ProviderShell.tsx` | 90 | `as any` | `as Parameters<typeof t>[0]` |
+| `src/components/layouts/PatientShell.tsx` | 91 | `as any` | `as Parameters<typeof t>[0]` |
+
+**Root cause:** `NavItem.i18nKey` is typed as `string` in `src/config/navigation.ts`, which is wider than the union of valid translation keys `next-intl`'s `t()` accepts. The cast is necessary because nav keys are runtime strings from a config array; `Parameters<typeof t>[0]` is the narrowest honest cast — it asserts membership in the key union without erasing all type safety.
+
+### Final Verification
+
+| Check | Command | Result |
+|---|---|---|
+| Type-check | `tsc --noEmit` | ✅ 0 errors |
+| Lint | `eslint .` | ✅ 0 errors, 0 warnings |
+| Unit tests | `vitest run` | ✅ 20/20 pass |
+| Build | `next build` | ✅ Clean — static + ISR + dynamic routes |
+
+### Upgrade Completion Summary
+
+| Step | Title | Deliverable |
+|---|---|---|
+| 0 | Setup & Detection | Branch created; stack + issues catalogued |
+| 1 | Baseline Audit | Build health, SEO, a11y, perf, security baselines recorded |
+| 2 | Dependencies & Security | 0 vulnerabilities confirmed; all packages current |
+| 3 | Architecture & Folder Structure | Feature-first layout; barrel exports; `@/` alias |
+| 4 | Styles & Design System | Tailwind v4 `@theme`; CSS tokens; design system baseline |
+| 5 | i18n Foundation | `next-intl` with `localePrefix: "as-needed"`; EN at `/`, AR at `/ar/` |
+| 6 | Arabic Translation & RTL/LTR | Full EN/AR translation files; `dir` attribute; RTL-aware utilities |
+| 7 | Rendering, Data & API Layer | ISR on public routes; `serverFetch` with optional `revalidate`; `remotePatterns` |
+| 8 | State Management | `reloadKey` pattern for client-side refresh without global stores |
+| 9 | Performance | Hero `<Image priority>` for LCP; `unoptimized` for SVG; `force-dynamic` removed |
+| 10 | SEO | Metadata, OG/Twitter, hreflang, sitemap.xml, robots.txt, JSON-LD |
+| 11 | Accessibility | Skip link; ARIA labels; focus rings; `lang`/`dir` dynamic per locale |
+| 12 | Security | CSP; HSTS; `X-Frame-Options`; `X-Content-Type-Options`; `Permissions-Policy`; `Referrer-Policy` |
+| 13 | Tests, CI & Docs | Vitest v5; 20 unit tests; GitHub Actions CI (typecheck + lint + test) |
+| 14 | Final Verification & Report | Lint fixes; full suite green; this report |

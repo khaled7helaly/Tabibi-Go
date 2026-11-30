@@ -87,7 +87,7 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
               <span className={active ? "text-teal-300" : "text-slate-400"}>
                 {NAV_ICONS[item.href]}
               </span>
-              <span>{t(item.i18nKey as any)}</span>
+              <span>{t(item.i18nKey as Parameters<typeof t>[0])}</span>
             </span>
             {item.href === "/provider/notifications" && unreadCount > 0 ? (
               <span className="rounded-full bg-teal-500 px-2 py-0.5 text-xs font-semibold text-slate-950">

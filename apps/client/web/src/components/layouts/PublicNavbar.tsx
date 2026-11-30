@@ -51,7 +51,7 @@ export function PublicNavbar() {
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 )}
               >
-                {t(item.i18nKey as any)}
+                {t(item.i18nKey as Parameters<typeof t>[0])}
               </Link>
             );
           })}
@@ -112,7 +112,7 @@ export function PublicNavbar() {
                       : "text-slate-700 hover:bg-slate-100"
                   )}
                 >
-                  {t(item.i18nKey as any)}
+                  {t(item.i18nKey as Parameters<typeof t>[0])}
                 </Link>
               );
             })}
