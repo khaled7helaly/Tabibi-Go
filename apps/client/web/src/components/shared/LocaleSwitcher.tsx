@@ -15,7 +15,7 @@ export function LocaleSwitcher() {
   }
 
   return (
-    <div className="flex items-center gap-1" aria-label={t("label")}>
+    <div role="group" className="flex items-center gap-1" aria-label={t("label")}>
       {routing.locales.map((loc) => (
         <button
           key={loc}
@@ -25,7 +25,8 @@ export function LocaleSwitcher() {
           className="rounded px-2 py-1 text-sm transition-colors
             hover:bg-surface-raised disabled:cursor-default
             disabled:font-semibold disabled:text-content-primary
-            enabled:text-content-secondary"
+            enabled:text-content-secondary
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1"
         >
           {t(loc)}
         </button>

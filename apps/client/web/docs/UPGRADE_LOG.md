@@ -654,3 +654,48 @@ Add comprehensive, production-grade SEO to all public-facing pages: metadata, Op
 |---|---|
 | `tsc --noEmit` | ✅ 0 errors |
 | `next build` | ✅ Compiled successfully |
+
+---
+
+## Step 11 — Accessibility (WCAG 2.2 AA) (2026-11-30)
+
+### Objective
+
+Audit all public-facing components for WCAG 2.2 AA compliance and apply targeted fixes: skip navigation, keyboard focus rings, ARIA attributes, and focus management.
+
+### Modified Files
+
+| File | Changes |
+|---|---|
+| `src/app/[locale]/(public)/layout.tsx` | Added skip-to-content `<a href="#main-content">` (visually hidden, appears on focus); added `id="main-content"` to `<main>` |
+| `src/components/layouts/PublicNavbar.tsx` | Logo link: `focus-visible` ring; desktop nav links: `focus-visible` ring; mobile toggle: `aria-expanded`, `aria-controls="mobile-nav-menu"`, `focus-visible` ring; mobile panel: `id="mobile-nav-menu"`; mobile nav links: `focus-visible` ring |
+| `src/components/layouts/PublicFooter.tsx` | Nav links: `focus-visible` ring with dark-bg-aware `ring-offset-slate-950` |
+| `src/providers/ToastProvider.tsx` | Dismiss button: `focus-visible` ring (uses `ring-current` to inherit variant color) |
+| `src/components/shared/LocaleSwitcher.tsx` | Container: `role="group"` (required for `aria-label` to be effective); locale buttons: `focus-visible` ring |
+| `src/components/ui/Modal.tsx` | Focus management: captures previously-focused element on open, moves focus into dialog panel (`tabIndex={-1}`), returns focus on close; close button: `focus-visible` ring |
+
+### No Changes Needed
+
+| File | Reason |
+|---|---|
+| `src/components/ui/Button.tsx` | Already had `focus-visible` rings on all variants |
+| `src/components/ui/Input.tsx` | Uses `:focus` (not `focus-visible`) — correct for text inputs where always showing focus is WCAG-expected |
+
+### Design Decisions
+
+| Decision | Rationale |
+|---|---|
+| Skip link in `(public)/layout.tsx`, not inside `PublicNavbar` | Layout owns page structure; placing it outside the navbar ensures it is always the first focusable element on any public page |
+| `focus:start-4` on skip link | CSS logical property (`inset-inline-start`) flips to the correct side in both LTR (English) and RTL (Arabic) layouts |
+| `focus-visible:` (not `focus:`) on interactive elements | Shows focus rings only on keyboard navigation, not mouse click — per WCAG 2.4.11 (Focus Appearance) |
+| `role="group"` on LocaleSwitcher container | `aria-label` on a plain `<div>` is ignored by assistive technology without an associated role |
+| `aria-controls` with conditionally rendered mobile menu | `aria-expanded` is the primary a11y signal; `aria-controls` pointing to a conditionally rendered element is an acceptable trade-off vs. switching to `hidden` attribute |
+| `ring-offset-slate-950` on footer links | Dark footer background requires dark offset to make the teal ring visible |
+| `tabIndex={-1}` + `outline-none` on Modal panel | Allows programmatic focus without showing a default browser outline; focus rings on interactive children handle keyboard visibility |
+| Modal captures `returnFocusRef` before moving focus in | Stores the trigger element synchronously so cleanup can restore focus after close, satisfying WCAG 2.4.3 (Focus Order) |
+
+### Post-Change Verification
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | ✅ 0 errors |
