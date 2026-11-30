@@ -55,6 +55,10 @@ export function toDateTimeLocalValue(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+export function defaultFutureDateTimeLocal(hoursAhead = 4): string {
+  return toDateTimeLocalValue(new Date(Date.now() + hoursAhead * 60 * 60 * 1000));
+}
+
 export function getInitials(name?: string | null): string {
   if (!name) return "TG";
   const parts = name.trim().split(/\s+/);

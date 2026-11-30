@@ -18,11 +18,13 @@ export function usePublicProvider(
   useEffect(() => {
     if (initialData) return;
     let active = true;
-    setIsLoading(true);
     publicProvidersService
       .getPublicProfile(providerId)
       .then((res) => {
-        if (active) setData(res.data);
+        if (active) {
+          setData(res.data);
+          setError(null);
+        }
       })
       .catch((err) => {
         if (active) setError(extractErrorMessage(err));

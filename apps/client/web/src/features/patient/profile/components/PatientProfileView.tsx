@@ -47,17 +47,13 @@ export function PatientProfileView() {
   const [isSubmittingId, setIsSubmittingId] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const loadAll = useCallback(async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    try {
-      const [profRes, verRes] = await Promise.all([
-        patientProfileService.getProfile(),
-        patientProfileService.getVerifications()
-      ]);
-      const data = profRes.data;
+  const applyLoadedProfile = useCallback(
+    (
+      data: PatientProfileEvaluation,
+      verData: PatientVerificationState
+    ) => {
       setEvaluation(data);
-      setVerification(verRes.data);
+      setVerification(verData);
 
       const p = data.profile;
       setFullName(p.fullName || "");
@@ -71,16 +67,47 @@ export function PatientProfileView() {
       setConditionsText((p.healthInfo?.conditions || []).join(", "));
       setAllergiesText((p.healthInfo?.allergies || []).join(", "));
       setHealthNotes(p.healthInfo?.notes || "");
+    },
+    []
+  );
+
+  const loadAll = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const [profRes, verRes] = await Promise.all([
+        patientProfileService.getProfile(),
+        patientProfileService.getVerifications()
+      ]);
+      applyLoadedProfile(profRes.data, verRes.data);
     } catch (err) {
       setLoadError(extractErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [applyLoadedProfile]);
 
   useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+    let active = true;
+    Promise.all([
+      patientProfileService.getProfile(),
+      patientProfileService.getVerifications()
+    ])
+      .then(([profRes, verRes]) => {
+        if (!active) return;
+        applyLoadedProfile(profRes.data, verRes.data);
+        setLoadError(null);
+      })
+      .catch((err) => {
+        if (active) setLoadError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [applyLoadedProfile]);
 
   const isIdentityVerified = evaluation?.identityStatus === "verified";
 

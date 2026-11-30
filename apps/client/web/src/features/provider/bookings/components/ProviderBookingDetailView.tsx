@@ -25,9 +25,9 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { useToast } from "@/hooks/useToast";
 import {
+  defaultFutureDateTimeLocal,
   formatCurrency,
-  formatDateTime,
-  toDateTimeLocalValue
+  formatDateTime
 } from "@/lib/utils/format";
 import { extractErrorMessage } from "@/lib/utils/errors";
 import type { BookingItem, PatientProfile, ServiceItem } from "@/types";
@@ -50,9 +50,7 @@ export function ProviderBookingDetailView({
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showProposeModal, setShowProposeModal] = useState(false);
-  const [proposedTime, setProposedTime] = useState(
-    toDateTimeLocalValue(new Date(Date.now() + 4 * 60 * 60 * 1000))
-  );
+  const [proposedTime, setProposedTime] = useState("");
   const [proposeError, setProposeError] = useState<string | undefined>();
   const [isMutating, setIsMutating] = useState(false);
 
@@ -70,8 +68,29 @@ export function ProviderBookingDetailView({
   }, [bookingId]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        setProposedTime((prev) => prev || defaultFutureDateTimeLocal(4));
+      }
+    });
+    providerBookingsService
+      .getBookingById(bookingId)
+      .then((data) => {
+        if (!active) return;
+        setBooking(data);
+        setError(null);
+      })
+      .catch((err) => {
+        if (active) setError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [bookingId]);
 
   const runAction = async (
     action: () => Promise<unknown>,

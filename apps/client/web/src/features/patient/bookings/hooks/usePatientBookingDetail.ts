@@ -24,8 +24,24 @@ export function usePatientBookingDetail(bookingId: string) {
   }, [bookingId]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    patientBookingsService
+      .getBookingDetail(bookingId)
+      .then((res) => {
+        if (!active) return;
+        setBooking(res.data);
+        setError(null);
+      })
+      .catch((err) => {
+        if (active) setError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [bookingId]);
 
   return { booking, isLoading, error, reload: load };
 }

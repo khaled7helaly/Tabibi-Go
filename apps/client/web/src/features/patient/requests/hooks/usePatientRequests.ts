@@ -26,8 +26,25 @@ export function usePatientRequests(page = 1) {
   }, [page]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    patientRequestsService
+      .listRequests(page, 12)
+      .then((res) => {
+        if (!active) return;
+        setRequests(res.data || []);
+        setPagination(res.pagination || null);
+        setError(null);
+      })
+      .catch((err) => {
+        if (active) setError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [page]);
 
   return { requests, pagination, isLoading, error, reload: load };
 }

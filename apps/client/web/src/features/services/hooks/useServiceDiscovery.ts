@@ -54,10 +54,8 @@ export function useServiceDiscovery(
       .catch(() => setCategories([]));
   }, [professionId]);
 
-  const fetchServices = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    const query: DiscoverServicesQuery = {
+  const buildQuery = useCallback(
+    (): DiscoverServicesQuery => ({
       search: debouncedSearch || undefined,
       professionId: professionId || undefined,
       categoryId: categoryId || undefined,
@@ -65,10 +63,15 @@ export function useServiceDiscovery(
       maxPrice: maxPrice || undefined,
       page,
       limit: 12
-    };
+    }),
+    [categoryId, debouncedSearch, governorate, maxPrice, page, professionId]
+  );
 
+  const fetchServices = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
     try {
-      const res = await publicServicesService.discover(query);
+      const res = await publicServicesService.discover(buildQuery());
       setServices(res.data || []);
       setPagination(res.pagination || null);
     } catch (err) {
@@ -76,11 +79,32 @@ export function useServiceDiscovery(
     } finally {
       setIsLoading(false);
     }
-  }, [categoryId, debouncedSearch, governorate, maxPrice, page, professionId]);
+  }, [buildQuery]);
 
   useEffect(() => {
-    void fetchServices();
-  }, [fetchServices]);
+    let active = true;
+    publicServicesService
+      .discover(buildQuery())
+      .then((res) => {
+        if (!active) return;
+        setServices(res.data || []);
+        setPagination(res.pagination || null);
+        setError(null);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            extractErrorMessage(err, "Unable to load available services.")
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [buildQuery]);
 
   const resetFilters = () => {
     setSearch("");

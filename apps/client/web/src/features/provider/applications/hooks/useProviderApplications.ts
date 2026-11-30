@@ -36,8 +36,38 @@ export function useProviderApplications(
   }, [activeTab, page]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    const req =
+      activeTab === "requests"
+        ? providerApplicationsService
+            .listOpenRequests(page, 12)
+            .then((res) => {
+              if (!active) return;
+              setRequests(res.data || []);
+              setPagination(res.pagination || null);
+              setError(null);
+            })
+        : providerApplicationsService
+            .listOwnOffers(page, 12)
+            .then((res) => {
+              if (!active) return;
+              setOffers(res.data || []);
+              setPagination(res.pagination || null);
+              setError(null);
+            });
+
+    req
+      .catch((err) => {
+        if (active) setError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [activeTab, page]);
 
   return { requests, offers, pagination, isLoading, error, reload: load };
 }

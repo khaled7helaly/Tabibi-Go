@@ -46,15 +46,9 @@ export function ProviderProfileView() {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    try {
-      const [profListRes, profile] = await Promise.all([
-        providerProfileService.listProfessions(),
-        providerProfileService.getProfileSafe()
-      ]);
-      setProfessions(profListRes.data?.professions || []);
+  const applyProfile = useCallback(
+    (profList: Profession[], profile: ProviderProfile | null) => {
+      setProfessions(profList);
       setExistingProfile(profile);
 
       if (profile) {
@@ -71,16 +65,47 @@ export function ProviderProfileView() {
         setServiceArea(profile.serviceArea || []);
         setEducation(profile.education || []);
       }
+    },
+    []
+  );
+
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const [profListRes, profile] = await Promise.all([
+        providerProfileService.listProfessions(),
+        providerProfileService.getProfileSafe()
+      ]);
+      applyProfile(profListRes.data?.professions || [], profile);
     } catch (err) {
       setLoadError(extractErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [applyProfile]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    Promise.all([
+      providerProfileService.listProfessions(),
+      providerProfileService.getProfileSafe()
+    ])
+      .then(([profListRes, profile]) => {
+        if (!active) return;
+        applyProfile(profListRes.data?.professions || [], profile);
+        setLoadError(null);
+      })
+      .catch((err) => {
+        if (active) setLoadError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [applyProfile]);
 
   const handlePhotoChange = async (file?: File) => {
     if (!file) return;

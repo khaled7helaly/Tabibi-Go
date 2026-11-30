@@ -16,6 +16,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { useToast } from "@/hooks/useToast";
 import {
+  defaultFutureDateTimeLocal,
   formatCurrency,
   formatDateTime,
   toDateTimeLocalValue
@@ -39,9 +40,7 @@ export function ProviderApplicationDetailView({
   const [error, setError] = useState<string | null>(null);
 
   const [price, setPrice] = useState("");
-  const [availableAt, setAvailableAt] = useState(
-    toDateTimeLocalValue(new Date(Date.now() + 4 * 60 * 60 * 1000))
-  );
+  const [availableAt, setAvailableAt] = useState("");
   const [durationMinutes, setDurationMinutes] = useState("60");
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -60,6 +59,8 @@ export function ProviderApplicationDetailView({
         setAvailableAt(
           toDateTimeLocalValue(pref > minValid ? pref : minValid)
         );
+      } else {
+        setAvailableAt((prev) => prev || defaultFutureDateTimeLocal(4));
       }
     } catch (err) {
       setError(extractErrorMessage(err));
@@ -69,8 +70,33 @@ export function ProviderApplicationDetailView({
   }, [applicationId]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    providerApplicationsService
+      .getRequestDetail(applicationId)
+      .then((res) => {
+        if (!active) return;
+        setDetail(res.data);
+        setError(null);
+        if (res.data.request?.preferredTime?.from) {
+          const pref = new Date(res.data.request.preferredTime.from);
+          const minValid = new Date(Date.now() + 2.5 * 60 * 60 * 1000);
+          setAvailableAt(
+            toDateTimeLocalValue(pref > minValid ? pref : minValid)
+          );
+        } else {
+          setAvailableAt((prev) => prev || defaultFutureDateTimeLocal(4));
+        }
+      })
+      .catch((err) => {
+        if (active) setError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [applicationId]);
 
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();

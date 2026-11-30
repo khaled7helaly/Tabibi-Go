@@ -64,8 +64,30 @@ export function ProviderNotificationsView() {
   }, [filter, page]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    providerNotificationsService
+      .list({
+        page,
+        limit: 15,
+        unreadOnly: filter === "unread" ? true : undefined
+      })
+      .then((res) => {
+        if (!active) return;
+        setItems(res.data || []);
+        setUnreadCount(res.unreadCount || 0);
+        setPagination(res.pagination || null);
+        setError(null);
+      })
+      .catch((err) => {
+        if (active) setError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [filter, page]);
 
   const handleMarkRead = async (id: string) => {
     try {

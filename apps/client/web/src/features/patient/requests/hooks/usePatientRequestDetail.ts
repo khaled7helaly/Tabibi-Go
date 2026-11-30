@@ -24,8 +24,24 @@ export function usePatientRequestDetail(requestId: string) {
   }, [requestId]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    patientRequestsService
+      .getRequestDetail(requestId)
+      .then((res) => {
+        if (!active) return;
+        setDetail(res.data);
+        setError(null);
+      })
+      .catch((err) => {
+        if (active) setError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [requestId]);
 
   return { detail, isLoading, error, reload: load };
 }

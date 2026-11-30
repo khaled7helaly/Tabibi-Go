@@ -43,15 +43,11 @@ export function ProviderDocumentsView() {
   const [isSubmittingApp, setIsSubmittingApp] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const [reqRes, appRes] = await Promise.allSettled([
-        providerDocumentsService.getRequirements(),
-        providerDocumentsService.getApplication()
-      ]);
-
+  const applyLoaded = useCallback(
+    (
+      reqRes: PromiseSettledResult<{ data?: { requirements: DocumentRequirementItem[] } }>,
+      appRes: PromiseSettledResult<{ data: ProviderApplicationState }>
+    ) => {
       if (reqRes.status === "fulfilled") {
         setRequirements(reqRes.value.data?.requirements || []);
       } else {
@@ -70,14 +66,41 @@ export function ProviderDocumentsView() {
             : ""
         );
       }
+    },
+    []
+  );
+
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [reqRes, appRes] = await Promise.allSettled([
+        providerDocumentsService.getRequirements(),
+        providerDocumentsService.getApplication()
+      ]);
+      applyLoaded(reqRes, appRes);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [applyLoaded]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    Promise.allSettled([
+      providerDocumentsService.getRequirements(),
+      providerDocumentsService.getApplication()
+    ])
+      .then(([reqRes, appRes]) => {
+        if (!active) return;
+        applyLoaded(reqRes, appRes);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [applyLoaded]);
 
   const handleFileUpload = async (
     documentType: string,

@@ -60,8 +60,27 @@ export function ProviderServicesView() {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    Promise.all([
+      providerServicesService.listMyServices(),
+      providerServicesService.listAvailableCatalog()
+    ])
+      .then(([srvRes, catRes]) => {
+        if (!active) return;
+        setServices(srvRes.data || []);
+        setCatalogOptions(catRes.data || []);
+        setError(null);
+      })
+      .catch((err) => {
+        if (active) setError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const openEditor = (service: ServiceItem) => {
     setEditingService(service);

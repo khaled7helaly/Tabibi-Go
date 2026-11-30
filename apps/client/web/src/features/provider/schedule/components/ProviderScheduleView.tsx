@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarClock, Plus, Trash2, ArrowRight } from "lucide-react";
 import { WEEKDAYS } from "@/constants/locations";
@@ -34,37 +34,39 @@ export function ProviderScheduleView() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const [profile, bookingsRes] = await Promise.all([
-        providerScheduleService.getProfileSafe(),
-        providerScheduleService.listUpcomingBookings()
-      ]);
-      if (!profile) {
-        setHasProfile(false);
-      } else {
-        setHasProfile(true);
-        setSlots(profile.availability || []);
-      }
-      setBookings(
-        (bookingsRes.data || []).filter((b) =>
-          ["pending_provider", "confirmed", "upcoming", "in_progress"].includes(
-            b.status
-          )
-        )
-      );
-    } catch (err) {
-      setError(extractErrorMessage(err));
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    Promise.all([
+      providerScheduleService.getProfileSafe(),
+      providerScheduleService.listUpcomingBookings()
+    ])
+      .then(([profile, bookingsRes]) => {
+        if (!active) return;
+        if (!profile) {
+          setHasProfile(false);
+        } else {
+          setHasProfile(true);
+          setSlots(profile.availability || []);
+        }
+        setBookings(
+          (bookingsRes.data || []).filter((b) =>
+            ["pending_provider", "confirmed", "upcoming", "in_progress"].includes(
+              b.status
+            )
+          )
+        );
+        setError(null);
+      })
+      .catch((err) => {
+        if (active) setError(extractErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const addSlot = () => {
     setSlots((prev) => [

@@ -15,7 +15,10 @@ import { AddressFields } from "@/components/shared/AddressFields";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { useToast } from "@/hooks/useToast";
 import { extractErrorMessage } from "@/lib/utils/errors";
-import { formatCurrency, toDateTimeLocalValue } from "@/lib/utils/format";
+import {
+  defaultFutureDateTimeLocal,
+  formatCurrency
+} from "@/lib/utils/format";
 import type { Address, Profession, ServiceCatalogItem } from "@/types";
 import { patientRequestsService } from "../services/patientRequests.service";
 import { createPatientRequestSchema } from "../schemas/request.schemas";
@@ -29,9 +32,7 @@ export function CreateServiceRequestForm() {
   const [professionFilter, setProfessionFilter] = useState("");
   const [catalogId, setCatalogId] = useState("");
   const [description, setDescription] = useState("");
-  const [preferredFrom, setPreferredFrom] = useState(
-    toDateTimeLocalValue(new Date(Date.now() + 4 * 60 * 60 * 1000))
-  );
+  const [preferredFrom, setPreferredFrom] = useState("");
   const [preferredTo, setPreferredTo] = useState("");
   const [budget, setBudget] = useState("");
   const [address, setAddress] = useState<Address>({
@@ -50,6 +51,11 @@ export function CreateServiceRequestForm() {
 
   useEffect(() => {
     let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        setPreferredFrom((prev) => prev || defaultFutureDateTimeLocal(4));
+      }
+    });
     Promise.all([
       patientRequestsService.listProfessions(),
       patientRequestsService.listCatalogServiceTypes()

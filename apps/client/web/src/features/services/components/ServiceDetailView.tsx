@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -25,7 +25,10 @@ import { FormField } from "@/components/forms/FormField";
 import { RatingStars } from "@/components/shared/RatingStars";
 import { AddressFields } from "@/components/shared/AddressFields";
 import { addressSchema, isAtLeastTwoHoursFromNow } from "@/lib/validations/common";
-import { formatCurrency, toDateTimeLocalValue } from "@/lib/utils/format";
+import {
+  defaultFutureDateTimeLocal,
+  formatCurrency
+} from "@/lib/utils/format";
 import { extractErrorMessage } from "@/lib/utils/errors";
 import type {
   Address,
@@ -68,11 +71,13 @@ export function ServiceDetailView({ service }: { service: ServiceItem }) {
       ? (service.categoryId as ServiceCategory)
       : null;
 
-  const defaultTime = toDateTimeLocalValue(
-    new Date(Date.now() + 4 * 60 * 60 * 1000)
-  );
+  const [scheduledAt, setScheduledAt] = useState("");
 
-  const [scheduledAt, setScheduledAt] = useState(defaultTime);
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      setScheduledAt((prev) => prev || defaultFutureDateTimeLocal(4));
+    });
+  }, []);
   const [address, setAddress] = useState<Address>({
     governorate: service.serviceAreas?.[0]?.governorate || "",
     city: service.serviceAreas?.[0]?.city || "",

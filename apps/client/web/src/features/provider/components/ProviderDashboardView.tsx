@@ -20,8 +20,9 @@ import { formatDateTime } from "@/lib/utils/format";
 import { providerProfileService } from "../profile/services/providerProfile.service";
 import { providerApplicationsService } from "../applications/services/providerApplications.service";
 import { providerBookingsService } from "../bookings/services/providerBookings.service";
-import { providerServicesService } from "../services/providerServices.service";
+import { providerServicesService } from "../services/services/providerServices.service";
 import { providerNotificationsService } from "../notifications/services/providerNotifications.service";
+import { extractErrorMessage } from "@/lib/utils/errors";
 import type {
   BookingItem,
   OfferItem,
@@ -33,10 +34,13 @@ import type {
 export function ProviderDashboardView() {
   const [profile, setProfile] = useState<ProviderProfile | null>(null);
   const [offers, setOffers] = useState<OfferItem[]>([]);
+  const [totalOffers, setTotalOffers] = useState(0);
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -48,19 +52,64 @@ export function ProviderDashboardView() {
       providerNotificationsService.list({ limit: 1 })
     ]).then(([profRes, offerRes, bookRes, srvRes, notifRes]) => {
       if (!active) return;
-      if (profRes.status === "fulfilled") setProfile(profRes.value);
-      if (offerRes.status === "fulfilled") setOffers(offerRes.value.data || []);
-      if (bookRes.status === "fulfilled") setBookings(bookRes.value.data || []);
-      if (srvRes.status === "fulfilled") setServices(srvRes.value.data || []);
+
+      const failures: string[] = [];
+
+      if (profRes.status === "fulfilled") {
+        setProfile(profRes.value);
+      } else {
+        failures.push(extractErrorMessage(profRes.reason));
+      }
+
+      if (offerRes.status === "fulfilled") {
+        const nextOffers = offerRes.value.data || [];
+        setOffers(nextOffers);
+        setTotalOffers(offerRes.value.pagination?.total ?? nextOffers.length);
+      } else {
+        failures.push(extractErrorMessage(offerRes.reason));
+      }
+
+      if (bookRes.status === "fulfilled") {
+        setBookings(bookRes.value.data || []);
+      } else {
+        failures.push(extractErrorMessage(bookRes.reason));
+      }
+
+      if (srvRes.status === "fulfilled") {
+        setServices(srvRes.value.data || []);
+      } else {
+        failures.push(extractErrorMessage(srvRes.reason));
+      }
+
       if (notifRes.status === "fulfilled") {
         setUnreadNotifications(notifRes.value.unreadCount || 0);
+      } else {
+        failures.push(extractErrorMessage(notifRes.reason));
       }
+
+      if (
+        profRes.status === "rejected" &&
+        offerRes.status === "rejected" &&
+        bookRes.status === "rejected" &&
+        srvRes.status === "rejected"
+      ) {
+        setError(failures[0] || "Unable to load provider dashboard data.");
+      } else {
+        setError(null);
+      }
+
       setIsLoading(false);
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
+
+  const handleRetry = () => {
+    setIsLoading(true);
+    setError(null);
+    setReloadKey((k) => k + 1);
+  };
 
   if (isLoading) {
     return (
@@ -105,7 +154,16 @@ export function ProviderDashboardView() {
         }
       />
 
-      {!profile ? (
+      {error ? (
+        <Alert variant="danger" title="Dashboard Unavailable">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <Button size="sm" variant="outline" onClick={handleRetry}>
+              Retry
+            </Button>
+          </div>
+        </Alert>
+      ) : !profile ? (
         <Alert variant="warning" title="Complete Your Clinical Profile">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span>
@@ -140,7 +198,7 @@ export function ProviderDashboardView() {
             <div>
               <p className="text-xs font-medium text-slate-500">Submitted Offers</p>
               <p className="mt-1 text-2xl font-bold text-slate-900">
-                {offers.length}
+                {totalOffers}
               </p>
             </div>
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
