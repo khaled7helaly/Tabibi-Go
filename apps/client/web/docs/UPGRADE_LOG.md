@@ -364,8 +364,8 @@ Naming: --color-{category}-{variant}
 | 8 | State Management | ✅ Done |
 | 9 | Performance | ✅ Done |
 | 10 | SEO | ✅ Done |
-| 11 | Accessibility | — |
-| 12 | Security, Privacy & Web Standards | — |
+| 11 | Accessibility | ✅ Done |
+| 12 | Security, Privacy & Web Standards | ✅ Done |
 | 13 | Tests, CI & Docs | — |
 | 14 | Final Verification & Report | — |
 
@@ -693,6 +693,62 @@ Audit all public-facing components for WCAG 2.2 AA compliance and apply targeted
 | `ring-offset-slate-950` on footer links | Dark footer background requires dark offset to make the teal ring visible |
 | `tabIndex={-1}` + `outline-none` on Modal panel | Allows programmatic focus without showing a default browser outline; focus rings on interactive children handle keyboard visibility |
 | Modal captures `returnFocusRef` before moving focus in | Stores the trigger element synchronously so cleanup can restore focus after close, satisfying WCAG 2.4.3 (Focus Order) |
+
+### Post-Change Verification
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | ✅ 0 errors |
+
+---
+
+## Step 12 — Security Headers (2026-11-30)
+
+### File Changed
+
+| File | Change |
+|---|---|
+| `next.config.ts` | Added `headers()` function; added `isDev`/`apiOrigin` constants for conditional CSP values |
+
+### Headers Added
+
+| Header | Value | Purpose |
+|---|---|---|
+| `X-DNS-Prefetch-Control` | `on` | Allows browser DNS prefetch (improves page load speed) |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | 2-year HSTS; browsers ignore on plain-HTTP dev responses |
+| `X-Frame-Options` | `SAMEORIGIN` | Legacy clickjacking protection (also covered by CSP `frame-ancestors`) |
+| `X-Content-Type-Options` | `nosniff` | Prevents MIME-type sniffing |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Sends origin-only referrer to cross-origin requests |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), interest-cohort=()` | Disables unused browser APIs |
+| `Content-Security-Policy` | see below | Defense-in-depth against XSS and injection |
+
+### CSP Directives
+
+| Directive | Dev | Prod | Rationale |
+|---|---|---|---|
+| `default-src` | `'self'` | `'self'` | Deny-by-default fallback |
+| `script-src` | `'self' 'unsafe-inline' 'unsafe-eval'` | `'self' 'unsafe-inline'` | `'unsafe-inline'` required for Next.js inline `__NEXT_DATA__`; `'unsafe-eval'` only for Turbopack HMR |
+| `style-src` | `'self' 'unsafe-inline'` | `'self' 'unsafe-inline'` | Required for Tailwind v4 critical CSS |
+| `img-src` | `'self' data: blob: {apiOrigin} https://*.r2.cloudflarestorage.com` | `'self' data: blob: {apiOrigin} https://*.r2.cloudflarestorage.com` | Covers Next.js `/_next/image`, upload assets, R2 CDN |
+| `font-src` | `'self'` | `'self'` | `next/font` self-hosts under `/_next/static/` |
+| `connect-src` | `'self' {apiOrigin} ws://localhost:* wss://localhost:*` | `'self' {apiOrigin}` | WebSocket entries cover Turbopack HMR in dev |
+| `media-src` | `'none'` | `'none'` | No audio/video in this app |
+| `object-src` | `'none'` | `'none'` | Blocks Flash/plugins |
+| `frame-src` | `'none'` | `'none'` | No iframes embedded in app |
+| `frame-ancestors` | `'self'` | `'self'` | Prevents the app itself from being framed externally |
+| `base-uri` | `'self'` | `'self'` | Prevents base-tag hijacking |
+| `form-action` | `'self'` | `'self'` | Restricts form POST targets |
+
+### Design Decisions
+
+| Decision | Rationale |
+|---|---|
+| `isDev` derived from `process.env.NODE_ENV` in config | Config is evaluated at build/server-start time; `NODE_ENV` is `"development"` for `next dev` and `"production"` for `next build` — no runtime overhead |
+| `apiOrigin` strips `/api` path suffix | CSP `connect-src` matches origins, not paths; `http://localhost:5000/api` → `http://localhost:5000` |
+| `'unsafe-eval'` only in dev | Turbopack requires it for HMR; removing it from prod CSP is a meaningful XSS mitigation |
+| `'unsafe-inline'` retained for scripts | Next.js App Router injects `<script>` tags for `__NEXT_DATA__` hydration; nonce-based approach would require a nonce provider middleware (future enhancement) |
+| Both `X-Frame-Options` and CSP `frame-ancestors` | `frame-ancestors` takes precedence in modern browsers; `X-Frame-Options` covers older browsers as a fallback |
+| `source: "/(.*)"` | Applies headers to every route including `/_next/*` static assets, API routes, and pages |
 
 ### Post-Change Verification
 
