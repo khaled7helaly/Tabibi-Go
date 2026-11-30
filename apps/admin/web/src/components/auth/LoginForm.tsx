@@ -10,18 +10,19 @@
  *
  * On success the backend either creates a session (straight to the dashboard) or asks for a two-factor
  * step; the auth context handles both and the router reacts to the resulting state.
+ *
+ * The surrounding split-screen shell lives in <LoginPage />; this component owns
+ * the form surface only, so it stays reusable and testable on its own.
  */
 
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useState, type ReactNode } from 'react'
+import { useForm, type UseFormRegisterReturn } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { AlertCircle, Eye, EyeOff, Loader, Lock, Mail } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff, Loader, Lock, Mail, type LucideIcon } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 
 import { useAuth } from '@/hooks/useAuth'
 
@@ -31,6 +32,71 @@ const loginSchema = z.object({
 })
 
 type LoginFormData = z.infer<typeof loginSchema>
+
+interface FloatingFieldProps {
+  id: string
+  label: string
+  icon: LucideIcon
+  /** The spread from `register()` — supplies name / onChange / onBlur / ref. */
+  registration: UseFormRegisterReturn
+  type?: string
+  autoComplete?: string
+  disabled?: boolean
+  error?: string
+  /** Rendered after the label — e.g. the password visibility toggle. */
+  trailing?: ReactNode
+}
+
+/**
+ * Outlined input whose label rests inside the field and lifts into a gap in the
+ * top border once focused or filled. The visual behaviour lives in login.css.
+ */
+function FloatingField({
+  id,
+  label,
+  icon: Icon,
+  registration,
+  type,
+  autoComplete,
+  disabled,
+  error,
+  trailing,
+}: FloatingFieldProps) {
+  return (
+    <div className="space-y-2">
+      <div
+        className={cn(
+          'login-field',
+          error && 'login-field--invalid',
+          trailing && 'login-field--affix',
+        )}
+      >
+        <Icon aria-hidden="true" className="login-field__icon" />
+        <input
+          {...registration}
+          id={id}
+          type={type}
+          autoComplete={autoComplete}
+          disabled={disabled}
+          placeholder=" "
+          className="login-field__input"
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+        />
+        <label htmlFor={id} className="login-field__label">
+          {label}
+        </label>
+        {trailing}
+      </div>
+      {error && (
+        <p id={`${id}-error`} className="flex items-center gap-1.5 text-sm text-destructive">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false)
@@ -51,93 +117,71 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle as="h1" className="text-2xl">Admin sign in</CardTitle>
-        <CardDescription>Enter your credentials to access the Tabibi Go Admin Console</CardDescription>
-      </CardHeader>
+    <div>
+      <header className="space-y-2">
+        <h1 id="login-title" className="text-[1.75rem] font-semibold tracking-tight text-foreground">
+          Admin sign in
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Enter your credentials to access the Tabibi Go Admin Console
+        </p>
+      </header>
 
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-6" noValidate>
+        {error && (
+          <div
+            role="alert"
+            className="animate-fade-in-soft flex items-start gap-2.5 rounded-xl border border-destructive/25 bg-destructive/10 px-3.5 py-3 text-sm text-destructive"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <FloatingField
+          id="email"
+          label="Email"
+          icon={Mail}
+          type="email"
+          autoComplete="email"
+          disabled={isLoading}
+          error={errors.email?.message}
+          registration={register('email')}
+        />
+
+        <FloatingField
+          id="password"
+          label="Password"
+          icon={Lock}
+          type={showPassword ? 'text' : 'password'}
+          autoComplete="current-password"
+          disabled={isLoading}
+          error={errors.password?.message}
+          registration={register('password')}
+          trailing={
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              className="login-field__toggle"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-              <span>{error}</span>
-            </div>
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          }
+        />
+
+        <Button type="submit" className="login-submit w-full gap-2" disabled={isLoading}>
+          {isLoading ? (
+            <>
+              <Loader className="h-4 w-4 animate-spin" />
+              Signing in…
+            </>
+          ) : (
+            'Sign in'
           )}
-
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@tabibigo.com"
-                className="pl-10"
-                autoComplete="email"
-                autoCapitalize="off"
-                autoCorrect="off"
-                disabled={isLoading}
-                aria-invalid={!!errors.email}
-                aria-describedby={errors.email ? 'email-error' : undefined}
-                {...register('email')}
-              />
-            </div>
-            {errors.email && (
-              <p id="email-error" className="text-sm text-destructive">
-                {errors.email.message}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
-                className="pl-10 pr-10"
-                autoComplete="current-password"
-                disabled={isLoading}
-                aria-invalid={!!errors.password}
-                aria-describedby={errors.password ? 'password-error' : undefined}
-                {...register('password')}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((value) => !value)}
-                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                aria-pressed={showPassword}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-            {errors.password && (
-              <p id="password-error" className="text-sm text-destructive">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
-
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? (
-              <>
-                <Loader className="mr-2 h-4 w-4 animate-spin" />
-                Signing in…
-              </>
-            ) : (
-              'Sign in'
-            )}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+        </Button>
+      </form>
+    </div>
   )
 }

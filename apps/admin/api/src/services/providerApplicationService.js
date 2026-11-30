@@ -86,6 +86,90 @@ const moveStatus = async (ctx, application, status, action, rejectionReason) => 
   return updated;
 };
 
+// ---------- serialization ----------
+// Every other admin service (booking, patient, finance...) exposes `id` and never the raw `_id`.
+// Provider applications are the only place that leaked Mongo internals, which broke the web
+// client (its contracts all read `id`). These helpers normalise the payloads here.
+
+const toPlain = (value) => (value && typeof value.toJSON === 'function' ? value.toJSON() : value);
+
+// A reviewer / conductor: { id, name, email, role }
+const serializeActor = (staff) => {
+  const plain = toPlain(staff);
+  if (!plain) return plain ?? null;
+  if (typeof plain !== 'object' || plain._id === undefined) return plain;
+  return { id: plain._id, name: plain.name, email: plain.email, role: plain.role };
+};
+
+// The provider profile plus the account behind it: { id, fullName, photoUrl, professionId, userId }
+const serializeProvider = (provider) => {
+  const plain = toPlain(provider);
+  if (!plain) return plain ?? null;
+  if (typeof plain !== 'object' || plain._id === undefined) return plain;
+  const user = plain.userId;
+  return {
+    id: plain._id,
+    fullName: plain.fullName ?? null,
+    photoUrl: plain.photoUrl ?? null,
+    professionId: plain.professionId ?? null,
+    userId:
+      user && typeof user === 'object'
+        ? {
+            id: user._id,
+            phone: user.phone ?? null,
+            email: user.email ?? null,
+            phoneVerified: user.phoneVerified,
+            isActive: user.isActive,
+          }
+        : user ?? null,
+  };
+};
+
+// The editable professional profile. Protected account, approval, rating, balance, and coordinate fields are omitted.
+const serializeProviderProfile = (provider) => {
+  const plain = toPlain(provider);
+  if (!plain || typeof plain !== 'object' || plain._id === undefined) return null;
+  return {
+    id: plain._id,
+    professionId: plain.professionId ?? null,
+    fullName: plain.fullName ?? null,
+    photoUrl: plain.photoUrl ?? null,
+    bio: plain.bio ?? '',
+    yearsOfExperience: plain.yearsOfExperience ?? 0,
+    education: plain.education ?? [],
+    certifications: plain.certifications ?? [],
+    serviceArea: {
+      governorates: plain.serviceArea?.governorates ?? [],
+      radiusKm: plain.serviceArea?.radiusKm ?? 0,
+    },
+    availability: { weeklySlots: plain.availability?.weeklySlots ?? [] },
+    createdAt: plain.createdAt,
+    updatedAt: plain.updatedAt,
+  };
+};
+
+// Rename `_id` -> `id` and (optionally) normalise nested actor fields.
+const withId = (item, actorKeys = []) => {
+  const plain = toPlain(item);
+  if (!plain) return plain;
+  const out = { ...plain, id: plain._id };
+  delete out._id;
+  for (const key of actorKeys) {
+    if (key in out) out[key] = serializeActor(out[key]);
+  }
+  return out;
+};
+
+const serializeApplication = (application) => {
+  if (!application) return application;
+  const plain = withId(application, ['reviewedBy']);
+  plain.providerId = serializeProvider(application.providerId);
+  return plain;
+};
+
+const serializeDocument = (document) => withId(document, ['reviewedBy']);
+const serializeAssessment = (item) => withId(item, ['conductedBy', 'reviewedBy']);
+
 // ---------- reading ----------
 
 // GET /provider-applications?status=submitted&professionId=&page=1&limit=20   (oldest submitted first, like a queue)
@@ -110,7 +194,7 @@ exports.list = async (query) => {
   const { reviews } = await reviewsFor(applications);
   const items = applications.map((app) => {
     const { verification, blockers } = reviews.get(String(app._id));
-    return { ...app.toJSON(), verification, readyToApprove: blockers.length === 0 && app.status === 'interview_required' };
+    return { ...serializeApplication(app), verification, readyToApprove: blockers.length === 0 && app.status === 'interview_required' };
   });
   return { applications: items, total, page };
 };
@@ -167,12 +251,13 @@ exports.detail = async (id) => {
     : null;
 
   return {
-    application,
+    application: serializeApplication(application),
+    provider: serializeProviderProfile(application.providerId),
     profession,
     ...computed.reviews.get(String(application._id)),
-    documents,
-    interviews,
-    practicalExams,
+    documents: documents.map(serializeDocument),
+    interviews: interviews.map(serializeAssessment),
+    practicalExams: practicalExams.map(serializeAssessment),
     serviceAccesses,
     serviceAccessCounts,
   };
@@ -184,7 +269,7 @@ exports.detail = async (id) => {
 exports.startReview = async (ctx, id) => {
   const application = await findSubmitted(id);
   checkStatus(application, ['submitted'], 'start reviewing');
-  return moveStatus(ctx, application, 'under_review', 'application.review_started');
+  return serializeApplication(await moveStatus(ctx, application, 'under_review', 'application.review_started'));
 };
 
 // PATCH /provider-applications/:id/require-interview   (under_review -> interview_required)
@@ -200,7 +285,7 @@ exports.requireInterview = async (ctx, id) => {
       details: documentBlockers,
     });
   }
-  return moveStatus(ctx, application, 'interview_required', 'application.interview_required');
+  return serializeApplication(await moveStatus(ctx, application, 'interview_required', 'application.interview_required'));
 };
 
 // PATCH /provider-applications/:id/approve   (interview_required -> approved)
@@ -238,7 +323,7 @@ exports.approve = async (ctx, id) => {
     entityId: approved._id,
     eventKey: eventKey('application_decision', approved._id, approved.reviewedAt),
   });
-  return approved;
+  return serializeApplication(approved);
 };
 
 // PATCH /provider-applications/:id/reject   (under_review | interview_required -> rejected)
@@ -254,7 +339,7 @@ exports.reject = async (ctx, id, rejectionReason) => {
     eventKey: eventKey('application_decision', rejected._id, rejected.reviewedAt),
     vars: { reason: rejectionReason },
   });
-  return rejected;
+  return serializeApplication(rejected);
 };
 
 // PATCH /provider-applications/:id/documents/:docId/(approve|reject)
@@ -293,5 +378,19 @@ exports.decideDocument = async (ctx, applicationId, documentId, status, rejectio
       vars: { documentLabel: documentLabel(updated.documentType), reason: rejectionReason },
     });
   }
-  return updated;
+  return serializeDocument(updated);
+};
+
+// GET /provider-applications/:id/documents/:docId/download-url
+// Resolves the document exactly like the review screen does (so a document of ANOTHER application can never
+// be opened), then the Admin API turns its opaque fileUrl into a short-lived presigned GET URL using the
+// Admin backend's Object Read Only credentials. The URL is temporary and is never stored.
+exports.documentForDownload = async (applicationId, documentId) => {
+  const application = await ProviderApplication.findOne({ _id: applicationId, status: notDraft() });
+  if (!application) throw new AppError('No application found with that ID', 404);
+
+  const document = await ProviderDocument.findOne({ _id: documentId, applicationId: application._id });
+  if (!document) throw new AppError('No document found with that ID in this application', 404);
+
+  return serializeDocument(document);
 };

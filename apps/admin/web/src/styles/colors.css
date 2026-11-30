@@ -67,11 +67,13 @@
   --success-foreground: #14532D;  /* Success text/icon on success surface (AA) */
   --warning: #FEF3E2;             /* Warning surface (pairs with warning-foreground) */
   --warning-foreground: #7C2D12;  /* Warning text/icon on warning surface (AA) */
+  --info: #E0F2FE;                /* Info surface (pairs with info-foreground) */
+  --info-foreground: #075985;     /* Info text/icon on info surface (AA) */
 
   /* ── Borders & Inputs ────────────────────────────────────────── */
   --border: #DCE8E7;              /* Border - dividers */
   --input: #55777B;               /* Muted Teal - input borders (better visibility) */
-  --ring: #298288;               /* Focus ring color (Primary Teal) */
+  --ring: #1e5155;               /* Focus ring color (Primary Teal) */
 
   /* ── Sidebar Colors ─────────────────────────────────────────── */
   --sidebar: #F9FAFC;            /* Off White */
@@ -141,6 +143,8 @@
   --success-foreground: #86EFAC;  /* Success text/icon on success surface (AA) */
   --warning: #3B2A0F;             /* Warning surface (dark) */
   --warning-foreground: #FCD34D;  /* Warning text/icon on warning surface (AA) */
+  --info: #0B2E43;                /* Info surface (dark) */
+  --info-foreground: #7DD3FC;     /* Info text/icon on info surface (AA) */
 
   /* ── Borders & Inputs (Deep Teal) ─────────────────────────── */
   --border: #2D6975;               /* Deep Teal - borders and dividers */

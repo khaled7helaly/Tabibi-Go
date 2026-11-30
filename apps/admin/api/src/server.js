@@ -1,4 +1,4 @@
-// Entry point of the Admin API (npm run dev / npm start): loads config.env, checks it, connects to MongoDB,
+// Entry point of the Admin API (npm run dev / npm start): loads .env, checks it, connects to MongoDB,
 // then starts the HTTP server. Crashes are logged with their name and message, and the process stops.
 
 process.on('uncaughtException', (err) => {
@@ -10,17 +10,17 @@ process.on('uncaughtException', (err) => {
 const { loadEnv, serverEnvProblems } = require('./config/env');
 
 loadEnv();
-// Stop early if config.env is incomplete. Print variable NAMES only, never values.
+// Stop early if .env is incomplete. Print variable NAMES only, never values.
 const envProblems = serverEnvProblems();
 if (envProblems.length) {
-  console.log(`Fix these in config.env: ${envProblems.join(', ')}`);
+  console.log(`Fix these in .env: ${envProblems.join(', ')}`);
   process.exit(1);
 }
 
 const { connectDatabase } = require('./config/database');
 const app = require('./app');
 
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 5001;
 let server;
 
 connectDatabase()

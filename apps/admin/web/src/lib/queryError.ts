@@ -20,20 +20,26 @@ function asErrorBody(error: FetchBaseQueryError): ApiErrorBody | null {
   return null
 }
 
-/** A human-readable message for any RTK Query error (falls back to a generic sentence). */
-export function queryErrorMessage(error: unknown): string {
-  if (!error) return 'Something went wrong. Please try again.'
+const DEFAULT_ERROR_MESSAGE = 'Something went wrong. Please try again.'
+
+/** A human-readable message for any RTK Query error, with optional feature-specific fallback. */
+export function queryErrorMessage(
+  error: unknown,
+  fallback = DEFAULT_ERROR_MESSAGE,
+): string {
+  if (!error) return fallback
   const rtk = error as FetchBaseQueryError
   if (typeof rtk.status === 'number') {
     const body = asErrorBody(rtk)
     if (body?.message) return body.message
-    return `Request failed (${rtk.status}).`
+    return fallback
   }
   if (rtk.status === 'FETCH_ERROR') return 'Cannot reach the server. Check your connection and try again.'
   if (rtk.status === 'TIMEOUT_ERROR') return 'The request timed out. Please try again.'
   if (rtk.status === 'PARSING_ERROR') return 'The server returned an unexpected response.'
   // Non-RTK thrown values (e.g. from a mutation's own logic).
-  return getApiErrorMessage(error)
+  const message = getApiErrorMessage(error)
+  return message === DEFAULT_ERROR_MESSAGE ? fallback : message
 }
 
 /** The backend's stable `code` (e.g. NOT_READY_TO_APPROVE, CHANGED_MEANWHILE), or null. */

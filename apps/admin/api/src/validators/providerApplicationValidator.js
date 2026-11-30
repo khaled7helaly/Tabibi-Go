@@ -1,4 +1,4 @@
-// Request checks for /provider-applications: the queue filters and the rejection reasons (application and document).
+// Request checks for /provider-applications: queue filters and rejection reasons.
 
 const AppError = require('../utils/appError');
 const { isId } = require('../utils/objectId');

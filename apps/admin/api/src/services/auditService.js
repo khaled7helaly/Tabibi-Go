@@ -28,6 +28,38 @@ exports.record = async (ctx, action, { actor = ctx.staff?._id, target, targetMod
 // Fields a model does not have are skipped.
 const TARGET_SUMMARY = 'name email role status documentType fileName code';
 
+// The admin web contract uses `id`, while lean populated documents expose Mongo's `_id`.
+// Shape every reference explicitly so no target model's serialization settings can break the table.
+const idOf = (value) => String(value?._id || '');
+
+const shapeActor = (actor) => actor ? {
+  id: idOf(actor),
+  name: actor.name,
+  email: actor.email,
+  role: actor.role,
+} : null;
+
+const shapeTarget = (target) => {
+  if (!target) return null;
+  const summary = { id: idOf(target) };
+  TARGET_SUMMARY.split(' ').forEach((field) => {
+    if (target[field] !== undefined) summary[field] = target[field];
+  });
+  return summary;
+};
+
+const shapeLog = (log) => ({
+  id: idOf(log),
+  action: log.action,
+  actor: shapeActor(log.actor),
+  target: shapeTarget(log.target),
+  targetModel: log.targetModel || (log.target ? 'Staff' : null),
+  meta: log.meta || null,
+  ip: log.ip || '',
+  userAgent: log.userAgent || '',
+  createdAt: log.createdAt,
+});
+
 // GET /audit-logs?action=login.failed&actor=<staffId>&page=1&limit=20   (newest first)
 exports.list = async (query) => {
   const { page, limit, skip } = paginate(query);
@@ -44,8 +76,9 @@ exports.list = async (query) => {
       .limit(limit)
       // includeInactive: still show the name of staff who were deactivated later
       .populate({ path: 'actor', select: 'name email role', options: { includeInactive: true } })
-      .populate({ path: 'target', select: TARGET_SUMMARY, options: { includeInactive: true } }),
+      .populate({ path: 'target', select: TARGET_SUMMARY, options: { includeInactive: true } })
+      .lean(),
     AuditLog.countDocuments(filter),
   ]);
-  return { logs, total, page };
+  return { logs: logs.map(shapeLog), total, page };
 };

@@ -14,6 +14,7 @@ const inTransaction = require('../utils/inTransaction');
 const { yearsSince } = require('../utils/time');
 const auditService = require('./auditService');
 const { notifyPatient, eventKey } = require('./notificationService');
+const { patientIdsForSearch } = require('../utils/patientSearch');
 const { CHANGED_MEANWHILE } = require('../constants');
 
 const populateReviewer = { path: 'reviewedBy', select: 'name email role', options: { includeInactive: true } };
@@ -29,7 +30,20 @@ const findVerification = async (id) => {
 exports.list = async (query) => {
   const { page, limit, skip } = paginate(query);
   const status = query.status ?? 'pending';
-  const filter = status === 'all' ? {} : { status };
+  const filter = {};
+  if (status !== 'all') filter.status = status;
+
+  const search = typeof query.search === 'string' ? query.search.trim() : '';
+  if (search) {
+    const patientIds = await patientIdsForSearch(search);
+    if (mongoose.isValidObjectId(search)) {
+      filter.$or = [{ _id: new mongoose.Types.ObjectId(search) }, { patientId: { $in: patientIds } }];
+    } else if (patientIds.length) {
+      filter.patientId = { $in: patientIds };
+    } else {
+      return { verifications: [], total: 0, page };
+    }
+  }
 
   const [rows, total] = await Promise.all([
     PatientVerification.find(filter)

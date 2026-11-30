@@ -60,7 +60,8 @@ const serviceCatalogSchema = new mongoose.Schema(
   { timestamps: true, toJSON: { versionKey: false } }
 );
 
-serviceCatalogSchema.index({ code: 1 }, { unique: true });
+// "Unique when set": the Client API writes rows in this same collection that carry no code.
+serviceCatalogSchema.index({ code: 1 }, { unique: true, partialFilterExpression: { code: { $type: 'string' } } });
 serviceCatalogSchema.index({ isActive: 1, professionIds: 1 });
 
 // The rules between fields (the request validator checks them too; this is the last line of defense)

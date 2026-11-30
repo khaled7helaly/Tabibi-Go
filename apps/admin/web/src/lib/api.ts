@@ -65,8 +65,19 @@ const PUBLIC_ENDPOINTS = new Set<string>([
 
 let accessToken: string | null = null
 
+interface SharedRefresh {
+  response: RefreshTokenResponse
+  receivedAt: number
+  expiresAt: number | null
+}
+
+let sharedRefresh: SharedRefresh | null = null
+
 export function setAccessToken(token: string | null) {
   accessToken = token
+  // A login, logout, or password change starts a different auth context. Never reuse another
+  // session's broadcast response after the caller explicitly replaces the in-memory token.
+  sharedRefresh = null
 }
 
 export function getAccessToken(): string | null {
@@ -129,37 +140,212 @@ export function getApiErrorMessage(error: unknown): string {
 }
 
 // ------------------------------------------------------------------
-// Refresh (single-flight)
+// Refresh (single-flight within a tab, coordinated across tabs)
 // ------------------------------------------------------------------
 
-// While a refresh is in flight every caller shares this promise, so concurrent 401s trigger ONE
-// network request. Rotating the refresh token twice with the same cookie would look like token reuse
-// to the backend and revoke the whole session.
+// While a refresh is in flight every caller in this tab shares this promise. Across tabs, a Web Lock
+// elects one refresher and BroadcastChannel shares the successful response in memory. Waiting tabs
+// cancel their queued lock when that response arrives, so the rotating HttpOnly cookie is used once.
+// Neither token nor response is ever written to localStorage or sessionStorage.
 let refreshPromise: Promise<RefreshTokenResponse> | null = null
+let refreshChannel: BroadcastChannel | null = null
+
+const REFRESH_CHANNEL_NAME = 'tabibi-go:admin:auth-refresh'
+const REFRESH_LOCK_NAME = 'tabibi-go:admin:refresh-token'
+const MIN_TOKEN_LIFETIME_MS = 5_000
+const FALLBACK_REFRESH_MAX_AGE_MS = 30_000
+
+interface RefreshWaiter {
+  resolve: (response: RefreshTokenResponse) => void
+  reject: (reason: unknown) => void
+}
+
+const refreshWaiters = new Set<RefreshWaiter>()
+
+function readTokenExpiry(token: string): number | null {
+  try {
+    const payload = token.split('.')[1]
+    if (!payload) return null
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')
+    const claims = JSON.parse(window.atob(padded)) as { exp?: unknown }
+    return typeof claims.exp === 'number' && Number.isFinite(claims.exp) ? claims.exp * 1000 : null
+  } catch {
+    return null
+  }
+}
+
+function isRefreshResponse(value: unknown): value is RefreshTokenResponse {
+  if (!value || typeof value !== 'object') return false
+  const candidate = value as Partial<RefreshTokenResponse>
+  return (
+    candidate.status === 'success' &&
+    typeof candidate.token === 'string' &&
+    !!candidate.data &&
+    typeof candidate.data === 'object' &&
+    !!candidate.data.staff &&
+    typeof candidate.data.staff === 'object' &&
+    !!candidate.data.session &&
+    typeof candidate.data.session === 'object'
+  )
+}
+
+function rememberSharedRefresh(response: RefreshTokenResponse) {
+  sharedRefresh = { response, receivedAt: Date.now(), expiresAt: readTokenExpiry(response.token) }
+  accessToken = response.token
+}
+
+function getUsableSharedRefresh(rejectedToken?: string | null): RefreshTokenResponse | null {
+  if (!sharedRefresh) return null
+
+  const hasTimeLeft = sharedRefresh.expiresAt !== null
+    ? sharedRefresh.expiresAt > Date.now() + MIN_TOKEN_LIFETIME_MS
+    : Date.now() - sharedRefresh.receivedAt < FALLBACK_REFRESH_MAX_AGE_MS
+
+  if (!hasTimeLeft) {
+    sharedRefresh = null
+    return null
+  }
+
+  // A protected request rejected this exact token. A broadcast of the same token is not a fix;
+  // rotate again. A different, still-valid token means another tab already performed the refresh.
+  if (rejectedToken && sharedRefresh.response.token === rejectedToken) return null
+  return sharedRefresh.response
+}
+
+function settleRefreshWaiters(settle: (waiter: RefreshWaiter) => void) {
+  const waiters = [...refreshWaiters]
+  refreshWaiters.clear()
+  waiters.forEach(settle)
+}
+
+function getRefreshChannel(): BroadcastChannel | null {
+  if (typeof window === 'undefined' || typeof window.BroadcastChannel !== 'function') return null
+
+  if (!refreshChannel) {
+    try {
+      refreshChannel = new window.BroadcastChannel(REFRESH_CHANNEL_NAME)
+      refreshChannel.onmessage = (event: MessageEvent<unknown>) => {
+        if (!event.data || typeof event.data !== 'object') return
+        const message = event.data as { type?: unknown; response?: unknown; message?: unknown }
+
+        if (message.type === 'refreshed' && isRefreshResponse(message.response)) {
+          rememberSharedRefresh(message.response)
+          settleRefreshWaiters((waiter) => waiter.resolve(message.response as RefreshTokenResponse))
+          return
+        }
+
+        if (message.type === 'failed' && typeof message.message === 'string') {
+          accessToken = null
+          sharedRefresh = null
+          const error = new Error(message.message)
+          settleRefreshWaiters((waiter) => waiter.reject(error))
+        }
+      }
+    } catch {
+      refreshChannel = null
+    }
+  }
+
+  return refreshChannel
+}
+
+function publishRefreshFailure(error: unknown) {
+  accessToken = null
+  sharedRefresh = null
+  const message = getApiErrorMessage(error)
+
+  try {
+    getRefreshChannel()?.postMessage({ type: 'failed', message })
+  } catch {
+    // The requesting tab still receives the original error if cross-tab messaging is unavailable.
+  }
+}
 
 async function performRefresh(): Promise<RefreshTokenResponse> {
-  const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-  })
-  const body = await parseBody(response)
-  if (!response.ok) {
-    accessToken = null
-    throw toApiError(response, body)
+  let response: Response
+  let body: Record<string, unknown>
+
+  try {
+    response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+    })
+    body = await parseBody(response)
+  } catch (error) {
+    publishRefreshFailure(error)
+    throw error
   }
-  const data = body as unknown as RefreshTokenResponse
-  accessToken = data.token
-  return data
+
+  if (!response.ok) {
+    const error = toApiError(response, body)
+    publishRefreshFailure(error)
+    throw error
+  }
+
+  if (!isRefreshResponse(body)) {
+    const error = new Error('The server returned an invalid refresh response')
+    publishRefreshFailure(error)
+    throw error
+  }
+
+  rememberSharedRefresh(body)
+  try {
+    getRefreshChannel()?.postMessage({ type: 'refreshed', response: body })
+  } catch {
+    // The leader keeps its valid token; queued tabs fall back to their lock callback.
+  }
+  return body
+}
+
+async function performCoordinatedRefresh(rejectedToken?: string | null): Promise<RefreshTokenResponse> {
+  const channel = getRefreshChannel()
+  const existing = getUsableSharedRefresh(rejectedToken)
+  if (existing) return existing
+
+  // Older browsers retain the original per-tab behavior. Current Chrome, Edge, Firefox, and Safari
+  // provide both APIs; the Web Lock is essential because BroadcastChannel alone cannot elect a leader.
+  if (!channel || typeof navigator === 'undefined' || typeof navigator.locks?.request !== 'function') {
+    return performRefresh()
+  }
+
+  const controller = new AbortController()
+  let waiter: RefreshWaiter | null = null
+  const messagePromise = new Promise<RefreshTokenResponse>((resolve, reject) => {
+    waiter = { resolve, reject }
+    refreshWaiters.add(waiter)
+  })
+
+  const lockPromise = navigator.locks.request(
+    REFRESH_LOCK_NAME,
+    { signal: controller.signal },
+    async () => {
+      // Let a result posted by the previous lock owner reach this tab before deciding to rotate.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0))
+      const shared = getUsableSharedRefresh(rejectedToken)
+      if (shared) return shared
+      return performRefresh()
+    },
+  )
+
+  try {
+    return await Promise.race([lockPromise, messagePromise])
+  } finally {
+    if (waiter) refreshWaiters.delete(waiter)
+    // If BroadcastChannel won, cancel this tab's queued lock so it cannot perform a second rotation.
+    controller.abort()
+  }
 }
 
 /**
  * Exchange the HttpOnly refresh cookie for a new access token (and a rotated refresh cookie).
- * Safe to call concurrently: all callers await the same in-flight request.
+ * Concurrent callers share one result, including callers in other tabs. `rejectedToken` identifies a
+ * protected request that just received 401 so a same-token broadcast is not mistaken for recovery.
  */
-export function refreshAccessToken(): Promise<RefreshTokenResponse> {
+export function refreshAccessToken(rejectedToken?: string | null): Promise<RefreshTokenResponse> {
   if (!refreshPromise) {
-    refreshPromise = performRefresh().finally(() => {
+    refreshPromise = performCoordinatedRefresh(rejectedToken).finally(() => {
       refreshPromise = null
     })
   }
@@ -185,13 +371,19 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     })
   }
 
-  let response = await send()
+  let sentToken: string | null = null
+  const sendWithToken = async (): Promise<Response> => {
+    sentToken = accessToken
+    return send()
+  }
+
+  let response = await sendWithToken()
 
   // Expired access token: refresh once, then replay the original request exactly once.
   if (response.status === 401 && !isPublic) {
     try {
-      await refreshAccessToken()
-      response = await send()
+      await refreshAccessToken(sentToken)
+      response = await sendWithToken()
     } catch {
       unauthorizedHandler?.()
       throw toApiError(response, await parseBody(response))

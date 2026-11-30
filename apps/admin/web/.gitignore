@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Local QA harness / AI tooling artifacts (never part of the app)
+.qa/
+.trae-html-share-packages/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

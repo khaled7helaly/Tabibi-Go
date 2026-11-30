@@ -1945,7 +1945,7 @@ const collection = {
       'شغّل الطلبات بالترتيب من فوق لتحت. التوكنز والـ IDs بتتحفظ لوحدها.',
       'المتوقع من كل طلب مكتوب في الـ description بتاعه، و [Owner] / [Sara] / [Omar] في الاسم بيقولك مين بيبعته.',
       '',
-      'لو أي طلب رجّع 429 Too many requests: اكتب rs في ترمينال nodemon (أو حط RATE_LIMIT_GLOBAL_MAX=2000 في config.env لو بتشغّل فولدرات كتير ورا بعض).',
+      'لو أي طلب رجّع 429 Too many requests: اكتب rs في ترمينال nodemon (أو حط RATE_LIMIT_GLOBAL_MAX=2000 في .env لو بتشغّل فولدرات كتير ورا بعض).',
       'لو login رجّع 429 فيه locked: امسح lockedUntil من مستند الحساب في Compass.',
       '',
       'الـ access token بيعيش 5 دقايق بس. لو طلب رجّع 401 "access token has expired" أو "replaced by a newer one": شغّل Refresh بتاع نفس الشخص من فولدر 0 - Helpers.',

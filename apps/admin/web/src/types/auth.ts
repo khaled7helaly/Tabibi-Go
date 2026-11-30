@@ -16,7 +16,7 @@
 export type StaffRole = 'owner' | 'super-admin' | 'admin'
 
 export interface Staff {
-  _id: string
+  id: string
   name: string
   email: string
   role: StaffRole
@@ -26,8 +26,8 @@ export interface Staff {
   // Only present once the staff has signed in at least once (the field is absent on a brand new account).
   lastLoginAt?: string | null
   mfaEnabled: boolean
-  // The backend keeps `active` out of the API payload (select: false). Never rely on it being present.
-  active?: boolean
+  // Derived by the API from the stored `active` flag.
+  status: 'active' | 'inactive'
 }
 
 // ------------------------------------------------------------------

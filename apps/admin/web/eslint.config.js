@@ -20,8 +20,8 @@ export default defineConfig([
     },
   },
   {
-    // Test files are not part of the Fast Refresh graph.
-    files: ['**/*.test.{ts,tsx}', 'src/test/**/*.{ts,tsx}'],
+    // Test and route files are not pure component-only files for Fast Refresh.
+    files: ['**/*.test.{ts,tsx}', 'src/test/**/*.{ts,tsx}', 'src/routes/**/*.{ts,tsx}'],
     rules: {
       'react-refresh/only-export-components': 'off',
     },

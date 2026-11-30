@@ -1,0 +1,15 @@
+{
+  "name": "tabibi-go-db-scripts",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Read-only inspection and safe, idempotent migration helpers for the shared Tabibi Go MongoDB Atlas database.",
+  "type": "commonjs",
+  "scripts": {
+    "inspect": "node inspect-databases.js",
+    "migrate:dry": "node migrate-to-tabibi-go.js --dry-run",
+    "migrate": "node migrate-to-tabibi-go.js --apply"
+  },
+  "dependencies": {
+    "mongoose": "^9.11.4"
+  }
+}

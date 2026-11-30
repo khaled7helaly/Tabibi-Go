@@ -6,13 +6,11 @@
       "ES2023",
       "DOM"
     ],
-    "baseUrl": ".",
     "paths": {
       "@/*": [
         "./src/*"
       ]
     },
-    "ignoreDeprecations": "6.0",
     "types": [
       "vite/client"
     ],

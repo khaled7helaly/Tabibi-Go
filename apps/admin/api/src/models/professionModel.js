@@ -28,6 +28,8 @@ const professionSchema = new mongoose.Schema(
   { timestamps: true, toJSON: { versionKey: false } }
 );
 
-professionSchema.index({ code: 1 }, { unique: true });
+// "Unique when set": the Client API seeds the first professions in the same collection and does not always know a
+// code, so a plain non-partial unique index would reject the second such document.
+professionSchema.index({ code: 1 }, { unique: true, partialFilterExpression: { code: { $type: 'string' } } });
 
 module.exports = mongoose.model('Profession', professionSchema, 'professions');

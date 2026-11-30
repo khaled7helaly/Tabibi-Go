@@ -103,7 +103,7 @@ export function MfaEnrollForm() {
     return (
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle as="h1" className="flex items-center gap-2 text-2xl">
+          <CardTitle className="flex items-center gap-2 text-2xl">
             <ShieldCheck className="h-6 w-6 text-success-foreground" />
             Two-factor enabled
           </CardTitle>
@@ -160,7 +160,7 @@ export function MfaEnrollForm() {
     return (
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle as="h1" className="flex items-center gap-2 text-2xl text-destructive">
+          <CardTitle className="flex items-center gap-2 text-2xl text-destructive">
             <AlertCircle className="h-6 w-6" />
             Setup expired
           </CardTitle>
@@ -186,7 +186,7 @@ export function MfaEnrollForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle as="h1" className="flex items-center gap-2 text-2xl">
+        <CardTitle className="flex items-center gap-2 text-2xl">
           <KeyRound className="h-6 w-6" />
           Set up two-factor authentication
         </CardTitle>

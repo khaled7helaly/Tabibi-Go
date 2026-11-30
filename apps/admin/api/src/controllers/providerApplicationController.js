@@ -5,6 +5,7 @@
 const catchAsync = require('../utils/catchAsync');
 const requestContext = require('../utils/requestContext');
 const providerApplicationService = require('../services/providerApplicationService');
+const r2Service = require('../services/r2.service');
 
 const sendApplication = (res, application) => res.status(200).json({ status: 'success', data: { application } });
 const sendDocument = (res, document) => res.status(200).json({ status: 'success', data: { document } });
@@ -53,4 +54,24 @@ exports.rejectDocument = catchAsync(async (req, res) => {
     res,
     await providerApplicationService.decideDocument(requestContext(req), id, docId, 'rejected', req.body.rejectionReason)
   );
+});
+
+// GET /provider-applications/:id/documents/:docId/download-url
+// Returns a SHORT-LIVED presigned GET URL so the admin browser downloads the file straight from R2. The
+// backend never proxies the bytes and never returns a permanent/public URL. The URL is never logged.
+exports.getDocumentDownloadUrl = catchAsync(async (req, res) => {
+  const { id, docId } = req.params;
+  const document = await providerApplicationService.documentForDownload(id, docId);
+  const resolved = await r2Service.resolveDocumentUrl(document.fileUrl, document.fileName);
+
+  res.status(200).json({
+    status: 'success',
+    data: {
+      url: resolved.url,
+      provider: resolved.provider,
+      expiresIn: resolved.expiresIn,
+      fileName: document.fileName || null,
+      documentType: document.documentType
+    }
+  });
 });

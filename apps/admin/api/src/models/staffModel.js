@@ -97,7 +97,12 @@ const staffSchema = new mongoose.Schema(
     toJSON: {
       transform(doc, ret) {
         HIDDEN_FIELDS.forEach((field) => delete ret[field]);
+        // The API uses `id` and `status` (never Mongo's `_id` / the stored `active` flag).
+        ret.id = ret._id.toString();
+        delete ret._id;
         if (ret.role === 'owner') ret.permissions = PERMISSIONS; // the owner can open everything
+        ret.status = ret.active === false ? 'inactive' : 'active';
+        delete ret.active;
         return ret;
       },
     },

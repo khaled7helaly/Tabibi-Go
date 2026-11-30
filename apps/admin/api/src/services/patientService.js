@@ -6,6 +6,7 @@ const PatientVerification = require('../models/patientVerificationModel');
 const AppError = require('../utils/appError');
 const paginate = require('../utils/paginate');
 const maskPhone = require('../utils/maskPhone');
+const { patientSearchFilter } = require('../utils/patientSearch');
 
 const LIST_FIELDS = 'userId fullName gender location.governorate identityStatus createdAt';
 const populateUser = { path: 'userId', select: 'phone isActive' };
@@ -29,6 +30,8 @@ exports.list = async (query) => {
   const { page, limit, skip } = paginate(query);
   const identityStatus = query.identityStatus ?? 'all';
   const filter = identityStatus === 'all' ? {} : { identityStatus };
+  const searchFilter = await patientSearchFilter(query.search);
+  if (searchFilter) Object.assign(filter, searchFilter);
 
   const [profiles, total] = await Promise.all([
     PatientProfile.find(filter)
@@ -52,7 +55,8 @@ exports.detail = async (id) => {
   if (!profile) throw new AppError('No patient found with that ID', 404);
 
   const verifications = await PatientVerification.find({ patientId: profile._id })
-    .select('status createdAt')
+    .select('status createdAt reviewedAt reviewedBy')
+    .populate({ path: 'reviewedBy', select: 'name email role', options: { includeInactive: true } })
     .sort({ createdAt: -1, _id: -1 })
     .limit(5)
     .lean();
@@ -61,6 +65,12 @@ exports.detail = async (id) => {
     ...listItem(profile),
     dateOfBirth: profile.dateOfBirth || null,
     location: { governorate: profile.location?.governorate || null, area: profile.location?.area || null },
-    verifications: verifications.map((item) => ({ id: item._id, status: item.status, createdAt: item.createdAt })),
+    verifications: verifications.map((item) => ({
+      id: item._id,
+      status: item.status,
+      createdAt: item.createdAt,
+      reviewedAt: item.reviewedAt || null,
+      reviewedBy: item.reviewedBy || null,
+    })),
   };
 };

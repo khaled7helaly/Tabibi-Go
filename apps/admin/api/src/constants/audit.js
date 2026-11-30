@@ -28,6 +28,7 @@ const AUDIT_ACTIONS = [
   'staff.deactivated',
   'staff.reactivated',
   'application.review_started',
+  'provider.updated',
   'application.interview_required',
   'application.approved',
   'application.rejected',
