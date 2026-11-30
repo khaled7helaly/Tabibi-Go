@@ -360,7 +360,7 @@ Naming: --color-{category}-{variant}
 | 4 | Styles Architecture & Design System | ✅ Done |
 | 5 | i18n Foundation | ✅ Done |
 | 6 | Translate + RTL/LTR | ✅ Done |
-| 7 | Rendering, Data & API Layer | — |
+| 7 | Rendering, Data & API Layer | ✅ Done |
 | 8 | State Management | — |
 | 9 | Performance | — |
 | 10 | SEO | — |
@@ -468,3 +468,64 @@ Naming: --color-{category}-{variant}
 
 ### TypeScript
 `tsc --noEmit` → **0 errors** (after clearing stale `.next/dev/types` cache from pre-move build artifacts)
+
+---
+
+## Step 7 — Rendering, Data & API Layer (2026-11-30)
+
+### Root Cause Identified
+
+`serverFetch` in `src/lib/api/client.ts` hardcoded `cache: "no-store"` on every request. Even if a page exported `revalidate = 300`, any fetch call with `cache: "no-store"` forces Next.js to treat the entire route as dynamic. The `force-dynamic` exports on public pages were masking the real problem; both layers had to be fixed together.
+
+### `serverFetch` Extended (backward-compatible)
+
+Added optional `revalidate?: number` third parameter to `serverFetch`:
+
+- When `revalidate` is provided → uses `{ next: { revalidate } }` (ISR)
+- When omitted → keeps `{ cache: "no-store" }` (safe default for authenticated/mutable routes)
+
+Callers that do not pass a third argument are unaffected.
+
+### ISR Revalidation Strategy
+
+| Resource | TTL | Rationale |
+|---|---|---|
+| Services listing | 300 s | Changes when providers publish/unpublish — 5 min lag acceptable |
+| Service detail | 300 s | Same lifecycle as listing |
+| Provider public profile | 300 s | Profile edits are infrequent; 5 min staleness acceptable |
+| Professions / specialties | 600 s | Admin-only data, rarely changes — 10 min TTL |
+
+### Service Files Updated
+
+| File | Method | TTL |
+|---|---|---|
+| `src/features/services/services/services.service.ts` | `serverDiscover` | 300 s |
+| `src/features/services/services/services.service.ts` | `serverGetDetail` | 300 s |
+| `src/features/services/services/services.service.ts` | `serverListProfessions` | 600 s |
+| `src/features/providers/services/publicProviders.service.ts` | `serverGetPublicProfile` | 300 s |
+
+### Page Route Changes
+
+| Page | Before | After |
+|---|---|---|
+| `src/app/[locale]/(public)/page.tsx` | `dynamic = "force-dynamic"` | `revalidate = 300` |
+| `src/app/[locale]/(public)/services/page.tsx` | `dynamic = "force-dynamic"` | `revalidate = 300` |
+| `src/app/[locale]/(public)/services/[serviceId]/page.tsx` | `dynamic = "force-dynamic"` | `revalidate = 300` |
+| `src/app/[locale]/(public)/providers/[providerId]/page.tsx` | `dynamic = "force-dynamic"` | `revalidate = 300` |
+| `src/app/[locale]/(public)/about/page.tsx` | — | No change (pure static, correct) |
+| `src/app/[locale]/(public)/contact/page.tsx` | — | No change (pure static, correct) |
+
+### `next/link` → `@/i18n/navigation` Fix
+
+Steps 1–6 fixed the layout shells but missed page files. Four public pages were still importing `Link` from `next/link` instead of `@/i18n/navigation`, causing the locale prefix to be stripped on client-side navigation.
+
+| File | Fix |
+|---|---|
+| `src/app/[locale]/(public)/page.tsx` | `import Link from "next/link"` → `import { Link } from "@/i18n/navigation"` |
+| `src/app/[locale]/(public)/about/page.tsx` | Same |
+| `src/app/[locale]/(public)/services/[serviceId]/page.tsx` | Same |
+| `src/app/[locale]/(public)/providers/[providerId]/page.tsx` | Same |
+
+### TypeScript
+
+`tsc --noEmit` → **0 errors**

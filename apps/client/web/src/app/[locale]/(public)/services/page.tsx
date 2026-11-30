@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { ServiceDiscoveryView } from "@/features/services/components/ServiceDiscoveryView";
 import { publicServicesService } from "@/features/services/services/services.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Available Services"

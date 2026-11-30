@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { ShieldCheck, Award, Users, Stethoscope } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";

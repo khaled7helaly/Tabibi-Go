@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import {
   ShieldCheck,
   HeartPulse,
@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ServiceCard } from "@/features/services/components/ServiceCard";
 import { publicServicesService } from "@/features/services/services/services.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function HomePage() {
   const [servicesRes, professionsRes] = await Promise.all([

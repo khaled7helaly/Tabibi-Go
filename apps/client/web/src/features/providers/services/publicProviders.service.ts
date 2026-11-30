@@ -17,7 +17,9 @@ export const publicProvidersService = {
 
   serverGetPublicProfile(providerId: string) {
     return serverFetch<PublicProviderResponse>(
-      API_ENDPOINTS.providers.publicDetail(providerId)
+      API_ENDPOINTS.providers.publicDetail(providerId),
+      undefined,
+      300
     );
   }
 };

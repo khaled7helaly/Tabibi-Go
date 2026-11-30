@@ -184,12 +184,15 @@ export async function downloadProtectedBlob(path: string): Promise<Blob> {
 
 export async function serverFetch<T>(
   path: string,
-  params?: Record<string, string | number | boolean | undefined | null>
+  params?: Record<string, string | number | boolean | undefined | null>,
+  revalidate?: number
 ): Promise<ApiResponse<T> | null> {
   try {
-    const response = await fetch(buildUrl(path, params), {
-      cache: "no-store"
-    });
+    const fetchOptions: RequestInit =
+      revalidate !== undefined
+        ? ({ next: { revalidate } } as RequestInit)
+        : { cache: "no-store" };
+    const response = await fetch(buildUrl(path, params), fetchOptions);
     if (!response.ok) return null;
     return (await response.json()) as ApiResponse<T>;
   } catch {

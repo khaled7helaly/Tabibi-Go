@@ -36,9 +36,7 @@ export const publicServicesService = {
   },
 
   serverDiscover(query: DiscoverServicesQuery = {}) {
-    return serverFetch<ServiceItem[]>(API_ENDPOINTS.services.discover, {
-      ...query
-    });
+    return serverFetch<ServiceItem[]>(API_ENDPOINTS.services.discover, { ...query }, 300);
   },
 
   getDetail(serviceId: string) {
@@ -48,7 +46,7 @@ export const publicServicesService = {
   },
 
   serverGetDetail(serviceId: string) {
-    return serverFetch<ServiceItem>(API_ENDPOINTS.services.detail(serviceId));
+    return serverFetch<ServiceItem>(API_ENDPOINTS.services.detail(serviceId), undefined, 300);
   },
 
   listProfessions() {
@@ -60,7 +58,9 @@ export const publicServicesService = {
 
   serverListProfessions() {
     return serverFetch<{ professions: Profession[] }>(
-      API_ENDPOINTS.profiles.professions
+      API_ENDPOINTS.profiles.professions,
+      undefined,
+      600
     );
   },
 

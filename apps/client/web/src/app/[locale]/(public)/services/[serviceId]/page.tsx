@@ -1,12 +1,12 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { ServiceDetailView } from "@/features/services/components/ServiceDetailView";
 import { publicServicesService } from "@/features/services/services/services.service";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Service Details"
