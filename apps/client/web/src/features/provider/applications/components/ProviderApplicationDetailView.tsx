@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Calendar, MapPin, Clock, CheckCircle2, Undo2 } from "lucide-react";
 import { SERVICE_DURATION_OPTIONS } from "@/constants/locations";
@@ -46,57 +46,33 @@ export function ProviderApplicationDetailView({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const res = await providerApplicationsService.getRequestDetail(applicationId);
-      setDetail(res.data);
-      if (res.data.request?.preferredTime?.from) {
-        const pref = new Date(res.data.request.preferredTime.from);
-        const minValid = new Date(Date.now() + 2.5 * 60 * 60 * 1000);
-        setAvailableAt(
-          toDateTimeLocalValue(pref > minValid ? pref : minValid)
-        );
-      } else {
-        setAvailableAt((prev) => prev || defaultFutureDateTimeLocal(4));
-      }
-    } catch (err) {
-      setError(extractErrorMessage(err));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [applicationId]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
-    providerApplicationsService
-      .getRequestDetail(applicationId)
-      .then((res) => {
+    async function load() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const res = await providerApplicationsService.getRequestDetail(applicationId);
         if (!active) return;
         setDetail(res.data);
-        setError(null);
         if (res.data.request?.preferredTime?.from) {
           const pref = new Date(res.data.request.preferredTime.from);
           const minValid = new Date(Date.now() + 2.5 * 60 * 60 * 1000);
-          setAvailableAt(
-            toDateTimeLocalValue(pref > minValid ? pref : minValid)
-          );
+          setAvailableAt(toDateTimeLocalValue(pref > minValid ? pref : minValid));
         } else {
           setAvailableAt((prev) => prev || defaultFutureDateTimeLocal(4));
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         if (active) setError(extractErrorMessage(err));
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [applicationId]);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [applicationId, reloadKey]);
 
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,7 +110,7 @@ export function ProviderApplicationDetailView({
         title: "Application submitted",
         description: "The patient has been notified of your proposed date & fee."
       });
-      await load();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       setSubmitError(extractErrorMessage(err));
     } finally {
@@ -148,7 +124,7 @@ export function ProviderApplicationDetailView({
     try {
       await providerApplicationsService.withdrawOffer(detail.myOffer._id);
       toast({ variant: "info", title: "Offer withdrawn" });
-      await load();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast({
         variant: "error",

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, CheckCheck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -43,56 +43,37 @@ export function ProviderNotificationsView() {
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const res = await providerNotificationsService.list({
-        page,
-        limit: 15,
-        unreadOnly: filter === "unread" ? true : undefined
-      });
-      setItems(res.data || []);
-      setUnreadCount(res.unreadCount || 0);
-      setPagination(res.pagination || null);
-    } catch (err) {
-      setError(extractErrorMessage(err));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [filter, page]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
-    providerNotificationsService
-      .list({
-        page,
-        limit: 15,
-        unreadOnly: filter === "unread" ? true : undefined
-      })
-      .then((res) => {
+    async function load() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const res = await providerNotificationsService.list({
+          page,
+          limit: 15,
+          unreadOnly: filter === "unread" ? true : undefined
+        });
         if (!active) return;
         setItems(res.data || []);
         setUnreadCount(res.unreadCount || 0);
         setPagination(res.pagination || null);
-        setError(null);
-      })
-      .catch((err) => {
+      } catch (err) {
         if (active) setError(extractErrorMessage(err));
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [filter, page]);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [filter, page, reloadKey]);
 
   const handleMarkRead = async (id: string) => {
     try {
       await providerNotificationsService.markRead(id);
-      await load();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast({ variant: "error", title: extractErrorMessage(err) });
     }
@@ -102,7 +83,7 @@ export function ProviderNotificationsView() {
     try {
       await providerNotificationsService.markAllRead();
       toast({ variant: "success", title: "All notifications marked as read" });
-      await load();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast({ variant: "error", title: extractErrorMessage(err) });
     }

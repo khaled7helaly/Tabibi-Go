@@ -46,6 +46,7 @@ export function PatientProfileView() {
   const [isSaving, setIsSaving] = useState(false);
   const [isSubmittingId, setIsSubmittingId] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const applyLoadedProfile = useCallback(
     (
@@ -71,43 +72,27 @@ export function PatientProfileView() {
     []
   );
 
-  const loadAll = useCallback(async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    try {
-      const [profRes, verRes] = await Promise.all([
-        patientProfileService.getProfile(),
-        patientProfileService.getVerifications()
-      ]);
-      applyLoadedProfile(profRes.data, verRes.data);
-    } catch (err) {
-      setLoadError(extractErrorMessage(err));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [applyLoadedProfile]);
-
   useEffect(() => {
     let active = true;
-    Promise.all([
-      patientProfileService.getProfile(),
-      patientProfileService.getVerifications()
-    ])
-      .then(([profRes, verRes]) => {
+    async function load() {
+      setIsLoading(true);
+      setLoadError(null);
+      try {
+        const [profRes, verRes] = await Promise.all([
+          patientProfileService.getProfile(),
+          patientProfileService.getVerifications()
+        ]);
         if (!active) return;
         applyLoadedProfile(profRes.data, verRes.data);
-        setLoadError(null);
-      })
-      .catch((err) => {
+      } catch (err) {
         if (active) setLoadError(extractErrorMessage(err));
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [applyLoadedProfile]);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [applyLoadedProfile, reloadKey]);
 
   const isIdentityVerified = evaluation?.identityStatus === "verified";
 
@@ -214,7 +199,7 @@ export function PatientProfileView() {
       });
       setIdFile(null);
       setSelfieFile(null);
-      await loadAll();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast({
         variant: "error",

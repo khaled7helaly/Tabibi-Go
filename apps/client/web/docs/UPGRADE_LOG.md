@@ -529,3 +529,8 @@ Steps 1–6 fixed the layout shells but missed page files. Four public pages wer
 ### TypeScript
 
 `tsc --noEmit` → **0 errors**
+
+## Step 8: state management
+- Done: reloadKey pattern in 9 files (duplicate fetch removed)
+- Redux: not needed (Auth + Toast contexts cover shared state)
+- Deferred: none

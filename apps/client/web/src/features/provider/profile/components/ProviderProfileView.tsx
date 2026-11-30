@@ -45,6 +45,7 @@ export function ProviderProfileView() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const applyProfile = useCallback(
     (profList: Profession[], profile: ProviderProfile | null) => {
@@ -69,43 +70,27 @@ export function ProviderProfileView() {
     []
   );
 
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    try {
-      const [profListRes, profile] = await Promise.all([
-        providerProfileService.listProfessions(),
-        providerProfileService.getProfileSafe()
-      ]);
-      applyProfile(profListRes.data?.professions || [], profile);
-    } catch (err) {
-      setLoadError(extractErrorMessage(err));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [applyProfile]);
-
   useEffect(() => {
     let active = true;
-    Promise.all([
-      providerProfileService.listProfessions(),
-      providerProfileService.getProfileSafe()
-    ])
-      .then(([profListRes, profile]) => {
+    async function load() {
+      setIsLoading(true);
+      setLoadError(null);
+      try {
+        const [profListRes, profile] = await Promise.all([
+          providerProfileService.listProfessions(),
+          providerProfileService.getProfileSafe()
+        ]);
         if (!active) return;
         applyProfile(profListRes.data?.professions || [], profile);
-        setLoadError(null);
-      })
-      .catch((err) => {
+      } catch (err) {
         if (active) setLoadError(extractErrorMessage(err));
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [applyProfile]);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [applyProfile, reloadKey]);
 
   const handlePhotoChange = async (file?: File) => {
     if (!file) return;
@@ -177,7 +162,7 @@ export function ProviderProfileView() {
         title: "Clinical profile saved",
         description: "Your practitioner profile is up to date."
       });
-      await load();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast({
         variant: "error",

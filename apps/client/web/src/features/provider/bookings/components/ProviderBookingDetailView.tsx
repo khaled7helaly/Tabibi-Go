@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -53,19 +53,7 @@ export function ProviderBookingDetailView({
   const [proposedTime, setProposedTime] = useState("");
   const [proposeError, setProposeError] = useState<string | undefined>();
   const [isMutating, setIsMutating] = useState(false);
-
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await providerBookingsService.getBookingById(bookingId);
-      setBooking(data);
-    } catch (err) {
-      setError(extractErrorMessage(err));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [bookingId]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -74,23 +62,24 @@ export function ProviderBookingDetailView({
         setProposedTime((prev) => prev || defaultFutureDateTimeLocal(4));
       }
     });
-    providerBookingsService
-      .getBookingById(bookingId)
-      .then((data) => {
+    async function load() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const data = await providerBookingsService.getBookingById(bookingId);
         if (!active) return;
         setBooking(data);
-        setError(null);
-      })
-      .catch((err) => {
+      } catch (err) {
         if (active) setError(extractErrorMessage(err));
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
+      }
+    }
+    void load();
     return () => {
       active = false;
     };
-  }, [bookingId]);
+  }, [bookingId, reloadKey]);
 
   const runAction = async (
     action: () => Promise<unknown>,
@@ -100,7 +89,7 @@ export function ProviderBookingDetailView({
     try {
       await action();
       toast({ variant: "success", title: successTitle });
-      await load();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast({
         variant: "error",

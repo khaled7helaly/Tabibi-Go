@@ -42,6 +42,7 @@ export function ProviderDocumentsView() {
   const [isSavingDraft, setIsSavingDraft] = useState(false);
   const [isSubmittingApp, setIsSubmittingApp] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const applyLoaded = useCallback(
     (
@@ -70,37 +71,27 @@ export function ProviderDocumentsView() {
     []
   );
 
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const [reqRes, appRes] = await Promise.allSettled([
-        providerDocumentsService.getRequirements(),
-        providerDocumentsService.getApplication()
-      ]);
-      applyLoaded(reqRes, appRes);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [applyLoaded]);
-
   useEffect(() => {
     let active = true;
-    Promise.allSettled([
-      providerDocumentsService.getRequirements(),
-      providerDocumentsService.getApplication()
-    ])
-      .then(([reqRes, appRes]) => {
+    async function load() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const [reqRes, appRes] = await Promise.allSettled([
+          providerDocumentsService.getRequirements(),
+          providerDocumentsService.getApplication()
+        ]);
         if (!active) return;
         applyLoaded(reqRes, appRes);
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
+      }
+    }
+    void load();
     return () => {
       active = false;
     };
-  }, [applyLoaded]);
+  }, [applyLoaded, reloadKey]);
 
   const handleFileUpload = async (
     documentType: string,
@@ -116,7 +107,7 @@ export function ProviderDocumentsView() {
         replaceDocumentId
       );
       toast({ variant: "success", title: "Document uploaded" });
-      await load();
+      setReloadKey(k => k + 1);
     } catch (err) {
       toast({
         variant: "error",
@@ -152,7 +143,7 @@ export function ProviderDocumentsView() {
     try {
       await providerDocumentsService.deleteDocument(docId);
       toast({ variant: "info", title: "Document deleted" });
-      await load();
+      setReloadKey(k => k + 1);
     } catch (err) {
       toast({
         variant: "error",
@@ -187,7 +178,7 @@ export function ProviderDocumentsView() {
         parsed.data.licenseExpiry
       );
       toast({ variant: "success", title: "License details saved" });
-      await load();
+      setReloadKey(k => k + 1);
     } catch (err) {
       toast({
         variant: "error",
@@ -208,7 +199,7 @@ export function ProviderDocumentsView() {
         title: "Application submitted!",
         description: "Your credentials are now queued for admin review."
       });
-      await load();
+      setReloadKey(k => k + 1);
     } catch (err) {
       toast({
         variant: "error",

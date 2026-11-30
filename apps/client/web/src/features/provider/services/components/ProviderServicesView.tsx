@@ -41,56 +41,40 @@ export function ProviderServicesView() {
   const [isLoading, setIsLoading] = useState(true);
   const [isMutating, setIsMutating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const [srvRes, catRes] = await Promise.all([
-        providerServicesService.listMyServices(),
-        providerServicesService.listAvailableCatalog()
-      ]);
-      setServices(srvRes.data || []);
-      setCatalogOptions(catRes.data || []);
-    } catch (err) {
-      setError(extractErrorMessage(err));
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      providerServicesService.listMyServices(),
-      providerServicesService.listAvailableCatalog()
-    ])
-      .then(([srvRes, catRes]) => {
+    async function load() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const [srvRes, catRes] = await Promise.all([
+          providerServicesService.listMyServices(),
+          providerServicesService.listAvailableCatalog()
+        ]);
         if (!active) return;
         setServices(srvRes.data || []);
         setCatalogOptions(catRes.data || []);
-        setError(null);
-      })
-      .catch((err) => {
+      } catch (err) {
         if (active) setError(extractErrorMessage(err));
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [reloadKey]);
 
-  const openEditor = (service: ServiceItem) => {
+  const openEditor = useCallback((service: ServiceItem) => {
     setEditingService(service);
     setEditDesc(service.description || "");
     setEditPrice(String(service.price || ""));
     setEditDuration(String(service.durationMinutes || 60));
     setEditErrors({});
-  };
+  }, []);
 
-  const handleSaveEdit = async (e: React.FormEvent) => {
+  const handleSaveEdit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingService) return;
 
@@ -115,7 +99,7 @@ export function ProviderServicesView() {
       await providerServicesService.editService(editingService._id, parsed.data);
       toast({ variant: "success", title: "Service updated" });
       setEditingService(null);
-      await load();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast({
         variant: "error",
@@ -125,9 +109,9 @@ export function ProviderServicesView() {
     } finally {
       setIsMutating(false);
     }
-  };
+  }, [editingService, editDesc, editPrice, editDuration, toast]);
 
-  const handleTogglePublish = async (service: ServiceItem) => {
+  const handleTogglePublish = useCallback(async (service: ServiceItem) => {
     setIsMutating(true);
     try {
       if (service.publicationStatus === "published") {
@@ -137,7 +121,7 @@ export function ProviderServicesView() {
         await providerServicesService.publishService(service._id);
         toast({ variant: "success", title: "Service published!" });
       }
-      await load();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast({
         variant: "error",
@@ -147,15 +131,15 @@ export function ProviderServicesView() {
     } finally {
       setIsMutating(false);
     }
-  };
+  }, [toast]);
 
-  const toggleCatalogSelection = (id: string) => {
+  const toggleCatalogSelection = useCallback((id: string) => {
     setSelectedCatalogIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-  };
+  }, []);
 
-  const handleRequestAccess = async () => {
+  const handleRequestAccess = useCallback(async () => {
     if (selectedCatalogIds.length === 0) return;
     setIsMutating(true);
     try {
@@ -167,7 +151,7 @@ export function ProviderServicesView() {
           "Your request has been submitted for clinical assessment & approval."
       });
       setSelectedCatalogIds([]);
-      await load();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       toast({
         variant: "error",
@@ -177,7 +161,7 @@ export function ProviderServicesView() {
     } finally {
       setIsMutating(false);
     }
-  };
+  }, [selectedCatalogIds, toast]);
 
   const editingCatalog =
     editingService &&

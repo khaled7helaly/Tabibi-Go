@@ -34,6 +34,7 @@ export function useServiceDiscovery(
   const [maxPrice, setMaxPrice] = useState("");
   const [page, setPage] = useState(1);
 
+  const [reloadKey, setReloadKey] = useState(0);
   const [isLoading, setIsLoading] = useState(initialServices.length === 0);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,44 +68,30 @@ export function useServiceDiscovery(
     [categoryId, debouncedSearch, governorate, maxPrice, page, professionId]
   );
 
-  const fetchServices = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const res = await publicServicesService.discover(buildQuery());
-      setServices(res.data || []);
-      setPagination(res.pagination || null);
-    } catch (err) {
-      setError(extractErrorMessage(err, "Unable to load available services."));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [buildQuery]);
-
   useEffect(() => {
     let active = true;
-    publicServicesService
-      .discover(buildQuery())
-      .then((res) => {
+    async function load() {
+      try {
+        const res = await publicServicesService.discover(buildQuery());
         if (!active) return;
         setServices(res.data || []);
         setPagination(res.pagination || null);
         setError(null);
-      })
-      .catch((err) => {
+      } catch (err) {
         if (active) {
           setError(
             extractErrorMessage(err, "Unable to load available services.")
           );
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setIsLoading(false);
-      });
+      }
+    }
+    load();
     return () => {
       active = false;
     };
-  }, [buildQuery]);
+  }, [buildQuery, reloadKey]);
 
   const resetFilters = () => {
     setSearch("");
@@ -144,7 +131,7 @@ export function useServiceDiscovery(
     },
     setPage,
     resetFilters,
-    refresh: fetchServices,
+    refresh: () => setReloadKey(k => k + 1),
     isLoading,
     error
   };
