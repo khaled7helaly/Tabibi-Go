@@ -1,0 +1,36 @@
+/* Motion tokens — animation durations and easing curves.
+   Defined as plain CSS custom properties (not @theme inline) so they can be
+   referenced in both Tailwind's arbitrary-value syntax and plain CSS rules. */
+
+:root {
+  /* ── Durations ───────────────────────────────────────────────────── */
+  --duration-fast:   100ms;
+  --duration-normal: 200ms;
+  --duration-slow:   300ms;
+  --duration-slower: 500ms;
+
+  /* ── Easing curves ───────────────────────────────────────────────── */
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);  /* standard */
+  --ease-in:      cubic-bezier(0.4, 0, 1, 1);     /* accelerate */
+  --ease-out:     cubic-bezier(0, 0, 0.2, 1);     /* decelerate */
+  --ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1); /* springy overshoot */
+}
+
+/* Respect user preference — disable animations when reduced-motion is on */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast:   0ms;
+    --duration-normal: 0ms;
+    --duration-slow:   0ms;
+    --duration-slower: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,9 +1,8 @@
 @import "tailwindcss";
-
-@theme inline {
-  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-}
+@import "./styles/colors.css";
+@import "./styles/typography.css";
+@import "./styles/spacing.css";
+@import "./styles/motion.css";
 
 @layer base {
   html {
@@ -11,6 +10,6 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-surface text-content-primary antialiased;
   }
 }

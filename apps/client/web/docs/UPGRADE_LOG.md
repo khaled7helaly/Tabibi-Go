@@ -298,6 +298,57 @@ Added barrel `index.ts` exports for all component layers, enabling cleaner impor
 
 ---
 
+## Step 4 — Styles Architecture & Design System (2026-11-30)
+
+### Token Files Created
+
+| File | Purpose |
+|---|---|
+| `src/app/styles/colors.css` | Brand scale (teal aliases) + semantic surface/content/border/status tokens |
+| `src/app/styles/typography.css` | Font token consolidation; `--font-arabic` placeholder; `[dir="rtl"]` font override |
+| `src/app/styles/spacing.css` | RTL convention documentation; `flip-x` utility for icon mirroring |
+| `src/app/styles/motion.css` | Duration + easing tokens; `prefers-reduced-motion` global reset |
+
+### Design Token Convention
+
+```
+Naming: --color-{category}-{variant}
+  brand-{50…950}        → teal aliases (bg-brand-700, text-brand-50, …)
+  surface               → page background (slate-50)
+  surface-raised        → card/popover background (white)
+  surface-sunken        → recessed area (slate-100)
+  content-primary       → body text (slate-900)
+  content-secondary     → secondary text (slate-600)
+  content-muted         → placeholder / hint text (slate-500)
+  content-disabled      → disabled state (slate-400)
+  content-inverse       → text on dark bg (white)
+  border-subtle         → hairline borders (slate-200)
+  border-default        → standard borders (slate-300)
+  border-strong         → emphasized borders (slate-400)
+  status-{tone}         → icon/text color for success/warning/danger/info
+  status-{tone}-bg      → background tint for status badges/alerts
+```
+
+### globals.css Changes
+
+- Replaced single `@theme inline` block with 4 `@import` statements
+- Font vars moved to `typography.css` (same content, new home)
+- `body` class updated: `bg-slate-50 text-slate-900` → `bg-surface text-content-primary`
+
+### RTL Readiness
+
+- `[dir="rtl"]` base rule in `typography.css` switches to `--font-arabic` font stack
+- `flip-x` utility in `spacing.css` for directional icon mirroring
+- Tailwind v4 built-in logical properties (`ps-*`, `pe-*`, `ms-*`, `me-*`) already available — use in preference to physical (`pl-*`, `pr-*`, `ml-*`, `mr-*`)
+
+### Post-Change Verification
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | ✅ 0 errors |
+
+---
+
 ## Steps Index
 
 | Step | Title | Status |
@@ -306,7 +357,7 @@ Added barrel `index.ts` exports for all component layers, enabling cleaner impor
 | 1 | Baseline Audit | ✅ Done |
 | 2 | Dependencies & Security Hygiene | ✅ Done |
 | 3 | Architecture & Folder Structure | ✅ Done |
-| 4 | Styles Architecture & Design System | — |
+| 4 | Styles Architecture & Design System | ✅ Done |
 | 5 | i18n Foundation | — |
 | 6 | Translate + RTL/LTR | — |
 | 7 | Rendering, Data & API Layer | — |
@@ -335,3 +386,5 @@ Added barrel `index.ts` exports for all component layers, enabling cleaner impor
 | 2026-11-30 | 1 | Used static analysis only (no headless browser) | Lighthouse scores deferred to Step 9 when dev server can be exercised |
 | 2026-11-30 | 2 | Held eslint 9→10, typescript 5→7, @types/node 22→26 | Major-version bumps — spec rule: do not migrate without being asked; listed as recommendations in final report |
 | 2026-11-30 | 3 | No structural moves — only barrel exports added | Existing feature-based layout is already correct; barrels add clean import paths without touching app code |
+| 2026-11-30 | 4 | Font vars moved from globals.css to typography.css | Semantic split — font tokens belong in typography; existing behavior unchanged |
+| 2026-11-30 | 4 | body class changed to semantic tokens | `bg-slate-50 text-slate-900` → `bg-surface text-content-primary`; same visual output, now uses design tokens |
