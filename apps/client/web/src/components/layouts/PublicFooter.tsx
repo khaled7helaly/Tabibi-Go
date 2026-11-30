@@ -1,11 +1,13 @@
+"use client";
+
 import React from "react";
 import { Link } from "@/i18n/navigation";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { Stethoscope, ShieldCheck, Mail, MapPin } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
-export async function PublicFooter() {
-  const t = await getTranslations("Footer");
+export function PublicFooter() {
+  const t = useTranslations("Footer");
 
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">

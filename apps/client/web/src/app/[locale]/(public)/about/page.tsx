@@ -6,6 +6,8 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/shared/PageHeader";
 
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: "About Us"
 };
