@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Menu, X, Stethoscope, ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { PUBLIC_NAV_ITEMS } from "@/config/navigation";
+import { LocaleSwitcher } from "@/components/shared";
 import { useAuth } from "@/hooks/useAuth";
 import { getDashboardPathForRole } from "@/lib/auth/session";
 import { cn } from "@/lib/utils/cn";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 export function PublicNavbar() {
   const pathname = usePathname();
   const { user, status } = useAuth();
+  const t = useTranslations("Nav");
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -49,29 +51,30 @@ export function PublicNavbar() {
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 )}
               >
-                {item.label}
+                {t(item.i18nKey as any)}
               </Link>
             );
           })}
         </nav>
 
         <div className="hidden items-center gap-2.5 md:flex">
+          <LocaleSwitcher />
           {status === "authenticated" && user ? (
             <Link href={getDashboardPathForRole(user.role)}>
               <Button size="sm">
-                Go to {user.role === "provider" ? "Provider" : "Patient"} Portal
-                <ArrowRight className="h-4 w-4" />
+                {t(user.role === "provider" ? "goToProviderPortal" : "goToPatientPortal")}
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
               </Button>
             </Link>
           ) : (
             <>
               <Link href="/login">
                 <Button variant="ghost" size="sm">
-                  Sign In
+                  {t("login")}
                 </Button>
               </Link>
               <Link href="/register">
-                <Button size="sm">Get Started</Button>
+                <Button size="sm">{t("register")}</Button>
               </Link>
             </>
           )}
@@ -80,7 +83,7 @@ export function PublicNavbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="Toggle navigation menu"
+          aria-label={mobileOpen ? t("closeMenu") : t("openMenu")}
           aria-expanded={mobileOpen}
           className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"
         >
@@ -108,30 +111,31 @@ export function PublicNavbar() {
                       : "text-slate-700 hover:bg-slate-100"
                   )}
                 >
-                  {item.label}
+                  {t(item.i18nKey as any)}
                 </Link>
               );
             })}
           </nav>
           <div className="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4">
+            <LocaleSwitcher />
             {status === "authenticated" && user ? (
               <Link
                 href={getDashboardPathForRole(user.role)}
                 onClick={() => setMobileOpen(false)}
               >
                 <Button className="w-full">
-                  Open {user.role === "provider" ? "Provider" : "Patient"} Portal
+                  {t(user.role === "provider" ? "openProviderPortal" : "openPatientPortal")}
                 </Button>
               </Link>
             ) : (
               <>
                 <Link href="/login" onClick={() => setMobileOpen(false)}>
                   <Button variant="outline" className="w-full">
-                    Sign In
+                    {t("login")}
                   </Button>
                 </Link>
                 <Link href="/register" onClick={() => setMobileOpen(false)}>
-                  <Button className="w-full">Create Account</Button>
+                  <Button className="w-full">{t("register")}</Button>
                 </Link>
               </>
             )}

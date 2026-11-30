@@ -1,9 +1,12 @@
 import React from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { getTranslations } from "next-intl/server";
 import { Stethoscope, ShieldCheck, Mail, MapPin } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
-export function PublicFooter() {
+export async function PublicFooter() {
+  const t = await getTranslations("Footer");
+
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -16,37 +19,37 @@ export function PublicFooter() {
               <span className="text-lg font-bold text-white">{siteConfig.name}</span>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-slate-400">
-              {siteConfig.description}
+              {t("tagline")}
             </p>
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-800/70 bg-teal-950/60 px-3 py-1 text-xs text-teal-300">
               <ShieldCheck className="h-3.5 w-3.5" />
-              MOHP &amp; Syndicate Verified Practitioners
+              {t("verified")}
             </div>
           </div>
 
           <div>
             <h3 className="text-xs font-semibold tracking-wider text-white uppercase">
-              Platform
+              {t("platformHeading")}
             </h3>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <Link href="/services" className="hover:text-white">
-                  Browse Services
+                  {t("browseServices")}
                 </Link>
               </li>
               <li>
                 <Link href="/about" className="hover:text-white">
-                  About Tabibi Go
+                  {t("about")}
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="hover:text-white">
-                  Contact Support
+                  {t("contactSupport")}
                 </Link>
               </li>
               <li>
                 <Link href="/register" className="hover:text-white">
-                  Join as Patient or Provider
+                  {t("join")}
                 </Link>
               </li>
             </ul>
@@ -54,15 +57,15 @@ export function PublicFooter() {
 
           <div>
             <h3 className="text-xs font-semibold tracking-wider text-white uppercase">
-              Contact
+              {t("contactHeading")}
             </h3>
             <ul className="mt-3 space-y-2.5 text-sm text-slate-400">
               <li className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-teal-400" />
+                <Mail className="h-4 w-4 shrink-0 text-teal-400" />
                 <span>{siteConfig.supportEmail}</span>
               </li>
               <li className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-teal-400" />
+                <MapPin className="h-4 w-4 shrink-0 text-teal-400" />
                 <span>{siteConfig.location}</span>
               </li>
             </ul>
@@ -70,8 +73,8 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} {siteConfig.name}. All rights reserved.</p>
-          <p>Trusted Home Nursing &amp; Physical Therapy Care</p>
+          <p>&copy; {new Date().getFullYear()} {siteConfig.name}. {t("rights")}</p>
+          <p>{t("trustLine")}</p>
         </div>
       </div>
     </footer>

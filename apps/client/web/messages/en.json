@@ -12,7 +12,11 @@
     "login": "Log in",
     "register": "Get started",
     "openMenu": "Open navigation menu",
-    "closeMenu": "Close navigation menu"
+    "closeMenu": "Close navigation menu",
+    "goToPatientPortal": "Go to Patient Portal",
+    "goToProviderPortal": "Go to Provider Portal",
+    "openPatientPortal": "Open Patient Portal",
+    "openProviderPortal": "Open Provider Portal"
   },
   "LocaleSwitcher": {
     "label": "Switch language",
@@ -30,5 +34,59 @@
     "close": "Close",
     "search": "Search",
     "submit": "Submit"
+  },
+  "Footer": {
+    "tagline": "Connect with verified Nurses and Physical Therapists for safe, transparent home healthcare visits across Egypt.",
+    "verified": "MOHP & Syndicate Verified Practitioners",
+    "platformHeading": "Platform",
+    "contactHeading": "Contact",
+    "browseServices": "Browse Services",
+    "about": "About Tabibi Go",
+    "contactSupport": "Contact Support",
+    "join": "Join as Patient or Provider",
+    "rights": "All rights reserved.",
+    "trustLine": "Trusted Home Nursing & Physical Therapy Care"
+  },
+  "Auth": {
+    "backToHome": "Back to Home",
+    "verifiedBadge": "Verified Home Healthcare",
+    "heroHeading": "Safe clinical care brought directly to your doorstep.",
+    "heroBody": "Patients request home nursing or physical therapy visits and compare applications from licensed practitioners. Providers manage visits, schedules, and credentials in one workspace.",
+    "portalNote": "Client Portal Authentication",
+    "portalBody": "Single secure login automatically routes you to your dedicated Patient or Provider experience based on your verified role.",
+    "footer": "Protected Tabibi Go Client Authentication"
+  },
+  "PatientNav": {
+    "dashboard": "Dashboard",
+    "requests": "Service Requests",
+    "newRequest": "New Request",
+    "bookings": "Bookings",
+    "notifications": "Notifications",
+    "profile": "Profile",
+    "openNav": "Open patient navigation",
+    "closeNav": "Close navigation",
+    "portalLabel": "Patient Portal",
+    "workspaceLabel": "Patient Care Workspace",
+    "browseServices": "Browse Public Services",
+    "patientAccount": "Patient Account",
+    "signOut": "Sign Out",
+    "requestCare": "Request Care"
+  },
+  "ProviderNav": {
+    "dashboard": "Dashboard",
+    "applications": "Open Applications",
+    "bookings": "Bookings",
+    "schedule": "Schedule",
+    "services": "Services",
+    "documents": "Documents",
+    "notifications": "Notifications",
+    "profile": "Profile",
+    "openNav": "Open provider navigation",
+    "closeNav": "Close provider navigation",
+    "portalLabel": "Provider Portal",
+    "workspaceLabel": "Clinical Provider Workspace",
+    "practitioner": "Healthcare Practitioner",
+    "signOut": "Sign Out",
+    "openRequests": "Open Requests"
   }
 }

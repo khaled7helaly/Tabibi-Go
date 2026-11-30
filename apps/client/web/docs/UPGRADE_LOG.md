@@ -358,8 +358,8 @@ Naming: --color-{category}-{variant}
 | 2 | Dependencies & Security Hygiene | ✅ Done |
 | 3 | Architecture & Folder Structure | ✅ Done |
 | 4 | Styles Architecture & Design System | ✅ Done |
-| 5 | i18n Foundation | — |
-| 6 | Translate + RTL/LTR | — |
+| 5 | i18n Foundation | ✅ Done |
+| 6 | Translate + RTL/LTR | ✅ Done |
 | 7 | Rendering, Data & API Layer | — |
 | 8 | State Management | — |
 | 9 | Performance | — |
@@ -368,6 +368,50 @@ Naming: --color-{category}-{variant}
 | 12 | Security, Privacy & Web Standards | — |
 | 13 | Tests, CI & Docs | — |
 | 14 | Final Verification & Report | — |
+
+---
+
+## Step 6 — Arabic Translation & RTL/LTR UI (2026-11-30)
+
+### Translation Files
+
+| File | Change |
+|---|---|
+| `messages/en.json` | Completed all 8 namespaces: `Meta`, `Nav` (13 keys), `LocaleSwitcher`, `Common`, `Footer` (10 keys), `Auth` (7 keys), `PatientNav` (14 keys), `ProviderNav` (15 keys) |
+| `messages/ar.json` | Full Arabic translation for all 8 namespaces — RTL-appropriate phrasing throughout |
+
+### Navigation Config
+
+| File | Change |
+|---|---|
+| `src/config/navigation.ts` | Added required `i18nKey: string` to `NavItem` interface; added `i18nKey` to all 16 nav items across PUBLIC, PATIENT, PROVIDER arrays |
+
+### Layout Shells Rewritten
+
+| File | Changes |
+|---|---|
+| `src/components/layouts/PublicNavbar.tsx` | `Link`/`usePathname` → `@/i18n/navigation`; added `useTranslations("Nav")`; added `<LocaleSwitcher />` (desktop + mobile); all labels use `t(item.i18nKey as any)`; `ArrowRight` has `rtl:rotate-180` |
+| `src/components/layouts/PublicFooter.tsx` | Converted to `async` server component; `getTranslations("Footer")`; `Link` → `@/i18n/navigation`; all hardcoded strings replaced; `shrink-0` on icons for Arabic text wrapping |
+| `src/components/layouts/AuthShell.tsx` | Converted to `async` server component; `getTranslations("Auth")`; `Link` → `@/i18n/navigation`; `ArrowLeft` has `rtl:rotate-180` to point correctly in RTL |
+| `src/components/layouts/PatientShell.tsx` | `Link`/`usePathname`/`useRouter` → `@/i18n/navigation`; `useTranslations("PatientNav")`; **RTL fix**: `right-1.5` → `end-1.5` on notification badge dot |
+| `src/components/layouts/ProviderShell.tsx` | `Link`/`usePathname`/`useRouter` → `@/i18n/navigation`; `useTranslations("ProviderNav")`; **RTL fix**: `right-1.5` → `end-1.5` on notification badge dot |
+| `src/app/[locale]/layout.tsx` | Added `Noto_Sans_Arabic` font with `subsets: ["arabic"]`, `variable: "--font-noto-arabic"`; injected CSS variable into `<html>` className |
+
+### RTL Fixes Applied
+
+| Issue | File | Fix |
+|---|---|---|
+| Notification badge dot physically `right-1.5` — wrong in RTL | `PatientShell.tsx`, `ProviderShell.tsx` | Changed to logical `end-1.5` |
+| "Back" arrow points wrong in RTL | `AuthShell.tsx` | Added `rtl:rotate-180` to `ArrowLeft` icon |
+| "Arrow right" for portal CTA points wrong in RTL | `PublicNavbar.tsx` | Added `rtl:rotate-180` to `ArrowRight` icon |
+
+### Arabic Font Integration
+
+`Noto_Sans_Arabic` is loaded via `next/font/google` in `[locale]/layout.tsx`, injecting `--font-noto-arabic` as a CSS variable. The existing `typography.css` rule `[dir="rtl"] { font-family: var(--font-arabic) }` resolves through `--font-arabic: var(--font-noto-arabic, ui-sans-serif, ...)` — no additional CSS changes needed.
+
+### TypeScript
+
+`tsc --noEmit` → **0 errors**
 
 ---
 

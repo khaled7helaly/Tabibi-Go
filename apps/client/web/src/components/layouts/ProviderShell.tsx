@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import {
   LayoutDashboard,
   Inbox,
@@ -17,6 +16,7 @@ import {
   X,
   Stethoscope
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { PROVIDER_NAV_ITEMS } from "@/config/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/api/client";
@@ -40,6 +40,7 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  const t = useTranslations("ProviderNav");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -86,7 +87,7 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
               <span className={active ? "text-teal-300" : "text-slate-400"}>
                 {NAV_ICONS[item.href]}
               </span>
-              <span>{item.label}</span>
+              <span>{t(item.i18nKey as any)}</span>
             </span>
             {item.href === "/provider/notifications" && unreadCount > 0 ? (
               <span className="rounded-full bg-teal-500 px-2 py-0.5 text-xs font-semibold text-slate-950">
@@ -110,7 +111,7 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
           <div>
             <p className="text-sm font-bold text-white">Tabibi Go</p>
             <p className="text-[11px] font-medium text-teal-300">
-              Provider Portal
+              {t("portalLabel")}
             </p>
           </div>
         </div>
@@ -122,7 +123,7 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
             <p className="truncate text-xs font-medium text-white">
               {user?.email}
             </p>
-            <p className="text-[11px] text-slate-400">Healthcare Practitioner</p>
+            <p className="text-[11px] text-slate-400">{t("practitioner")}</p>
           </div>
           <Button
             variant="ghost"
@@ -131,7 +132,7 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
             className="w-full justify-start text-rose-300 hover:bg-rose-950/60 hover:text-rose-200"
           >
             <LogOut className="h-4 w-4" />
-            Sign Out
+            {t("signOut")}
           </Button>
         </div>
       </aside>
@@ -151,12 +152,12 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500 text-slate-950">
                   <Stethoscope className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-bold text-white">Provider Portal</span>
+                <span className="text-sm font-bold text-white">{t("portalLabel")}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
-                aria-label="Close provider navigation"
+                aria-label={t("closeNav")}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800"
               >
                 <X className="h-5 w-5" />
@@ -171,7 +172,7 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
                 className="w-full justify-start text-rose-300 hover:bg-rose-950/60"
               >
                 <LogOut className="h-4 w-4" />
-                Sign Out
+                {t("signOut")}
               </Button>
             </div>
           </aside>
@@ -184,13 +185,13 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              aria-label="Open provider navigation"
+              aria-label={t("openNav")}
               className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-teal-300">
-              Clinical Provider Workspace
+              {t("workspaceLabel")}
             </span>
           </div>
 
@@ -198,17 +199,17 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/provider/notifications"
               className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-              aria-label="Notifications"
+              aria-label={t("notifications")}
             >
               <Bell className="h-5 w-5" />
               {unreadCount > 0 ? (
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-teal-600" />
+                <span className="absolute top-1.5 end-1.5 h-2 w-2 rounded-full bg-teal-600" />
               ) : null}
             </Link>
             <Link href="/provider/applications">
               <Button size="sm" variant="secondary">
                 <Inbox className="h-4 w-4" />
-                <span className="hidden sm:inline">Open Requests</span>
+                <span className="hidden sm:inline">{t("openRequests")}</span>
               </Button>
             </Link>
           </div>
