@@ -20,30 +20,18 @@ const hashOTP = (email, code, purpose) => {
 };
 
 const createOTP = async (email, purpose) => {
-    console.log("CREATE OTP FUNCTION STARTED!");
   const code = generateOTP();
 
   const codeHash = hashOTP(email, code, purpose);
 
   const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
-  const savedOTP = await OTPCode.create({
+  await OTPCode.create({
     email,
     codeHash,
     purpose,
     expiresAt
   });
-
-  console.log("OTP Saved Successfully!");
-  console.log("Database:", savedOTP.db.name);
-  console.log("MongoDB Host:", savedOTP.db.host);
-  console.log("Collection:", savedOTP.collection.name);
-  console.log("OTP ID:", savedOTP._id);
-  const checkOTP = await OTPCode.findById(savedOTP._id);
-  console.log("Mongoose Collection:", OTPCode.collection.name);
-console.log("Total OTP Documents:", await OTPCode.countDocuments());
-
-console.log("OTP visible after save:", Boolean(checkOTP));
 
   return code;
 };

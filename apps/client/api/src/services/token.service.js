@@ -116,9 +116,12 @@ const rotateRefreshToken = async (rawRefreshToken) => {
     refreshToken: newRefreshToken,
     user: {
       id: user._id,
+      fullName: user.fullName || "",
       email: user.email,
+      phone: user.phone || null,
       role: user.role,
-      emailVerified: user.emailVerified
+      emailVerified: user.emailVerified,
+      phoneVerified: user.phoneVerified
     }
   };
 };
@@ -153,5 +156,7 @@ module.exports = {
   verifyAccessToken,
   rotateRefreshToken,
   revokeRefreshToken,
-  hashToken
+  hashToken,
+  getAccessTokenExpiry,
+  parseDurationMs
 };

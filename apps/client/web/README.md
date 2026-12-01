@@ -1,30 +1,33 @@
 # Tabibi Go – Client Frontend (`apps/client/web`)
 
-Next.js App Router frontend for **Tabibi Go** Patients and Healthcare Providers, connecting to the independent Client Express API (`apps/client/api`).
+Client-facing Next.js web application for **Tabibi Go**, a licensed home-visit healthcare platform in Egypt connecting **Patients** with credential-verified **Nurses** and **Physical Therapists**.
 
-## Architecture Separation
+> **Current Phase:** Foundation structure & centralized architecture documentation only. Preserved `create-next-app` bootstrap files remain intact until feature implementation begins.
 
-- `(public)/`: Landing page, service discovery, service details, public provider profiles, about, and contact.
-- `(auth)/`: Login, registration, password recovery, OTP verification, and password reset with role-based redirection.
-- `(patient)/`: Dedicated Patient layout, sidebar navigation, dashboard, service requests & offer selection, bookings, post-booking chat, notifications, and patient profile/verification.
-- `(provider)/`: Dedicated Provider layout, sidebar navigation, dashboard, open request applications & offers, bookings lifecycle, weekly schedule, catalog services, credential documents/onboarding, post-booking chat, notifications, and clinical profile.
+## Verified Stack
+- **Framework:** Next.js `16.4.6` (App Router, Turbopack, `cacheComponents: true`, `partialPrefetching: true`)
+- **UI Library:** React `19.3.0` & React DOM `19.3.0`
+- **Language:** JavaScript (ES6+) / JSX with `@/*` path alias in `jsconfig.json` (no TypeScript)
+- **Styling:** Tailwind CSS `4.3.3` with `@tailwindcss/turbopack`
+- **Linting:** ESLint `^9` + `eslint-config-next` `16.4.6` (`core-web-vitals`)
 
-> Financial features (Provider Wallet, Balance, Commission Rules, Ledger, Top-Ups, and Payment Gateway) are intentionally deferred and excluded.
+## Scripts (`package.json`)
+- `npm run dev` — Start development server (`next dev`)
+- `npm run build` — Create production build (`next build`)
+- `npm run start` — Start production server (`next start`)
+- `npm run lint` — Run ESLint (`eslint`)
 
-## Development Setup
+## Environment Setup
+1. Copy `.env.example` to `.env.local`.
+2. Configure `NEXT_PUBLIC_CLIENT_API_URL=http://localhost:5000` (pointing exclusively to `apps/client/api`).
+3. Never commit `.env` files or secrets.
 
-```powershell
-cd d:\Khaled-Projects\tabibi-go\apps\client\web
-Copy-Item .env.example .env.local
-npm install
-npm run dev
-```
-
-Ensure the Client Express API (`apps/client/api`) is running on port `5000` (`http://localhost:5000/api`).
-
-## Scripts
-
-- `npm run dev` — Start development server on port `3000`
-- `npm run typecheck` — Run TypeScript compiler check (`tsc --noEmit`)
-- `npm run lint` — Run ESLint
-- `npm run build` — Build production Next.js bundle
+## Centralized Architecture Documentation
+All frontend documentation is centralized under [docs/client-frontend/](./docs/client-frontend/):
+- [PROJECT_STRUCTURE.md](./docs/client-frontend/PROJECT_STRUCTURE.md) — Directory tree, boundaries, shared infrastructure & deferred financial exclusions
+- [ROUTES.md](./docs/client-frontend/ROUTES.md) — Route groups, layouts & complete page inventory
+- [FEATURES.md](./docs/client-frontend/FEATURES.md) — Domain feature modules (`src/features/*`)
+- [COMPONENTS.md](./docs/client-frontend/COMPONENTS.md) — Shared component tiers (`ui`, `layout`, `shared`, `forms`)
+- [DESIGN_SYSTEM.md](./docs/client-frontend/DESIGN_SYSTEM.md) — Brand palette, Light/Dark tokens, Tailwind v4 `@theme inline` classes, effects & RTL/LTR rules
+- [API_ARCHITECTURE.md](./docs/client-frontend/API_ARCHITECTURE.md) — `apps/client/api` transport, endpoint catalog & contract gaps
+- [DEVELOPMENT_GUIDELINES.md](./docs/client-frontend/DEVELOPMENT_GUIDELINES.md) — JavaScript conventions, Next.js 16 / RSC patterns, state management & implementation phases

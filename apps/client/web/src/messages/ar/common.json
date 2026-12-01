@@ -1,0 +1,33 @@
+{
+  "app": {
+    "name": "طبيبي جو",
+    "description": "خدمات طبية في البيت: علاج طبيعي وتمريض وكشف منزلي."
+  },
+  "loading": "جاري التحميل…",
+  "theme": {
+    "toLight": "التبديل للوضع الفاتح",
+    "toDark": "التبديل للوضع الغامق"
+  },
+  "language": {
+    "switchTo": "English"
+  },
+  "session": {
+    "signedInAs": "إنت داخل باسم {name}",
+    "role": {
+      "patient": "حساب مريض",
+      "provider": "حساب مقدم خدمة",
+      "none": "لسه مااخترتش نوع الحساب"
+    },
+    "logout": "خروج",
+    "signIn": "ادخل"
+  },
+  "placeholder": {
+    "home": "الصفحة الرئيسية",
+    "providerOnboarding": "تجهيز حساب مقدم الخدمة",
+    "providerDashboard": "لوحة مقدم الخدمة",
+    "soon": "الصفحة دي لسه بتتعمل."
+  },
+  "footer": {
+    "copyright": "© {year} طبيبي جو"
+  }
+}

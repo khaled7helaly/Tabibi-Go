@@ -2,6 +2,7 @@
 const User = require("../models/User");
 const crypto = require("crypto");
 const OTPCode = require("../models/OTPCode");
+const { normalizePhone } = require("../utils/phone");
 const {
   generateAccessToken,
   generateRefreshToken,
@@ -9,58 +10,123 @@ const {
   revokeRefreshToken
 } = require("./token.service");
 
-// Register User
-const registerUser = async ({ email, password, role }) => {
-  const existingUser = await User.findOne({ email });
+// Error with an HTTP status, a machine-readable code and (optionally) the form field it belongs to.
+const httpError = (statusCode, code, message, field) => {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  error.code = code;
+  if (field) error.field = field;
+  return error;
+};
 
-  if (existingUser) {
-    const error = new Error("Email is already registered.");
-    error.statusCode = 409;
-    throw error;
+const emailTakenError = () => httpError(409, "EMAIL_TAKEN", "Email is already registered.", "email");
+const phoneTakenError = () => httpError(409, "PHONE_TAKEN", "Phone number is already registered.", "phone");
+const invalidCredentialsError = () =>
+  httpError(401, "INVALID_CREDENTIALS", "Incorrect phone number or password.", "password");
+
+// The user object every auth response returns.
+const toPublicUser = (user) => ({
+  id: user._id,
+  fullName: user.fullName ?? null,
+  email: user.email ?? null,
+  phone: user.phone ?? null,
+  role: user.role,
+  emailVerified: Boolean(user.emailVerified),
+  phoneVerified: Boolean(user.phoneVerified),
+  providerOnboardingComplete: Boolean(user.providerOnboardingComplete)
+});
+
+// Register User
+const registerUser = async ({ fullName, email, phone, password, role = "patient" }) => {
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const normalizedPhone = normalizePhone(phone);
+  if (!normalizedPhone) {
+    throw httpError(400, "VALIDATION_ERROR", "Please enter a valid Egyptian mobile number.", "phone");
   }
 
-  const user = await User.create({
-    email,
-    password,
-    role,
-    emailVerified: false
-  });
+  const safeRole = role || "patient";
+  if (!["patient", "provider"].includes(safeRole)) {
+    throw httpError(400, "VALIDATION_ERROR", "Role must be patient or provider.", "role");
+  }
 
-  return user;
+  const [emailExists, phoneExists] = await Promise.all([
+    User.exists({ email: normalizedEmail }),
+    User.exists({ phone: normalizedPhone })
+  ]);
+
+  if (emailExists) throw emailTakenError();
+  if (phoneExists) throw phoneTakenError();
+
+  let user;
+  try {
+    user = await User.create({
+      fullName: String(fullName).trim().replace(/\s+/g, " "),
+      email: normalizedEmail,
+      phone: normalizedPhone,
+      password,
+      role: safeRole,
+      emailVerified: false
+    });
+  } catch (err) {
+    // Race between the existence check and the insert: map the unique-index violation to the same codes.
+    if (err?.code === 11000) {
+      const key = Object.keys(err.keyPattern || err.keyValue || {})[0];
+      throw key === "phone" ? phoneTakenError() : emailTakenError();
+    }
+    throw err;
+  }
+
+  const accessToken = generateAccessToken(user);
+  const refreshToken = await generateRefreshToken(user);
+
+  return {
+    user: toPublicUser(user),
+    tokens: {
+      accessToken,
+      refreshToken
+    }
+  };
+};
+
+// Finds the user for a login identifier: an email when it contains "@", otherwise an Egyptian mobile.
+const findUserByIdentifier = async (identifier) => {
+  const value = typeof identifier === "string" ? identifier.trim() : "";
+  if (!value) return null;
+
+  if (value.includes("@")) {
+    return User.findOne({ email: value.toLowerCase() }).select("+password");
+  }
+
+  const phone = normalizePhone(value);
+  if (!phone) return null;
+
+  return User.findOne({ phone }).select("+password");
 };
 
 // Login User
-const loginUser = async ({ email, password }) => {
-  // 1. Find user and include password
-  const user = await User.findOne({ email }).select("+password");
+const loginUser = async ({ identifier, phone, email, password }) => {
+  // 1. Find user (by phone or email) and include password
+  const user = await findUserByIdentifier(identifier ?? phone ?? email);
 
-  if (!user) {
-    const error = new Error("Invalid email or password.");
-    error.statusCode = 401;
-    throw error;
+  if (!user || !user.password) {
+    throw invalidCredentialsError();
   }
 
-  // 2. Check email verification
-  if (!user.emailVerified) {
-    const error = new Error("Please verify your email first.");
-    error.statusCode = 403;
-    throw error;
-  }
-
-  // 3. Check account status
-  if (!user.isActive) {
-    const error = new Error("Your account is inactive.");
-    error.statusCode = 403;
-    throw error;
-  }
-
-  // 4. Compare password
+  // 2. Compare password first so the response does not reveal account state to a wrong password
   const isPasswordMatch = await user.comparePassword(password);
 
   if (!isPasswordMatch) {
-    const error = new Error("Invalid email or password.");
-    error.statusCode = 401;
-    throw error;
+    throw invalidCredentialsError();
+  }
+
+  // 3. Check verification (legacy phone-less email-only accounts still require email verification)
+  if (!user.emailVerified && !user.phone) {
+    throw httpError(403, "UNVERIFIED", "Please verify your account first.");
+  }
+
+  // 4. Check account status
+  if (!user.isActive) {
+    throw httpError(403, "ACCOUNT_INACTIVE", "Your account is inactive.");
   }
 
   // 5. Generate Access & Refresh tokens
@@ -68,12 +134,7 @@ const loginUser = async ({ email, password }) => {
   const refreshToken = await generateRefreshToken(user);
 
   return {
-    user: {
-      id: user._id,
-      email: user.email,
-      role: user.role,
-      emailVerified: user.emailVerified
-    },
+    user: toPublicUser(user),
     tokens: {
       accessToken,
       refreshToken
@@ -140,6 +201,8 @@ const resetPassword = async ({ resetToken, newPassword }) => {
 };
 
 module.exports = {
+  httpError,
+  toPublicUser,
   registerUser,
   loginUser,
   refreshAuthToken,
