@@ -1,23 +1,23 @@
 const User = require("../models/User");
 const { verifyAccessToken } = require("../services/token.service");
+const { getSessionTokenFromRequest } = require("../utils/sessionCookie");
 
 /**
  * Authentication Middleware:
- * Extracts Bearer token from Authorization header, validates JWT,
- * verifies user existence and status, and attaches req.user.
+ * Extracts JWT from Authorization Bearer header or httpOnly session cookie,
+ * validates JWT, verifies user existence and status, and attaches req.user.
  */
 const authenticate = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
+    const token = getSessionTokenFromRequest(req);
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!token) {
       return res.status(401).json({
         success: false,
+        code: "UNAUTHORIZED",
         message: "Authentication token missing or invalid format."
       });
     }
-
-    const token = authHeader.split(" ")[1];
 
     let decoded;
     try {
@@ -51,7 +51,7 @@ const authenticate = async (req, res, next) => {
       });
     }
 
-    if (!user.emailVerified) {
+    if (!user.emailVerified && !user.phone) {
       return res.status(403).json({
         success: false,
         message: "Please verify your email address."

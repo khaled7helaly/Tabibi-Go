@@ -1,0 +1,33 @@
+{
+  "app": {
+    "name": "Tabibi Go",
+    "description": "Medical care at home: physiotherapy, nursing and home check-ups."
+  },
+  "loading": "Loading…",
+  "theme": {
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
+  },
+  "language": {
+    "switchTo": "العربية"
+  },
+  "session": {
+    "signedInAs": "Signed in as {name}",
+    "role": {
+      "patient": "Patient account",
+      "provider": "Provider account",
+      "none": "No account type yet"
+    },
+    "logout": "Sign out",
+    "signIn": "Sign in"
+  },
+  "placeholder": {
+    "home": "Home",
+    "providerOnboarding": "Provider setup",
+    "providerDashboard": "Provider dashboard",
+    "soon": "This page is on its way."
+  },
+  "footer": {
+    "copyright": "© {year} Tabibi Go"
+  }
+}

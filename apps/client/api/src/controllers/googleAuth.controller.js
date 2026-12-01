@@ -3,6 +3,8 @@ const User = require("../models/User");
 const PatientProfile = require("../models/PatientProfile");
 const ProviderProfile = require("../models/ProviderProfile");
 const { generateAccessToken, generateRefreshToken } = require("../services/token.service");
+const { toPublicUser } = require("../services/auth.service");
+const { setSessionCookie } = require("../utils/sessionCookie");
 
 const PENDING_TOKEN_SECRET = process.env.JWT_PENDING_SECRET || process.env.JWT_ACCESS_SECRET || "default_pending_secret";
 
@@ -51,7 +53,8 @@ const decodeGoogleToken = (idToken) => {
  */
 const googleSignIn = async (req, res, next) => {
   try {
-    const { idToken, role } = req.body;
+    const idToken = req.body?.idToken || req.body?.credential;
+    const role = req.body?.role;
     const googlePayload = decodeGoogleToken(idToken);
 
     let user = await User.findOne({
@@ -63,6 +66,9 @@ const googleSignIn = async (req, res, next) => {
       if (!user.googleId) {
         user.googleId = googlePayload.googleId;
       }
+      if (!user.fullName && googlePayload.name) {
+        user.fullName = googlePayload.name;
+      }
       if (!user.emailVerified) {
         user.emailVerified = true;
       }
@@ -70,17 +76,14 @@ const googleSignIn = async (req, res, next) => {
 
       const accessToken = generateAccessToken(user);
       const refreshToken = await generateRefreshToken(user);
+      setSessionCookie(res, accessToken);
 
       return res.status(200).json({
         success: true,
         message: "Signed in with Google successfully.",
         data: {
-          user: {
-            id: user._id,
-            email: user.email,
-            role: user.role,
-            emailVerified: user.emailVerified
-          },
+          user: toPublicUser(user),
+          isNew: false,
           tokens: {
             accessToken,
             refreshToken
@@ -107,6 +110,7 @@ const googleSignIn = async (req, res, next) => {
 
     // Create user immediately with verified Google email
     user = await User.create({
+      fullName: googlePayload.name || undefined,
       email: googlePayload.email,
       googleId: googlePayload.googleId,
       role,
@@ -124,17 +128,14 @@ const googleSignIn = async (req, res, next) => {
 
     const accessToken = generateAccessToken(user);
     const refreshToken = await generateRefreshToken(user);
+    setSessionCookie(res, accessToken);
 
     return res.status(201).json({
       success: true,
       message: "Google account registered and signed in successfully.",
       data: {
-        user: {
-          id: user._id,
-          email: user.email,
-          role: user.role,
-          emailVerified: user.emailVerified
-        },
+        user: toPublicUser(user),
+        isNew: true,
         tokens: {
           accessToken,
           refreshToken

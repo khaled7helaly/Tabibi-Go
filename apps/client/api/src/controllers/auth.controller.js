@@ -3,73 +3,76 @@ const {
   loginUser,
   refreshAuthToken,
   logoutUser,
-  resetPassword: resetPasswordService
+  resetPassword: resetPasswordService,
+  toPublicUser
 } = require("../services/auth.service");
+const { setSessionCookie, clearSessionCookie } = require("../utils/sessionCookie");
+
+const sendError = (res, error, fallback = "Internal server error.") =>
+  res.status(error.statusCode || 500).json({
+    success: false,
+    ...(error.code ? { code: error.code } : {}),
+    ...(error.field ? { field: error.field } : {}),
+    message: error.message || fallback
+  });
 
 // Register
 const register = async (req, res) => {
   try {
-    const { email, password, role } = req.body;
+    const { fullName, email, phone, password, role } = req.body;
 
-    const user = await registerUser({
+    const result = await registerUser({
+      fullName,
       email,
+      phone,
       password,
       role
     });
 
+    setSessionCookie(res, result.tokens.accessToken);
+
     return res.status(201).json({
       success: true,
-      message: "Account created successfully. Please verify your email.",
+      message: "Account created successfully.",
       data: {
-        user: {
-          id: user._id,
-          email: user.email,
-          role: user.role,
-          emailVerified: user.emailVerified
-        }
+        user: result.user
       }
     });
-
   } catch (error) {
     console.error("Register Error:", error.message);
-
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || "Internal server error."
-    });
+    return sendError(res, error);
   }
 };
 
 // Login
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { identifier, phone, email, password } = req.body;
 
     const result = await loginUser({
+      identifier,
+      phone,
       email,
       password
     });
+
+    setSessionCookie(res, result.tokens.accessToken);
 
     return res.status(200).json({
       success: true,
       message: "Login successful.",
       data: result
     });
-
   } catch (error) {
     console.error("Login Error:", error.message);
-
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || "Internal server error."
-    });
+    return sendError(res, error);
   }
 };
 
 // Refresh Token
 const refreshTokenController = async (req, res) => {
   try {
-    const { refreshToken } = req.body;
+    const { refreshToken } = req.body || {};
 
     const result = await refreshAuthToken(refreshToken);
 
@@ -80,20 +83,20 @@ const refreshTokenController = async (req, res) => {
     });
   } catch (error) {
     console.error("Refresh Token Error:", error.message);
-
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || "Internal server error."
-    });
+    return sendError(res, error);
   }
 };
 
 // Logout
 const logout = async (req, res) => {
   try {
-    const { refreshToken } = req.body;
+    const refreshToken = req.body?.refreshToken;
 
-    await logoutUser(refreshToken);
+    if (refreshToken) {
+      await logoutUser(refreshToken);
+    }
+
+    clearSessionCookie(res);
 
     return res.status(200).json({
       success: true,
@@ -101,11 +104,7 @@ const logout = async (req, res) => {
     });
   } catch (error) {
     console.error("Logout Error:", error.message);
-
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || "Internal server error."
-    });
+    return sendError(res, error);
   }
 };
 
@@ -123,18 +122,13 @@ const resetPasswordController = async (req, res) => {
       success: true,
       message: "Password reset successfully."
     });
-
   } catch (error) {
     console.error("Reset Password Error:", error.message);
-
-    return res.status(error.statusCode || 500).json({
-      success: false,
-      message: error.message || "Internal server error."
-    });
+    return sendError(res, error);
   }
 };
 
-// Get current user (protected verification endpoint)
+// Get current user
 const getMe = async (req, res) => {
   try {
     return res.status(200).json({
@@ -142,10 +136,7 @@ const getMe = async (req, res) => {
       message: "User profile retrieved successfully.",
       data: {
         user: {
-          id: req.user._id,
-          email: req.user.email,
-          role: req.user.role,
-          emailVerified: req.user.emailVerified,
+          ...toPublicUser(req.user),
           isActive: req.user.isActive,
           createdAt: req.user.createdAt
         }
