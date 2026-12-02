@@ -280,3 +280,68 @@
   --mosaic-teal-deep: #154649;
   --mosaic-peach: #3a312b;
 }
+
+/* ============================================================
+   Provider area tokens (Feature 02: Provider workspace)
+   HEX values live here only; components and CSS files use the
+   variables. The badge is a physical object, so it keeps its
+   colors in both themes (only the shadows and hero deepen in dark mode).
+   ============================================================ */
+:root {
+  /* Hero band on the provider home */
+  --hero-bg: #075458;
+  --hero-bg-2: #032d30;
+  --hero-fg: #ffffff;
+  --hero-muted: #b3d8d9;
+  --hero-accent: #a6e5e4;
+  --hero-glow: rgb(57 168 173 / 0.45);
+  --hero-line: rgb(255 255 255 / 0.05);
+  --hero-shape: rgb(255 255 255 / 0.05);
+  --hero-pill: rgb(255 255 255 / 0.08);
+  --hero-pill-solid: rgb(0 0 0 / 0.32);
+  --hero-pill-border: rgb(255 255 255 / 0.26);
+  --hero-switch-on: #7fd3d6;
+
+  /* Hanging badge (الكارنيه) */
+  --badge-bg: #0b6064;
+  --badge-bg-2: #053a3d;
+  --badge-fg: #ffffff;
+  --badge-muted: #aad4d5;
+  --badge-accent: #8fdcdc;
+  --badge-ring: #e9f5f5;
+  --badge-photo-bg: #0f7075;
+  --badge-slot: #032326;
+  --badge-slot-shadow: rgb(0 0 0 / 0.5);
+  --badge-chip-bg: #d6efef;
+  --badge-chip-fg: #053b3e;
+  --badge-band: rgb(0 0 0 / 0.22);
+  --badge-shape-1: rgb(255 255 255 / 0.07);
+  --badge-shape-2: rgb(143 220 220 / 0.18);
+  --badge-sticker: #ffffff;
+  --badge-sticker-fg: #3b5153;
+  --badge-sheen: rgb(255 255 255 / 0.2);
+  --badge-edge: rgb(255 255 255 / 0.16);
+  --badge-shadow: rgb(4 32 34 / 0.34);
+
+  /* Lanyard */
+  --lanyard-strap: #0e3134;
+  --lanyard-strap-edge: #081f21;
+  --lanyard-stitch: rgb(255 255 255 / 0.22);
+  --lanyard-text: rgb(255 255 255 / 0.62);
+  --lanyard-metal: #cfd8da;
+  --lanyard-metal-shade: #8d9a9d;
+
+  /* Collapsed-sidebar tooltip */
+  --pv-tip-bg: #051b1d;
+  --pv-tip-fg: #ffffff;
+}
+
+[data-theme='dark'] {
+  --hero-bg: #063c40;
+  --hero-bg-2: #021a1c;
+  --hero-glow: rgb(57 168 173 / 0.3);
+  --badge-shadow: rgb(0 0 0 / 0.55);
+  --badge-edge: rgb(255 255 255 / 0.12);
+  --pv-tip-bg: #eaf4f4;
+  --pv-tip-fg: #051b1d;
+}

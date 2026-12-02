@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { tokens } from '@/components/ui/tokens';
+import { pickMessages } from '@/i18n/pick-messages';
 import { getDirection, routing } from '@/i18n/routing';
 import { plexArabic } from '@/lib/fonts';
+import { SITE_URL } from '@/lib/site';
 import { cn } from '@/lib/utils/cn';
 import AppProviders from '@/providers/AppProviders';
 
@@ -16,6 +18,7 @@ export async function generateMetadata({ params }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'common' });
   return {
+    metadataBase: new URL(SITE_URL),
     title: { template: `%s | ${t('app.name')}`, default: t('app.name') },
     description: t('app.description'),
   };
@@ -32,7 +35,7 @@ export default async function LocaleLayout({ children, params }) {
   return (
     <html lang={locale} dir={dir} className={plexArabic.variable} suppressHydrationWarning>
       <body className={cn(plexArabic.className, tokens.page, tokens.text, 'antialiased')}>
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={pickMessages(messages, ['common'])}>
           <AppProviders dir={dir}>{children}</AppProviders>
         </NextIntlClientProvider>
       </body>

@@ -29,5 +29,12 @@
   },
   "footer": {
     "copyright": "© {year} Tabibi Go"
+  },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "body": "The link may be wrong, or the page was removed.",
+    "cta": "Home",
+    "providerTitle": "This profile isn't available",
+    "providerBody": "The link may be wrong, or the provider isn't available right now."
   }
 }

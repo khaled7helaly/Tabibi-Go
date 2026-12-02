@@ -2,6 +2,7 @@ const {
   createProviderApplication,
   getMyApplication
 } = require("../services/providerApplication.service");
+const { getMyAssessments } = require("../services/assessment.service");
 
 const createApplication = async (req, res) => {
   try {
@@ -74,7 +75,26 @@ const getApplicationStatus = async (req, res) => {
   }
 };
 
+// Read-only: the interviews / practical exams the Admin scheduled for the provider's own application.
+const getAssessments = async (req, res) => {
+  try {
+    const data = await getMyAssessments(req.user._id);
+    return res.status(200).json({
+      success: true,
+      message: "Assessments retrieved successfully.",
+      data
+    });
+  } catch (error) {
+    console.error("Get Assessments Error:", error.message);
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error."
+    });
+  }
+};
+
 module.exports = {
   createApplication,
-  getApplicationStatus
+  getApplicationStatus,
+  getAssessments
 };

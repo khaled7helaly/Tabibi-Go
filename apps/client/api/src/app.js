@@ -26,7 +26,16 @@ const app = express();
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
-app.use("/uploads", express.static(path.join(__dirname, "../storage/documents")));
+// Same folder multer writes to (STORAGE_PATH or storage/documents): files are at /uploads/<userId>/<file>.
+app.use("/uploads", express.static(path.resolve(process.env.STORAGE_PATH || path.join(__dirname, "../storage/documents"))));
+// Provider profile photos are public (they appear on the public profile and in the Admin dashboard).
+app.use(
+  "/avatars",
+  express.static(path.resolve(process.env.AVATAR_STORAGE_PATH || path.join(__dirname, "../storage/avatars")), {
+    maxAge: "30d",
+    immutable: true
+  })
+);
 
 // Existing Routes (preserved for full backward compatibility)
 app.use("/api/auth", authRoutes);

@@ -13,6 +13,7 @@
 
 const ProviderDocument = require("../models/ProviderDocument");
 const { UserDocument } = require("../models/UserDocument");
+const { localFileUrl } = require("../utils/localFileUrl");
 
 // Client document type -> shared DOCUMENT_TYPES (SCHEMA.md section 3). Types not listed here (the
 // patient-only `profile_photo`, `proof_of_address`, ...) are intentionally skipped.
@@ -54,12 +55,11 @@ const mapDocumentType = (clientType) => CLIENT_DOCUMENT_TYPE_TO_SHARED[clientTyp
 // permanent public URL: private documents must never be exposed that way.
 //   * R2 documents: the opaque object key. The Admin API turns it into a short-lived presigned GET URL.
 //   * Local documents: an absolute URL under the Client's /uploads static route (legacy transition path).
+//   * Local files live in <uploads>/<userId>/<file>, so the URL includes the user folder (see utils/localFileUrl).
 const buildFileUrl = (doc) => {
   if (doc.storageProvider === "r2" && doc.storageKey) return doc.storageKey;
   if (doc.fileUrl && /^https?:\/\//i.test(doc.fileUrl)) return doc.fileUrl;
-  if (!doc.storedFileName) return null;
-  const base = (process.env.CLIENT_PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/+$/, "");
-  return `${base}/uploads/${doc.storedFileName}`;
+  return localFileUrl(doc);
 };
 
 /**
@@ -93,12 +93,13 @@ const syncProviderDocuments = async ({ providerId, applicationId, userId }) => {
 
     const status = CLIENT_STATUS_TO_SHARED[doc.status] || "pending";
 
+    // fileUrl / fileName are $set on every run (not only on insert): this repairs rows that were bridged
+    // earlier with a broken local URL. They are file references only - the review fields stay untouched.
+    const fileRef = { fileUrl, fileName: doc.originalFileName };
     const insert = {
       applicationId,
       providerId,
       documentType: sharedType,
-      fileUrl,
-      fileName: doc.originalFileName,
       status
     };
 
@@ -114,7 +115,11 @@ const syncProviderDocuments = async ({ providerId, applicationId, userId }) => {
 
     try {
       // `_id` in the filter makes the write idempotent AND preserves the one-version-to-one-row link.
-      const res = await ProviderDocument.updateOne({ _id: doc._id }, { $setOnInsert: insert }, { upsert: true });
+      const res = await ProviderDocument.updateOne(
+        { _id: doc._id },
+        { $setOnInsert: insert, $set: fileRef },
+        { upsert: true }
+      );
       if (res.upsertedCount > 0) result.created += 1;
       else result.skipped += 1;
     } catch (err) {

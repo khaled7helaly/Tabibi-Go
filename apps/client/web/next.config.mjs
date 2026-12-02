@@ -7,6 +7,9 @@ const DEFAULT_CLIENT_API_URL = 'http://localhost:5000/api';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    '/api/og/providers/[id]': ['./src/features/provider/og/fonts/**'],
+  },
   turbopack: {
     rules: {
       '*.css': {
