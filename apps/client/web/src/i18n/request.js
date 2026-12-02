@@ -3,7 +3,7 @@ import { getRequestConfig } from 'next-intl/server';
 import { routing } from './routing';
 
 // One JSON file per namespace and locale: src/messages/<locale>/<namespace>.json
-const NAMESPACES = ['common', 'auth'];
+const NAMESPACES = ['common', 'auth', 'provider'];
 
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
@@ -16,5 +16,5 @@ export default getRequestConfig(async ({ requestLocale }) => {
     ]),
   );
 
-  return { locale, messages: Object.fromEntries(entries) };
+  return { locale, messages: Object.fromEntries(entries), timeZone: 'Africa/Cairo' };
 });

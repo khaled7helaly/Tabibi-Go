@@ -1,0 +1,54 @@
+import '@/features/provider/styles/provider.css';
+import { cookies } from 'next/headers';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, setRequestLocale } from 'next-intl/server';
+import { AUTH_ROUTES, HOME_ROUTES, INTENT_PROVIDER, ROLES } from '@/features/auth/constants';
+import { getServerUser } from '@/features/auth/services/auth-server';
+import { ProviderShell } from '@/features/provider/components/shell/ProviderShell';
+import { PROVIDER_ROUTES, SIDEBAR_COOKIE } from '@/features/provider/constants/routes';
+import { redirect } from '@/i18n/navigation';
+import { pickMessages } from '@/i18n/pick-messages';
+import { accentArabic, accentLatin } from '@/lib/fonts';
+import { cn } from '@/lib/utils/cn';
+
+// Private workspace: never indexed.
+export const metadata = {
+  robots: { index: false, follow: false },
+};
+
+/**
+ * Guard + shell for /provider/*. The proxy already sends visitors without a session cookie to /auth;
+ * here the session is checked against the Client API (the API still authorizes every call).
+ */
+export default async function ProviderLayout({ children, params }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const user = await getServerUser();
+  if (!user) {
+    redirect({ href: { pathname: AUTH_ROUTES.entry, query: { returnTo: PROVIDER_ROUTES.home } }, locale });
+  }
+  if (user.role !== ROLES.PROVIDER) {
+    redirect({
+      href: user.role ? HOME_ROUTES.patient : { pathname: AUTH_ROUTES.role, query: { intent: INTENT_PROVIDER } },
+      locale,
+    });
+  }
+
+  const sidebarCollapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === '1';
+  const messages = await getMessages();
+
+  return (
+    // The accent fonts are loaded for the provider pages only (as in the auth layout).
+    <div className={cn(accentArabic.variable, accentLatin.variable)}>
+      <NextIntlClientProvider messages={pickMessages(messages, ['common', 'provider'])}>
+        <ProviderShell
+          user={{ id: user.id, fullName: user.fullName, email: user.email }}
+          initialCollapsed={sidebarCollapsed}
+        >
+          {children}
+        </ProviderShell>
+      </NextIntlClientProvider>
+    </div>
+  );
+}

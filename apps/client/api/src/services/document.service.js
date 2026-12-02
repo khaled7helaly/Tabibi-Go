@@ -1,4 +1,5 @@
 const fs = require("fs");
+const { localFileUrl } = require("../utils/localFileUrl");
 const path = require("path");
 const { UserDocument } = require("../models/UserDocument");
 const { DocumentAuditLog } = require("../models/DocumentAuditLog");
@@ -351,9 +352,8 @@ const getDocumentDownloadUrl = async (documentId, userId) => {
     };
   }
 
-  // Legacy local file, served by the static /uploads route. Absolute URL so the client app can open it.
-  const base = (process.env.CLIENT_PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}`).replace(/\/+$/, "");
-  return { url: `${base}/uploads/${doc.storedFileName}`, expiresIn: null, provider: "local" };
+  // Legacy local file, served by the static /uploads route (<userId>/<file>). Absolute URL so the app can open it.
+  return { url: localFileUrl(doc), expiresIn: null, provider: "local" };
 };
 
 /**

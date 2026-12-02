@@ -16,8 +16,9 @@ export const AUTH_ROUTES = Object.freeze({
 
 export const HOME_ROUTES = Object.freeze({
   patient: '/',
-  providerOnboarding: '/provider/onboarding',
-  providerDashboard: '/provider/dashboard',
+  // The provider home shows setup progress until the account is approved, so both go to /provider.
+  providerOnboarding: '/provider',
+  providerDashboard: '/provider',
 });
 
 // How the Client API expects phone numbers: 'local' => 01XXXXXXXXX, 'e164' => +201XXXXXXXXX

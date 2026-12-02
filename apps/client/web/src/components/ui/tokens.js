@@ -76,4 +76,49 @@ export const tokens = {
 
   // Toasts
   toast: 'border border-line bg-surface-elevated text-content',
+
+  // Provider area (Feature 02)
+  // Calm, one-color navigation: the current page is ink on a light fill (teal stays for counts)
+  navActive: 'bg-surface-secondary text-content',
+  navIdle: 'text-content-secondary hover:bg-interactive-hover hover:text-content',
+  countBadge: 'bg-primary text-on-primary',
+  scrim: 'bg-black/50',
+  ringTrack: 'text-line',
+  ringValue: 'text-primary',
+  switchTrack: 'bg-line-strong data-[state=checked]:bg-primary',
+  switchThumb: 'bg-surface',
+  switchTrackOnDark: 'bg-white/25 data-[state=checked]:bg-(--hero-switch-on)',
+  switchThumbOnDark: 'bg-white',
+  // Floating tab bar on phones
+  dockSurface: 'bg-surface/90 supports-[backdrop-filter]:bg-surface/75 backdrop-blur-xl',
+  dockActive: 'bg-content text-background',
+  dockIdle: 'text-content-secondary hover:text-content',
+  dotNeutral: 'bg-line-strong',
+  dotBrand: 'bg-primary',
+  dotInfo: 'bg-status-info',
+  dotSuccess: 'bg-status-success',
+  dotWarning: 'bg-status-warning',
+  dotError: 'bg-status-error',
+  // The "new for you" inbox frame while something is waiting
+  attentionBorder: 'border-primary/40',
+  // Choice chips (districts, durations, days)
+  chip: 'border-line bg-surface text-content-secondary hover:bg-interactive-hover hover:text-content',
+  chipActive: 'border-primary bg-primary-soft text-primary',
+  // Sheets, menus and the mobile bars
+  overlaySurface: 'bg-surface-elevated',
+  barSurface: 'bg-background/90 supports-[backdrop-filter]:bg-background/75 backdrop-blur-md',
+  progressTrack: 'bg-line',
+  progressValue: 'bg-primary',
+  tabActive: 'data-[state=active]:bg-surface data-[state=active]:text-content',
+  menuItemHighlight: 'data-[highlighted]:bg-interactive-hover',
+  // Label rows that wrap a native radio or checkbox
+  choiceChecked: 'has-[:checked]:border-primary has-[:checked]:bg-primary-soft',
+  choiceFocus:
+    'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring',
+  controlAccent: 'accent-primary',
+  borderError: 'border-status-error',
+  // Lines between list items (divide-y); without a color Tailwind v4 uses currentColor
+  divideLine: 'divide-line',
+  // Text on the dark scrim (upload progress over a photo)
+  textOnScrim: 'text-white',
 };
