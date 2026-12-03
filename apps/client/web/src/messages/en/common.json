@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Tabibi Go",
-    "description": "Medical care at home: physiotherapy, nursing and home check-ups."
+    "description": "Medical care at home: physiotherapy, nursing and home check-ups.",
+    "homeTitle": "Tabibi Go: medical care at home in Egypt"
   },
   "loading": "Loading…",
   "theme": {

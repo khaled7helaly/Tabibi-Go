@@ -12,7 +12,7 @@ const absolute = (path) => `${SITE_URL}${encodeURI(path)}`;
 export default async function sitemap() {
   const home = {
     url: absolute(getPathname({ href: '/', locale: routing.defaultLocale })),
-    alternates: { languages: Object.fromEntries(routing.locales.map((locale) => [locale, absolute(getPathname({ href: '/', locale }))])) },
+    alternates: { languages: { ...Object.fromEntries(routing.locales.map((locale) => [locale, absolute(getPathname({ href: '/', locale }))])), 'x-default': absolute(getPathname({ href: '/', locale: routing.defaultLocale })) } },
   };
 
   const providers = await getPublicProviders();
@@ -23,7 +23,10 @@ export default async function sitemap() {
       lastModified: provider.updatedAt ?? undefined,
       changeFrequency: 'weekly',
       alternates: {
-        languages: Object.fromEntries(routing.locales.map((locale) => [locale, absolute(getPathname({ href: path, locale }))])),
+        languages: {
+          ...Object.fromEntries(routing.locales.map((locale) => [locale, absolute(getPathname({ href: path, locale }))])),
+          'x-default': absolute(getPathname({ href: path, locale: routing.defaultLocale })),
+        },
       },
     };
   });

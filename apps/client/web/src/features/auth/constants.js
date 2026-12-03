@@ -15,7 +15,7 @@ export const AUTH_ROUTES = Object.freeze({
 });
 
 export const HOME_ROUTES = Object.freeze({
-  patient: '/',
+  patient: '/patient/dashboard',
   // The provider home shows setup progress until the account is approved, so both go to /provider.
   providerOnboarding: '/provider',
   providerDashboard: '/provider',

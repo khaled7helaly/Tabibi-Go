@@ -9,8 +9,8 @@ export default function robots() {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
-        disallow: ['/provider$', '/provider/', '/en/provider$', '/en/provider/', '/auth', '/en/auth', '/api/'],
+        allow: ['/', '/api/og/'],
+        disallow: ['/provider$', '/provider/', '/en/provider$', '/en/provider/', '/auth', '/en/auth', '/patient', '/en/patient', '/api/'],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
