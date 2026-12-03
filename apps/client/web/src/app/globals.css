@@ -30,12 +30,12 @@
   color-scheme: light;
 
   /* Surfaces */
-  --surface-sunken: #F7F7F8;
-  --background: #F7F7F8;
+  --surface-sunken: #FBFBFC;
+  --background: #FBFBFC;
   --surface: #FFFFFF;
-  --surface-secondary: #F7F7F8;
+  --surface-secondary: #FBFBFC;
   --surface-elevated: #FFFFFF;
-  --surface-brand: #E6F2F2;
+  --surface-brand: #EDF6F6;
 
   /* Text */
   --text-primary: #051B1D;
@@ -45,9 +45,9 @@
   --text-link: #00666B;
 
   /* Borders & Focus */
-  --border: #E3E8E8;
-  --border-subtle: #EEF1F1;
-  --border-strong: #C9D3D4;
+  --border: #EAEEEE;
+  --border-subtle: #F3F5F5;
+  --border-strong: #D3DBDC;
   --border-input: #7E9193;
   --border-focus: #00666B;
   --focus-ring: #00666B;
@@ -62,9 +62,9 @@
   --accent: #73FFFF; /* Reserved token: unused in Light Mode UI */
   --accent-orange: #F2A65A;
   --on-accent-orange: #051B1D;
-  --interactive-hover: #F1F5F5;
-  --interactive-selected: #E6F2F2;
-  --disabled-bg: #EEF1F1;
+  --interactive-hover: #F6F9F9;
+  --interactive-selected: #EDF6F6;
+  --disabled-bg: #F3F5F5;
   --disabled-text: #8A9A9C;
   --overlay: rgb(5 27 29 / 45%);
 
@@ -99,12 +99,12 @@
   color-scheme: dark;
 
   /* Surfaces (deepest to highest) */
-  --surface-sunken: #031416;
-  --background: #051B1D;
-  --surface: #0B2629;
-  --surface-secondary: #0F2D30;
-  --surface-elevated: #12353A;
-  --surface-brand: #003339;
+  --surface-sunken: #020F11;
+  --background: #031416;
+  --surface: #071E21;
+  --surface-secondary: #0A2528;
+  --surface-elevated: #0E2D31;
+  --surface-brand: #002B30;
 
   /* Text */
   --text-primary: #E8F1F1;
@@ -114,9 +114,9 @@
   --text-link: #39A8AD;
 
   /* Borders & Focus */
-  --border: #17393D;
-  --border-subtle: #11302F;
-  --border-strong: #24494D;
+  --border: #133337;
+  --border-subtle: #0D2829;
+  --border-strong: #1E4145;
   --border-input: #5A7A7D;
   --border-focus: #73FFFF;
   --focus-ring: #73FFFF;
@@ -131,9 +131,9 @@
   --accent: #73FFFF;
   --accent-orange: #F2A65A;
   --on-accent-orange: #051B1D;
-  --interactive-hover: #0F2D30;
-  --interactive-selected: #003339;
-  --disabled-bg: #11302F;
+  --interactive-hover: #0A2528;
+  --interactive-selected: #002B30;
+  --disabled-bg: #0D2829;
   --disabled-text: #4C6A6D;
   --overlay: rgb(0 0 0 / 60%);
 

@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "dashboard": "Dashboard"
+  },
+  "account": {
+    "open": "Account menu"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "skip": "Skip to content",
+    "menu": "Open menu",
+    "close": "Close menu",
+    "unread": "{count, plural, one {# new notification} other {# new notifications}}",
+    "items": {
+      "dashboard": "Home",
+      "requests": "Requests",
+      "bookings": "Bookings",
+      "notifications": "Alerts",
+      "profile": "Profile"
+    },
+    "brand": "Tabibi Go",
+    "main": "Main",
+    "tagline": "Home care · Egypt",
+    "expand": "Expand sidebar",
+    "collapse": "Collapse sidebar",
+    "language": "Language",
+    "theme": "Appearance",
+    "sub": {
+      "open": "Open requests",
+      "offers": "Offers",
+      "past": "Past requests",
+      "upcoming": "Upcoming",
+      "completed": "Completed"
+    }
+  },
+  "topbar": {
+    "searchLabel": "Search for a service",
+    "searchPlaceholder": "Search for a service or provider",
+    "postRequest": "Post a care request"
+  },
+  "overview": {
+    "label": "Your account at a glance",
+    "unavailable": "Not available right now",
+    "openRequests": {
+      "title": "Open requests",
+      "sub": "{count} active"
+    },
+    "newOffers": {
+      "title": "New offers",
+      "sub": "{count} waiting"
+    },
+    "upcomingVisits": {
+      "title": "Upcoming visits",
+      "next": "next: {date}",
+      "none": "No visits scheduled"
+    },
+    "unreadMessages": {
+      "title": "Unread messages",
+      "sub": "{count} unread"
+    }
+  },
+  "hero": {
+    "label": "Discover services",
+    "title": "Your home care, organized",
+    "body": "Browse verified nurses and physical therapists, compare transparent EGP offers, and schedule trusted home visits.",
+    "cta": "Browse services",
+    "from": "from {price}",
+    "providers": "{count} verified providers near you in {area}",
+    "area": "Maadi, Cairo"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "hint": "Latest updates",
+    "empty": "No activity yet. Offers and confirmed bookings will show up here."
+  },
+  "visits": {
+    "title": "Previous visits",
+    "hint": "Completed visits",
+    "empty": "No visits yet. Your first one will show up here.",
+    "providerFallback": "Provider",
+    "serviceFallback": "Service",
+    "viewDetails": "View details",
+    "bookAgain": "Book again"
+  },
+  "errors": {
+    "load": "We could not load this.",
+    "retry": "Try again"
+  },
+  "demo": {
+    "label": "Test data",
+    "hint": "Sample records so you can see the design. They disappear when real data arrives."
+  }
+}

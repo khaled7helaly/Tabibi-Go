@@ -10,6 +10,8 @@ import { SITE_URL } from '@/lib/site';
 import { cn } from '@/lib/utils/cn';
 import AppProviders from '@/providers/AppProviders';
 
+export const viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#FBFBFC' }, { media: '(prefers-color-scheme: dark)', color: '#031416' }] };
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -21,6 +23,15 @@ export async function generateMetadata({ params }) {
     metadataBase: new URL(SITE_URL),
     title: { template: `%s | ${t('app.name')}`, default: t('app.name') },
     description: t('app.description'),
+    openGraph: {
+      type: 'website',
+      siteName: t('app.name'),
+      title: t('app.name'),
+      description: t('app.description'),
+      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
+      images: [{ url: '/api/og/providers/default', width: 1200, height: 630, alt: t('app.name') }],
+    },
+    twitter: { card: 'summary_large_image', images: ['/api/og/providers/default'] },
   };
 }
 
