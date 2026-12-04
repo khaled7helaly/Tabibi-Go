@@ -1,0 +1,41 @@
+{
+  "app": {
+    "name": "Tabibi Go",
+    "description": "Medical care at home: physiotherapy, nursing and home check-ups.",
+    "homeTitle": "Tabibi Go: medical care at home in Egypt"
+  },
+  "loading": "Loading…",
+  "theme": {
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode"
+  },
+  "language": {
+    "switchTo": "العربية"
+  },
+  "session": {
+    "signedInAs": "Signed in as {name}",
+    "role": {
+      "patient": "Patient account",
+      "provider": "Provider account",
+      "none": "No account type yet"
+    },
+    "logout": "Sign out",
+    "signIn": "Sign in"
+  },
+  "placeholder": {
+    "home": "Home",
+    "providerOnboarding": "Provider setup",
+    "providerDashboard": "Provider dashboard",
+    "soon": "This page is on its way."
+  },
+  "footer": {
+    "copyright": "© {year} Tabibi Go"
+  },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "body": "The link may be wrong, or the page was removed.",
+    "cta": "Home",
+    "providerTitle": "This profile isn't available",
+    "providerBody": "The link may be wrong, or the provider isn't available right now."
+  }
+}

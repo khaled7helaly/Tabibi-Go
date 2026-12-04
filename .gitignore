@@ -1,0 +1,29 @@
+# Dependencies (npm install brings them back)
+node_modules/
+
+# Secrets: every developer keeps their own copy and never commits it.
+# Use apps/admin/api/.env.example to see which variable NAMES are needed.
+.env
+.env.*
+# ...but keep the templates (no real values) so each backend documents its variables.
+!.env.example
+
+# Postman app workspace files (the app syncs them by itself and they can hold local values).
+# The shared collection is a local artifact: regenerate it with "npm run postman:build" in apps/admin/api.
+postman/
+.postman/
+apps/admin/api/TabibiGo-Admin.postman_collection.json
+
+# Local uploaded files and private user documents (Client API writes them here)
+storage/
+uploads/
+
+# Logs and OS / editor files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# AI coding-tool local settings (machine specific; never shared)
+.claude/
