@@ -283,6 +283,31 @@
   text-wrap: pretty;
 }
 
+.tg-intro-copy {
+  position: relative;
+  isolation: isolate;
+}
+
+.tg-intro-copy::before {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: -8rem;
+  inset-inline-start: 50%;
+  width: min(36rem, 80vw);
+  aspect-ratio: 1.6;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--primary) 18%, transparent),
+    color-mix(in srgb, var(--primary) 8%, transparent) 42%,
+    transparent 74%
+  );
+  content: '';
+  filter: blur(12px);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
 .tg-intro-mosaic > * {
   min-width: 0;
 }

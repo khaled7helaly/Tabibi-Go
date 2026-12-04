@@ -51,7 +51,7 @@ export function BrandIntroduction({ copy }) {
           </span>
         </div>
 
-        <div className="tg-intro-copy z-[1] col-span-6 flex flex-col items-center gap-5 px-4 text-center md:max-lg:col-span-7 md:items-start md:px-0 md:text-start max-md:col-span-1 max-md:gap-4">
+        <div className="tg-intro-copy z-[1] col-span-6 flex flex-col justify-center items-center gap-5 px-4 text-center md:max-lg:col-span-7 md:px-0 max-md:col-span-1 max-md:gap-4">
           <span className="tg-eyebrow">
             <span aria-hidden="true" />
             {copy.eyebrow}
