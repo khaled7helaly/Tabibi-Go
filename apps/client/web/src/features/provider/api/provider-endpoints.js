@@ -112,6 +112,6 @@ export const PROVIDER_ENDPOINTS = {
 
   // Public provider profile — mounted at GET /api/providers/:id in src/routes/publicProvider.routes.js
   publicProvider: { method: 'GET', path: (id) => `/providers/${id}` },
-  // GAP (G1): ids + names + updatedAt of approved providers, for the sitemap
+  // Public approved-provider listing; used by the sitemap and landing page.
   publicProviders: { method: 'GET', path: () => '/providers/public' },
 };

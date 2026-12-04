@@ -28,11 +28,24 @@ export async function getPublicProviders() {
   const url = apiUrl(E.publicProviders.path());
   if (!url) return [];
   try {
-    const response = await fetch(url, {
-      headers: { accept: 'application/json' },
-      next: { revalidate: 3600, tags: ['providers'] },
-    });
-    return response.ok ? adaptPublicProviders(await response.json()) : [];
+    const providers = [];
+    let page = 1;
+    let pages = 1;
+
+    do {
+      const response = await fetch(`${url}?page=${page}&limit=100`, {
+        headers: { accept: 'application/json' },
+        next: { revalidate: 3600, tags: ['providers'] },
+      });
+      if (!response.ok) return [];
+
+      const json = await response.json();
+      providers.push(...adaptPublicProviders(json));
+      pages = Math.max(1, Number(json?.pagination?.pages) || 1);
+      page += 1;
+    } while (page <= pages);
+
+    return providers;
   } catch {
     return [];
   }

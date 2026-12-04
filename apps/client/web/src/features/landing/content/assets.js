@@ -1,0 +1,50 @@
+const stitchAsset = (id) => `https://lh3.googleusercontent.com/aida/${id}`;
+
+export const LANDING_ASSETS = {
+  elderlyPatient: stitchAsset(
+    'ALJJyrAHC-FLtlKxc0RzqmUhKC-nSFhQHhNpXyudSEEmi9UeE7h-VRYVjeddzPW-dFHawwA0Qs2ZWum3PFLdTMh_mNQM9RGOdWsPkc_pkPlhRzBhqO9tqcHdCjwH0OJ5ciP_CAKfkPGHMZrYX8flN8uXGmWAZPBnelINWd0GtRN0hoXU0rGCoKBOMB2eG2LI-FkLlwM4uUuxndFei1XVFwY3PQ5Sqki0x0q6vChuIUF136kGqqL7dveBdCJ5DSkOPVI',
+  ),
+  doctorVisit: stitchAsset(
+    'ALJJyrCxU2Oes480qPFdIs837_iJa2WfgqbTd5jKg_rxAKYwnD80mDfSmK-_KMWbloMQdzmUsN2GTdE8fQSDEnDgrRVxVTXABnW5ShVNusGtsoj62jtepQqHPCDJhPZkiEqkYOWV1DyJs2MZLTKZGTg6nqRPeJ818pr3Ne51abWzV-9wyd81Vllmfq0_WT6CYtDVjRfLe6Sd9H5K6ILS-4UN_etrymENGlqdjthkNFkKXobvrZm0F4qXYPy-ssCXBbSG8Q',
+  ),
+  nurseVisit: stitchAsset(
+    'ALJJyrDAGEGABEQ2eXGdqHIsAgsSExjm9lP-Q0R6o8S_BA0CyvpB1kL1cTzL2TaRfPBNSNU3T3iZhMUWayIxML3tumi6GJ0DJrm6jKWZq45QHsSfwiYkkzBJiCraN6ApJFfZNUFRA61RAgn19MMT_VpzRUk80zFn7ORJ8av7F4tbnySL6yXrF0DlMKXfEFdcpNz0hjSMpZAu9CCS0vyNd3FFkmM46s_mpeYDYnwca529zk-ldT7kxBqU_iVVmef6QA',
+  ),
+  hero: stitchAsset(
+    'ALJJyrBLUF0hMwnY_0hcrksUeuaf_M8_a_Az-YKAbd_YY8fbPUxmCyoNsJvF7vd365uSE06jI7EbW7zmt3y82UKwWL769yo4tK9cYRCp1suQzdNPYabUz6OYmtKwoVZPYzlpJ3XiDxjfFEsWXyza449PG4xMWFwqJBhstggfVRYrG6VJHKkfjq7vqS5CLF_cR5Zju1vCYEB0DtE9Y6ADLjb8gAFwX3S5hqzp-LkFY8TCS0UOi2LKRko_8lc',
+  ),
+  providers: [
+    stitchAsset(
+      'ALJJyrCB01pRqLysXsncGOfuL6L2XFXH4SN6TlVLZ0fDEq1ZwcxjXFH3J_49kq-raKriSmadmVJH7exf4ywj_H4I6_qAH9CpTZna6DooQB1xY2zYZO1_LNNRRrmzG3CwkZa5E6anUYVq1wSoVNNRV3RzWnPP-wBbdefTE9ZeunUFA54tn4zk5dshhRs_T1Oni4ZzoQNDSgi3NBcw5jHqEDsPBs-VZrWAwApSutuyhy7TEZOOe9Y7FR6JJn9K',
+    ),
+    stitchAsset(
+      'ALJJyrBL1fkHC1erhg-lhC2d7wXwJFCmndJySYDcPNsoJTnvs-Y5Y8ik3HtFVa7XK2ru_B3NyZo5kqDDD1aBw44NCPveqK5ZIE6-U5W_SmR6v_HsWTXCvDnbquI57CT_5JFBdMFo0cvf4UNZ-iEMns4Q3UCIvUsvPW8vNDtnxbejw2Ts4IrVHHr8aEWFwvq3gJuDKleGjKVjd2KwDVbC-GU7BXZcMUbSgZyV4f2zF2qAuIAL2wLYACeUBlg',
+    ),
+    stitchAsset(
+      'ALJJyrBsOXL-3ZPCV3PVdPrxpD662149Nf7YSnLkwsSvCdNZ8-i9UwpJphUKrhruJXAGu58lZ6Pq88rnt-MszsMK24WtE-dCycbXwlYNOFdAGJasx5Sm-OxmRtM8emUn0LrS1hy49Hj-iohSD8GVh9zDyXwD7bn_O2QQS8KpZhN8q9HQf9o2625ZYWeNh8hK-pzj6PMXuKCKXBh04l990nW3lQSUWt-HfoXe0vr8n-8g25GSFZYLIT5ndbkZ',
+    ),
+    stitchAsset(
+      'ALJJyrABmjH_J4G65OLtYB1cs0Dt3lVVfDWp6pMRFe1ler9Z9MJxSvnuGVRtf4whegy5lR7jArrCqMZqkOLVal8Pw5O679rBlKUtcC2y3yHnRKbtb3ZQM_qJNy4Rt1qBCug_wA7nz_vPOWQM61WFMfQlOc9WGX4z2GDrI0IZX-5whheJXvonDB7vWqAC4vuC1EakxlEArVG7D_AqY8kA3-0SPVZypoBWFVdvy1tc4Kwkxik7PYGSby1ubLM',
+    ),
+  ],
+  services: [
+    stitchAsset(
+      'ALJJyrAVbDTGOTuC1jiHunpUxtWuoIeo9A1u8XoFa-P3qX19hOd_KRMqNrW4W9OZN_7POZVMOm0Z8i3ajqWpKqHsUZV6YLn1VTQgwWN9c9AzBiq3VIlNuoRXRkOmZK-c_PYG-Pc3DVf-DjpsvyCxRCY4MIId3qvIVxHW_AHeosj-NOKScwbU5hlP0YR7pJ1mKySGSRk4SyHfp_-DhmmuHi_3QAm6WT22mkiYEROqvH0TgOw66A14Lx-X4bul9A',
+    ),
+    stitchAsset(
+      'ALJJyrDjMvBXetPvEE_avnPRoI3cc89pEqnaUH5s_r_elHu3SVtNfeXjtxxmc10uUZ275TFE9z9gtpdzDUWFNdyLYK4S-z8Bf2FT-2LY7Rbe0MoKfZ6SvlqMneOx1bE4TeYkE_8O5vT91kdXqFZzp82U4sfT1a0GxcpucLMxzDOnfg2C5TlPuWTp7jJoOwcAHd9tZCRH2CY0nRMYh51TZD4LWp4o-cslzxrH3CS3lFBKb8MYcvZjbZDqxWp5',
+    ),
+    stitchAsset(
+      'ALJJyrBfGAKZJKRI9V6wAS1xtVIj4Kb8rLH4sTnQ5eBe8rVp-uD5a4N_ImmLOrDoEJvnRFDWpI05h0FAbFR6REldSsg_DBRIBmNSNUXLpQE4r6703ZK0OMVHqnSeqE_ZOkAZLnjQ7ikNkQum7-5XSpRJfmz-ZWPg7TAtCkoM6t2x7U5F1_5EyqZZshTHRGhFzfPsaJsRvNhOTVE23S7yHGTV5dPfHZxxX_EJEL8b-m5Dc0XiSfBJ3Sv3NWjF',
+    ),
+    stitchAsset(
+      'ALJJyrDRDh6pjevnjJahyrDsWaVgltmoEVnU1DEQlmGvOtigDsQUVrXjZTLSE809ZXihIfev53lFPLtvs5YdQv77_aC4anFeBkK5eI8gH0lYxjOYgATCs3_iWx-tOuRzikfNXVgcxJbJFRT2yrDEkRuwslv15NCHDV0cw2dIIETMacfdYGq-bqWXfyU4dnIVNxRWTBQSC0D22LOBpEh3K4I6ZNPYmLvs2IIQjcsY1_6U3XLKZxtTx9Q',
+    ),
+  ],
+  recruitment: stitchAsset(
+    'ALJJyrA4ykyl4ybA3xQB7mR0tinNipZWL_BD9fTgiuJpZPH6EXntmU2lA5RlYPEDH89OWf4fm105LmWAFQUlJ_1dgf5T1YFojwuRYRzJXNx7Js--m9W4sBt7XbVysWakvBuZvcdtRAyV0He3uO3zM9o7qiq2ppkNFIfBPNhMRC1hpzdNuCaMubhJJfxiFmP017fRqQ-iH34OPEs1wymeaACNuDS9b6IH8N_v0v74puql4mjs62E4JTzBKNQ1OkmRBOIW9aTm',
+  ),
+  familyCare: stitchAsset(
+    'ALJJyrCK3oS3f3LBpXXsZknZmgabrigxq1Lip3pIJt2Y-HL7zGnKHJgk2szKTYdi7hHCab01nwvr5dBj27Xeb2uN63f2PRIfbwBrPmAJNjB0f7WbLt3R-fJS5sZ4G-qqQHCXqstnk9MTY71Vlob3ZLXs_6OCVNvSwjSm6bJm6t_zg3or_wEpBV-SgIk0DcW6OxwNTznmposUemAw1IOFEJLnyzTraNrpCQxozNBzIJfqHXRLS8KlSL-DGqs',
+  ),
+};
