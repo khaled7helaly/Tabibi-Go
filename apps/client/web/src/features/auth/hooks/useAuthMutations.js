@@ -1,8 +1,9 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
-import { AUTH_ROUTES } from '../constants';
 import { authApi } from '../services/auth-api';
 import { flowStore } from '../store/flow-store';
 
@@ -16,13 +17,15 @@ export const useResetPassword = () => useMutation({ mutationFn: authApi.resetPas
 export function useLogout() {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const t = useTranslations('common.session');
   return useMutation({
     mutationFn: authApi.logout,
-    onSettled: () => {
+    onSuccess: () => {
       queryClient.clear();
       flowStore.reset();
-      router.replace(AUTH_ROUTES.login);
+      router.replace('/');
       router.refresh();
     },
+    onError: () => toast.error(t('logoutFailed')),
   });
 }

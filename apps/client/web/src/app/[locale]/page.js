@@ -2,6 +2,7 @@ import '@/features/landing/styles/landing.css';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { accentArabic, accentLatin } from '@/lib/fonts';
 import { LandingPage } from '@/features/landing/components/LandingPage';
+import { LANDING_ASSETS } from '@/features/landing/content/assets';
 
 async function getLandingCopy(locale) {
   const t = await getTranslations({ locale, namespace: 'landing' });
@@ -20,6 +21,13 @@ async function getLandingCopy(locale) {
       provider: t('nav.provider'),
       login: t('nav.login'),
       getStarted: t('nav.getStarted'),
+      dashboard: t('nav.dashboard'),
+      profile: t('nav.profile'),
+      logout: t('nav.logout'),
+      loggingOut: t('nav.loggingOut'),
+      checkingSession: t('nav.checkingSession'),
+      sessionUnavailable: t('nav.sessionUnavailable'),
+      retry: t('nav.retry'),
       menu: t('nav.menu'),
       closeMenu: t('nav.closeMenu'),
     },
@@ -133,7 +141,7 @@ export default async function HomePage({ params }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const copy = await getLandingCopy(locale);
-  const videoSrc = process.env.NEXT_PUBLIC_LANDING_HERO_VIDEO_URL?.trim() || null;
+  const videoSrc = process.env.NEXT_PUBLIC_LANDING_HERO_VIDEO_URL?.trim() || LANDING_ASSETS.heroVideo;
 
   return (
     <div className={`${accentArabic.variable} ${accentLatin.variable}`}>

@@ -19,6 +19,7 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { LANDING_ASSETS } from '../content/assets';
 import { LandingImage } from './LandingImage';
+import { LandingHeroVideo } from './LandingHeroVideo';
 import { LandingProviders } from './LandingProviders';
 import { LandingSearch } from './LandingSearch';
 
@@ -95,7 +96,7 @@ export function BrandIntroduction({ copy }) {
 export function HeroSection({ copy, searchCopy, categories, videoSrc }) {
   return (
     <section aria-label={copy.ariaLabel} className="tg-hero-section bg-background pb-16 max-md:pb-12">
-      <div className="tg-hero relative min-h-[580px] overflow-hidden bg-surface-sunken md:min-h-[440px] max-md:flex max-md:items-end">
+      <div className="tg-hero relative min-h-[640px] overflow-hidden bg-surface-sunken md:min-h-[560px] max-md:flex max-md:items-end">
         <LandingImage
           src={LANDING_ASSETS.hero}
           alt={copy.imageAlt}
@@ -103,21 +104,9 @@ export function HeroSection({ copy, searchCopy, categories, videoSrc }) {
           priority
           className="tg-hero-image"
         />
-        {videoSrc ? (
-          <video
-            className="tg-hero-video"
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster={LANDING_ASSETS.hero}
-            aria-hidden="true"
-          >
-            <source src={videoSrc} type="video/mp4" />
-          </video>
-        ) : null}
+        {videoSrc ? <LandingHeroVideo src={videoSrc} poster={LANDING_ASSETS.hero} /> : null}
         <div className="tg-hero-scrim" aria-hidden="true" />
-        <div className="tg-hero-content tg-container relative z-[3] flex min-h-[580px] items-center py-24 text-white md:min-h-[440px] md:py-16 max-md:items-end max-md:py-10">
+        <div className="tg-hero-content tg-container relative z-[3] flex min-h-[640px] items-center py-24 text-white md:min-h-[560px] md:py-16 max-md:items-end max-md:py-10">
           <div className="tg-hero-copy flex max-w-[576px] flex-col items-start gap-5 max-md:gap-4">
             <h2 className="tg-display">{copy.title}</h2>
             <p>{copy.body}</p>

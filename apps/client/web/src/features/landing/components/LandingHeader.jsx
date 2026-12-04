@@ -5,7 +5,10 @@ import { Menu, X } from 'lucide-react';
 import { Suspense } from 'react';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
-import { AUTH_ROUTES } from '@/features/auth/constants';
+import { AUTH_ROUTES, HOME_ROUTES, ROLES } from '@/features/auth/constants';
+import { useLogout } from '@/features/auth/hooks/useAuthMutations';
+import { useMe } from '@/features/auth/hooks/useMe';
+import { PROVIDER_ROUTES } from '@/features/provider/constants/routes';
 import { Link } from '@/i18n/navigation';
 import { Brand } from '@/features/provider/components/shell/Brand';
 
@@ -19,9 +22,72 @@ const NAV_ITEMS = [
 
 export function LandingHeader({ labels }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const session = useMe();
+  const logout = useLogout();
 
   function closeMenu() {
     setMenuOpen(false);
+  }
+
+  function renderSessionActions(isMobile = false) {
+    const dashboardHref = session.data?.role === ROLES.PROVIDER ? HOME_ROUTES.providerDashboard : null;
+    const profileHref = session.data?.role === ROLES.PROVIDER ? PROVIDER_ROUTES.profile : null;
+
+    if (session.isError && !session.isFetching) {
+      return (
+        <button
+          type="button"
+          className="tg-start-button"
+          aria-label={`${labels.sessionUnavailable} ${labels.retry}`}
+          onClick={() => session.refetch()}
+        >
+          {labels.retry}
+        </button>
+      );
+    }
+
+    if (!session.data && (session.isPending || session.isFetching)) {
+      return <span className="tg-auth-status max-md:hidden" role="status">{labels.checkingSession}</span>;
+    }
+
+    if (!session.data) {
+      return (
+        <>
+          <Link className="tg-login-button" href={AUTH_ROUTES.login} onClick={isMobile ? closeMenu : undefined}>
+            {labels.login}
+          </Link>
+          <Link className="tg-start-button" href={AUTH_ROUTES.register} onClick={isMobile ? closeMenu : undefined}>
+            {labels.getStarted}
+          </Link>
+        </>
+      );
+    }
+
+    return (
+      <>
+        {dashboardHref ? (
+          <Link className="tg-login-button" href={dashboardHref} onClick={isMobile ? closeMenu : undefined}>
+            {labels.dashboard}
+          </Link>
+        ) : null}
+        {profileHref ? (
+          <Link className="tg-login-button" href={profileHref} onClick={isMobile ? closeMenu : undefined}>
+            {labels.profile}
+          </Link>
+        ) : null}
+        <button
+          type="button"
+          className="tg-start-button rounded-lg"
+          disabled={logout.isPending}
+          onClick={() => {
+            if (isMobile) closeMenu();
+            logout.mutate();
+          }}
+        >
+          {logout.isPending ? labels.loggingOut : labels.logout}
+        </button>
+      </>
+    );
   }
 
   return (
@@ -49,12 +115,7 @@ export function LandingHeader({ labels }) {
           <span className="tg-theme-toggle">
             <ThemeToggle />
           </span>
-          <Link className="tg-login-button" href={AUTH_ROUTES.login}>
-            {labels.login}
-          </Link>
-          <Link className="tg-start-button" href={AUTH_ROUTES.register}>
-            {labels.getStarted}
-          </Link>
+          {renderSessionActions()}
           <button
             type="button"
             className="tg-menu-button"
@@ -85,12 +146,7 @@ export function LandingHeader({ labels }) {
             </a>
           ))}
           <div className="tg-mobile-auth flex gap-2 pt-2">
-            <Link className="tg-login-button" href={AUTH_ROUTES.login} onClick={closeMenu}>
-              {labels.login}
-            </Link>
-            <Link className="tg-start-button" href={AUTH_ROUTES.register} onClick={closeMenu}>
-              {labels.getStarted}
-            </Link>
+            {renderSessionActions(true)}
           </div>
         </nav>
       ) : null}

@@ -12,12 +12,21 @@ import { useMe } from '../hooks/useMe';
 /** Small session card for placeholder pages: who is signed in, plus sign out. */
 export function SessionBadge() {
   const t = useTranslations('common.session');
-  const { data: user, isPending } = useMe();
+  const { data: user, isPending, isError, isFetching, refetch } = useMe();
   const logout = useLogout();
 
-  if (isPending) return <Skeleton className="h-[76px] w-full rounded-[20px]" />;
+  if (!user && isPending) return <Skeleton className="h-[76px] w-full rounded-[20px]" />;
+
+  if (isError && !isFetching) {
+    return (
+      <Button variant="secondary" size="md" onClick={() => refetch()}>
+        {t('retrySession')}
+      </Button>
+    );
+  }
 
   if (!user) {
+    if (isFetching) return <Skeleton className="h-[76px] w-full rounded-[20px]" />;
     return (
       <Link href="/auth/login" className={cn(textLink, 'self-start')}>
         {t('signIn')}

@@ -12,6 +12,13 @@
     "provider": "Become a Provider",
     "login": "Login",
     "getStarted": "Get Started",
+    "dashboard": "Dashboard",
+    "profile": "Profile",
+    "logout": "Sign out",
+    "loggingOut": "Signing out…",
+    "checkingSession": "Checking session…",
+    "sessionUnavailable": "Unable to verify your session.",
+    "retry": "Retry",
     "menu": "Open navigation menu",
     "closeMenu": "Close navigation menu"
   },
@@ -29,7 +36,7 @@
     "body": "Book trusted healthcare professionals and receive personalized care without leaving the comfort of your home.",
     "findProvider": "Find a Provider",
     "exploreServices": "Explore Services",
-    "imageAlt": "Professional nurse providing attentive care to an elderly patient inside a sunlit modern Egyptian home"
+    "imageAlt": "A healthcare professional consults with an older man in a cozy indoor setting"
   },
   "search": {
     "categoriesLabel": "Popular healthcare services",
@@ -171,18 +178,18 @@
     "copyright": "© 2026 Tabibi Go. All rights reserved."
   },
   "imageAlt": {
-    "elderPatient": "Smiling elderly patient at home",
-    "doctorVisit": "Doctor consulting a patient at home",
-    "nurseVisit": "Nurse checking a patient's blood pressure at home",
+    "elderPatient": "A caregiver serves tea to an older woman in a comfortable room",
+    "doctorVisit": "Portrait of a female physician wearing a white coat and stethoscope",
+    "nurseVisit": "Healthcare professionals spend time with older adults in a care setting",
     "providerNadia": "Portrait of Dr. Nadia El-Masry, Internal Medicine Physician",
     "providerKarim": "Portrait of Karim Hassan, Senior Home Care Nurse",
     "providerSalma": "Portrait of Dr. Salma Mansour, Rehabilitation Physiotherapist",
     "providerTarek": "Portrait of Dr. Tarek Abdel-Rahman, Geriatric Care Specialist",
-    "nursing": "Home nursing care in a sunlit home",
-    "doctor": "Doctor home visit consultation",
-    "physiotherapy": "Physiotherapy mobility session at home",
-    "laboratory": "Medical laboratory sample collection at home",
-    "recruitment": "Egyptian doctor and nurse arriving at a residential home for a care visit",
-    "familyCare": "Smiling elderly father and family member with a caring nurse at home"
+    "nursing": "A caregiver helps an older woman with medication in her kitchen",
+    "doctor": "A doctor discusses health records with a patient during a clinical consultation",
+    "physiotherapy": "A physiotherapist helps a patient exercise a leg indoors",
+    "laboratory": "A healthcare professional takes a blood sample from a patient in a clinic",
+    "recruitment": "A caregiver supports an older woman using a crutch in a cozy home",
+    "familyCare": "An older woman has her blood pressure checked at home"
   }
 }
