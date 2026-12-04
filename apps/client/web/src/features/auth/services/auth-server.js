@@ -17,16 +17,16 @@ export async function getServerUser() {
   const cookieHeader = (await cookies()).toString();
   if (!cookieHeader) return null;
 
-  try {
-    const response = await fetch(`${baseUrl}${AUTH_ENDPOINTS.getMe.path}`, {
-      headers: { cookie: cookieHeader, accept: 'application/json' },
-      cache: 'no-store',
-    });
-    if (!response.ok) return null;
-    return adaptUser(await response.json());
-  } catch {
-    return null;
-  }
+  const response = await fetch(`${baseUrl}${AUTH_ENDPOINTS.getMe.path}`, {
+    headers: { cookie: cookieHeader, accept: 'application/json' },
+    cache: 'no-store',
+  });
+  if (response.status === 401 || response.status === 403) return null;
+  if (!response.ok) throw new Error(`Unable to verify the current session (HTTP ${response.status}).`);
+
+  const user = adaptUser(await response.json());
+  if (!user) throw new Error('The Client API returned an invalid session response.');
+  return user;
 }
 
 /** Signed-in users never see the auth forms: send them where they belong (no flash of the form). */

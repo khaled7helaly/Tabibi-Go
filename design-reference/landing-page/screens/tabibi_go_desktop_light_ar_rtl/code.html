@@ -1,0 +1,783 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>طبيبي جو — رعاية طبية موثوقة في منزلك</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F2A65A',
+        'decorative-teal': '#39A8AD',
+        'light-canvas': '#F7F7F8',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#051B1D',
+        'light-on-surface-secondary': '#3E5759',
+        'light-on-surface-muted': '#617476',
+        'light-primary': '#00666B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#00575B',
+        'light-primary-pressed': '#004A4E',
+        'light-primary-soft': '#E6F2F2',
+        'light-on-primary-soft': '#051B1D',
+        'light-border': '#E3E8E8',
+        'light-border-strong': '#C9D3D4',
+        'light-input-border': '#7E9193',
+        'dark-deepest': '#031416',
+        'dark-canvas': '#051B1D',
+        'dark-surface': '#0B2629',
+        'dark-surface-secondary': '#0F2D30',
+        'dark-surface-elevated': '#12353A',
+        'dark-on-surface': '#E8F1F1',
+        'dark-on-surface-secondary': '#A7BABB',
+        'dark-on-surface-muted': '#7F9596',
+        'dark-primary': '#39A8AD',
+        'dark-on-primary': '#031416',
+        'dark-primary-hover': '#5CC0C4',
+        'dark-aqua': '#73FFFF',
+        'dark-decorative-teal': '#00666B',
+        'dark-brand-surface': '#003339',
+        'dark-border': '#17393D',
+        'dark-border-strong': '#244F54',
+        'dark-input-border': '#4A6D70',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Amiri"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'display-editorial': ['52px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-editorial-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-editorial-ar': ['52px', { lineHeight: '62px', fontWeight: '700' }],
+        'display-editorial-ar-mobile': ['32px', { lineHeight: '42px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '240ms',
+        'mosaic-entrance': '700ms',
+        'ambient-float': '9000ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'mosaic-entrance': '0ms',
+        'ambient-float': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'mosaic-entrance': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ambient-float': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes floatSlowA {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(-14px) rotate(1.5deg) scale(1.02); }
+    }
+    @keyframes floatSlowB {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(12px) rotate(-2deg) scale(0.985); }
+    }
+    @keyframes floatSlowC {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(-8px, -10px) rotate(-2deg); }
+    }
+    .mosaic-float-a { animation: floatSlowA 9s ease-in-out infinite; }
+    .mosaic-float-b { animation: floatSlowB 11s ease-in-out infinite; }
+    .mosaic-float-c { animation: floatSlowC 10s ease-in-out infinite; }
+    .brand-gradient { background: linear-gradient(135deg, #00666B 0%, #003339 100%); }
+    .hero-scrim-rtl { background: linear-gradient(270deg, rgba(3, 20, 22, 0.94) 0%, rgba(3, 20, 22, 0.88) 72%, rgba(3, 20, 22, 0.55) 100%); }
+    @media (prefers-reduced-motion: reduce) {
+      .mosaic-float-a, .mosaic-float-b, .mosaic-float-c { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-canvas text-light-on-surface dark:bg-dark-canvas dark:text-dark-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- 1. NAVBAR (RTL) -->
+  <header class="sticky top-0 z-50 h-20 border-b border-light-border bg-light-surface/90 backdrop-blur-md dark:border-dark-border dark:bg-dark-canvas/90 transition-colors duration-state-change">
+    <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-6">
+      <a href="#" class="flex items-center gap-3 min-h-[44px] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+        <span class="flex h-10 w-10 items-center justify-center rounded-t-full rounded-be-lg rounded-bs-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">medical_services</span>
+        </span>
+        <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">طبيبي جو</span>
+      </a>
+
+      <nav aria-label="التنقل الرئيسي" class="hidden lg:flex items-center gap-7">
+        <a href="#" class="min-h-[44px] inline-flex items-center font-label text-label-md text-light-primary dark:text-dark-aqua border-b-2 border-light-primary dark:border-dark-aqua">الرئيسية</a>
+        <a href="#services" class="min-h-[44px] inline-flex items-center font-label text-label-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary transition-colors duration-state-change">الخدمات</a>
+        <a href="#how-it-works" class="min-h-[44px] inline-flex items-center font-label text-label-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary transition-colors duration-state-change">كيف يعمل</a>
+        <a href="#why-tabibi" class="min-h-[44px] inline-flex items-center font-label text-label-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary transition-colors duration-state-change">عن طبيبي جو</a>
+        <a href="#become-provider" class="min-h-[44px] inline-flex items-center font-label text-label-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary transition-colors duration-state-change">انضم كمقدم رعاية</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a href="#en" class="inline-flex items-center justify-center min-h-[44px] px-3 rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-canvas dark:border-dark-border dark:bg-dark-surface dark:text-dark-on-surface">
+          <span data-design-text-token="label-md" class="font-label text-label-md">EN</span>
+        </a>
+        <button id="theme-toggle-nav" type="button" aria-label="تبديل المظهر الفاتح أو الداكن" class="inline-flex items-center justify-center w-11 h-11 rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-canvas dark:border-dark-border dark:bg-dark-surface dark:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+        </button>
+        <a href="#login" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded border border-light-border-strong bg-light-surface text-light-on-surface hover:bg-light-primary-soft dark:border-dark-border-strong dark:bg-dark-surface dark:text-dark-on-surface">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">تسجيل الدخول</span>
+        </a>
+        <a href="#search-services" class="inline-flex items-center justify-center min-h-[44px] px-5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover dark:bg-dark-primary dark:text-dark-on-primary">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">ابدأ الآن</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. ANIMATED BRAND INTRODUCTION (RTL) -->
+    <section aria-label="مقدمة العلامة" class="relative overflow-hidden bg-light-canvas dark:bg-dark-canvas py-16 lg:py-20 min-h-[480px] flex items-center">
+      <div class="mx-auto max-w-[1200px] w-full px-6 grid grid-cols-12 items-center gap-6">
+        <!-- Start Mosaic Cluster -->
+        <div class="col-span-3 grid grid-cols-2 gap-3.5 items-center" aria-hidden="true">
+          <div class="mosaic-float-a col-span-1 h-28 rounded-full bg-light-primary-soft dark:bg-dark-brand-surface border border-light-border dark:border-dark-border"></div>
+          <div class="mosaic-float-b col-span-1 h-28 rounded-t-full rounded-be-lg bg-accent-orange/25"></div>
+          <div class="mosaic-float-c col-span-2 h-44 overflow-hidden rounded-ss-full rounded-se-xl rounded-ee-full rounded-es-xl border border-light-border dark:border-dark-border shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAHC-FLtlKxc0RzqmUhKC-nSFhQHhNpXyudSEEmi9UeE7h-VRYVjeddzPW-dFHawwA0Qs2ZWum3PFLdTMh_mNQM9RGOdWsPkc_pkPlhRzBhqO9tqcHdCjwH0OJ5ciP_CAKfkPGHMZrYX8flN8uXGmWAZPBnelINWd0GtRN0hoXU0rGCoKBOMB2eG2LI-FkLlwM4uUuxndFei1XVFwY3PQ5Sqki0x0q6vChuIUF136kGqqL7dveBdCJ5DSkOPVI" alt="مريضة مسنة مبتسمة في منزلها" class="h-full w-full object-cover">
+          </div>
+          <div class="mosaic-float-b col-span-1 h-24 rounded-b-full bg-decorative-teal/20"></div>
+          <div class="mosaic-float-a col-span-1 h-24 rounded-ss-full rounded-ee-full bg-light-primary flex items-center justify-center">
+            <span class="w-3 h-3 rounded-full bg-accent-orange"></span>
+          </div>
+        </div>
+
+        <!-- Centered Editorial Copy -->
+        <div class="col-span-6 text-center px-4 flex flex-col items-center gap-5 z-10">
+          <span data-design-text-token="label-md" class="inline-flex items-center gap-2 rounded-full bg-light-primary-soft px-4 py-1.5 font-label text-label-md text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-aqua" aria-hidden="true"></span>
+            رعاية تأتي إليك
+          </span>
+          <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+            رعاية طبية متخصصة. تصلك إلى <span class="font-display text-display-editorial-ar text-light-primary dark:text-dark-primary">عتبة بيتك.</span>
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-secondary dark:text-dark-on-surface-secondary max-w-xl text-pretty">
+            يجمع طبيبي جو بين الكفاءات الطبية الموثوقة وراحة منزلك، لتصل إليك الرعاية الصحية بسهولة وأمان وخصوصية تامة.
+          </p>
+          <div class="pt-2">
+            <a href="#services" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover dark:bg-dark-primary dark:text-dark-on-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">استكشف خدماتنا</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- End Mosaic Cluster -->
+        <div class="col-span-3 grid grid-cols-2 gap-3.5 items-center" aria-hidden="true">
+          <div class="mosaic-float-b col-span-1 h-28 overflow-hidden rounded-full border border-light-border dark:border-dark-border shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCxU2Oes480qPFdIs837_iJa2WfgqbTd5jKg_rxAKYwnD80mDfSmK-_KMWbloMQdzmUsN2GTdE8fQSDEnDgrRVxVTXABnW5ShVNusGtsoj62jtepQqHPCDJhPZkiEqkYOWV1DyJs2MZLTKZGTg6nqRPeJ818pr3Ne51abWzV-9wyd81Vllmfq0_WT6CYtDVjRfLe6Sd9H5K6ILS-4UN_etrymENGlqdjthkNFkKXobvrZm0F4qXYPy-ssCXBbSG8Q" alt="طبيب يستمع لمريض في المنزل" class="h-full w-full object-cover">
+          </div>
+          <div class="mosaic-float-a col-span-1 h-28 rounded-ss-full rounded-se-full bg-light-primary-soft dark:bg-dark-surface-secondary"></div>
+          <div class="mosaic-float-c col-span-2 h-44 overflow-hidden rounded-t-full rounded-be-xl rounded-bs-xl border border-light-border dark:border-dark-border shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDAGEGABEQ2eXGdqHIsAgsSExjm9lP-Q0R6o8S_BA0CyvpB1kL1cTzL2TaRfPBNSNU3T3iZhMUWayIxML3tumi6GJ0DJrm6jKWZq45QHsSfwiYkkzBJiCraN6ApJFfZNUFRA61RAgn19MMT_VpzRUk80zFn7ORJ8av7F4tbnySL6yXrF0DlMKXfEFdcpNz0hjSMpZAu9CCS0vyNd3FFkmM46s_mpeYDYnwca529zk-ldT7kxBqU_iVVmef6QA" alt="ممرضة تفحص مريضاً في المنزل" class="h-full w-full object-cover">
+          </div>
+          <div class="mosaic-float-a col-span-1 h-24 rounded-es-full rounded-se-full bg-decorative-teal/25"></div>
+          <div class="mosaic-float-b col-span-1 h-24 rounded-full bg-accent-orange/20"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CINEMATIC HERO + SEARCH (RTL) -->
+    <section aria-label="الرعاية الصحية المنزلية" class="relative bg-light-canvas dark:bg-dark-canvas pb-16">
+      <div class="relative min-h-[580px] w-full overflow-hidden">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBLUF0hMwnY_0hcrksUeuaf_M8_a_Az-YKAbd_YY8fbPUxmCyoNsJvF7vd365uSE06jI7EbW7zmt3y82UKwWL769yo4tK9cYRCp1suQzdNPYabUz6OYmtKwoVZPYzlpJ3XiDxjfFEsWXyza449PG4xMWFwqJBhstggfVRYrG6VJHKkfjq7vqS5CLF_cR5Zju1vCYEB0DtE9Y6ADLjb8gAFwX3S5hqzp-LkFY8TCS0UOi2LKRko_8lc" alt="ممرضة محترفة تقدم الرعاية لمريض مسن داخل منزل عصري" class="absolute inset-0 h-full w-full object-cover object-center">
+        <div class="hero-scrim-rtl absolute inset-0" aria-hidden="true"></div>
+
+        <div class="relative z-10 mx-auto max-w-[1200px] px-6 py-24 flex flex-col items-start justify-center min-h-[580px]">
+          <div class="max-w-xl flex flex-col items-start gap-5">
+            <h2 data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-primary text-balance">
+              رعاية صحية احترافية. تصلك حتى منزلك.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-secondary text-pretty">
+              احجز مع متخصصين موثوقين في الرعاية الطبية واحصل على متابعة شخصية دون مغادرة راحة بيتك.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="#providers" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">ابحث عن مقدم رعاية</span>
+              </a>
+              <a href="#services" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded border border-dark-on-surface/30 text-light-on-primary hover:bg-light-surface/10 transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">استكشف الخدمات</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="search-services" class="relative z-20 mx-auto max-w-[1200px] px-6 -mt-14">
+        <div class="rounded-lg border border-light-border bg-light-surface p-6 shadow-md dark:border-dark-border dark:bg-dark-surface-elevated">
+          <form action="#services" method="get" class="grid grid-cols-12 gap-4 items-end">
+            <div class="col-span-5">
+              <label for="hero-service-search-ar" class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">ابحث عن خدمة طبية</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted absolute start-3.5 pointer-events-none" aria-hidden="true">search</span>
+                  <input id="hero-service-search-ar" type="search" placeholder="تمريض منزلي، كشف طبيب، علاج طبيعي، تحاليل..." class="w-full min-h-[48px] rounded border border-light-input-border bg-light-surface ps-11 pe-4 py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-muted focus:border-light-primary focus:ring-2 focus:ring-light-primary dark:border-dark-input-border dark:bg-dark-surface-secondary dark:text-dark-on-surface">
+                </div>
+              </label>
+            </div>
+            <div class="col-span-4">
+              <label for="hero-location-search-ar" class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">موقعك</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted absolute start-3.5 pointer-events-none" aria-hidden="true">location_on</span>
+                  <input id="hero-location-search-ar" type="text" placeholder="مثال: الزمالك، المعادي، القاهرة الجديدة" class="w-full min-h-[48px] rounded border border-light-input-border bg-light-surface ps-11 pe-4 py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-muted focus:border-light-primary focus:ring-2 focus:ring-light-primary dark:border-dark-input-border dark:bg-dark-surface-secondary dark:text-dark-on-surface">
+                </div>
+              </label>
+            </div>
+            <div class="col-span-3">
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">ابحث الآن</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="mt-5 pt-5 border-t border-light-border dark:border-dark-border grid grid-cols-4 gap-4">
+            <a href="#services" class="flex items-center gap-3 rounded-md border border-light-border bg-light-canvas p-3.5 text-light-on-surface hover:border-light-primary dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface transition-all duration-state-change">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-light-primary-soft text-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">medical_services</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">التمريض المنزلي</span>
+            </a>
+            <a href="#services" class="flex items-center gap-3 rounded-md border border-light-border bg-light-canvas p-3.5 text-light-on-surface hover:border-light-primary dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface transition-all duration-state-change">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-light-primary-soft text-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">stethoscope</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">زيارات الأطباء</span>
+            </a>
+            <a href="#services" class="flex items-center gap-3 rounded-md border border-light-border bg-light-canvas p-3.5 text-light-on-surface hover:border-light-primary dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface transition-all duration-state-change">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-light-primary-soft text-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">accessibility_new</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">العلاج الطبيعي</span>
+            </a>
+            <a href="#services" class="flex items-center gap-3 rounded-md border border-light-border bg-light-canvas p-3.5 text-light-on-surface hover:border-light-primary dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface transition-all duration-state-change">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-light-primary-soft text-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">biotech</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">التحاليل الطبية</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TOP-RATED PROVIDERS (RTL) -->
+    <section id="providers" class="py-20 bg-light-surface dark:bg-dark-surface border-y border-light-border dark:border-dark-border">
+      <div class="mx-auto max-w-[1200px] px-6">
+        <div class="flex items-end justify-between gap-6 mb-12">
+          <div class="max-w-2xl flex flex-col gap-3">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+              أفضل مقدمي الرعاية الصحية تقييماً
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+              جميع الأطباء والممرضين في طبيبي جو مرخصون ومعتمدون في مصر ويتم تقييمهم من المرضى بعد كل زيارة منزلية.
+            </p>
+          </div>
+          <a href="#providers" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded border border-light-border-strong text-light-primary hover:bg-light-primary-soft">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">عرض جميع الأطباء</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-4 gap-6 items-stretch">
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden">
+            <div>
+              <div class="aspect-[4/3] w-full overflow-hidden bg-light-canvas">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCB01pRqLysXsncGOfuL6L2XFXH4SN6TlVLZ0fDEq1ZwcxjXFH3J_49kq-raKriSmadmVJH7exf4ywj_H4I6_qAH9CpTZna6DooQB1xY2zYZO1_LNNRRrmzG3CwkZa5E6anUYVq1wSoVNNRV3RzWnPP-wBbdefTE9ZeunUFA54tn4zk5dshhRs_T1Oni4ZzoQNDSgi3NBcw5jHqEDsPBs-VZrWAwApSutuyhy7TEZOOe9Y7FR6JJn9K" alt="د. نادية المصري" class="h-full w-full object-cover object-top">
+              </div>
+              <div class="p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-soft px-2.5 py-0.5 text-light-primary">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">معتمد</span>
+                  </span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">١٢ سنة خبرة</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">د. نادية المصري</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-secondary">طب الباطنة</p>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="material-symbols-outlined text-[16px] text-accent-orange" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span dir="ltr" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">4.9</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">من ١٢٨ تقييماً</span>
+                </div>
+              </div>
+            </div>
+            <footer class="px-5 pb-5">
+              <button type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">عرض الملف</span>
+              </button>
+            </footer>
+          </article>
+
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden">
+            <div>
+              <div class="aspect-[4/3] w-full overflow-hidden bg-light-canvas">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBL1fkHC1erhg-lhC2d7wXwJFCmndJySYDcPNsoJTnvs-Y5Y8ik3HtFVa7XK2ru_B3NyZo5kqDDD1aBw44NCPveqK5ZIE6-U5W_SmR6v_HsWTXCvDnbquI57CT_5JFBdMFo0cvf4UNZ-iEMns4Q3UCIvUsvPW8vNDtnxbejw2Ts4IrVHHr8aEWFwvq3gJuDKleGjKVjd2KwDVbC-GU7BXZcMUbSgZyV4f2zF2qAuIAL2wLYACeUBlg" alt="كريم حسن" class="h-full w-full object-cover object-top">
+              </div>
+              <div class="p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-soft px-2.5 py-0.5 text-light-primary">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">معتمد</span>
+                  </span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">٩ سنوات خبرة</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">كريم حسن</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-secondary">أخصائي تمريض منزلي</p>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="material-symbols-outlined text-[16px] text-accent-orange" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span dir="ltr" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">4.9</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">من ٩٤ تقييماً</span>
+                </div>
+              </div>
+            </div>
+            <footer class="px-5 pb-5">
+              <button type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded border border-light-border-strong bg-light-surface text-light-on-surface hover:bg-light-primary-soft">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">احجز الآن</span>
+              </button>
+            </footer>
+          </article>
+
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden">
+            <div>
+              <div class="aspect-[4/3] w-full overflow-hidden bg-light-canvas">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBsOXL-3ZPCV3PVdPrxpD662149Nf7YSnLkwsSvCdNZ8-i9UwpJphUKrhruJXAGu58lZ6Pq88rnt-MszsMK24WtE-dCycbXwlYNOFdAGJasx5Sm-OxmRtM8emUn0LrS1hy49Hj-iohSD8GVh9zDyXwD7bn_O2QQS8KpZhN8q9HQf9o2625ZYWeNh8hK-pzj6PMXuKCKXBh04l990nW3lQSUWt-HfoXe0vr8n-8g25GSFZYLIT5ndbkZ" alt="د. سلمى منصور" class="h-full w-full object-cover object-top">
+              </div>
+              <div class="p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-soft px-2.5 py-0.5 text-light-primary">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">معتمد</span>
+                  </span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">٨ سنوات خبرة</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">د. سلمى منصور</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-secondary">العلاج الطبيعي</p>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="material-symbols-outlined text-[16px] text-accent-orange" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span dir="ltr" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">4.8</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">من ٧٦ تقييماً</span>
+                </div>
+              </div>
+            </div>
+            <footer class="px-5 pb-5">
+              <button type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded border border-light-border-strong bg-light-surface text-light-on-surface hover:bg-light-primary-soft">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">عرض الملف</span>
+              </button>
+            </footer>
+          </article>
+
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden">
+            <div>
+              <div class="aspect-[4/3] w-full overflow-hidden bg-light-canvas">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrABmjH_J4G65OLtYB1cs0Dt3lVVfDWp6pMRFe1ler9Z9MJxSvnuGVRtf4whegy5lR7jArrCqMZqkOLVal8Pw5O679rBlKUtcC2y3yHnRKbtb3ZQM_qJNy4Rt1qBCug_wA7nz_vPOWQM61WFMfQlOc9WGX4z2GDrI0IZX-5whheJXvonDB7vWqAC4vuC1EakxlEArVG7D_AqY8kA3-0SPVZypoBWFVdvy1tc4Kwkxik7PYGSby1ubLM" alt="د. طارق عبد الرحمن" class="h-full w-full object-cover object-top">
+              </div>
+              <div class="p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-soft px-2.5 py-0.5 text-light-primary">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">معتمد</span>
+                  </span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">١٥ سنة خبرة</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">د. طارق عبد الرحمن</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-secondary">طب المسنين</p>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="material-symbols-outlined text-[16px] text-accent-orange" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span dir="ltr" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">5.0</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">من ١١٢ تقييماً</span>
+                </div>
+              </div>
+            </div>
+            <footer class="px-5 pb-5">
+              <button type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded border border-light-border-strong bg-light-surface text-light-on-surface hover:bg-light-primary-soft">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">احجز الآن</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HEALTHCARE SERVICES (RTL) -->
+    <section id="services" class="py-20 bg-light-canvas">
+      <div class="mx-auto max-w-[1200px] px-6">
+        <div class="max-w-2xl flex flex-col gap-3 mb-12">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+            خدمات صحية مصممة لراحة منزلك
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">
+            رعاية سريرية متكاملة في بيئة هادئة ومألوفة في مختلف أنحاء مصر.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 items-stretch">
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-primary transition-all duration-state-change">
+            <div class="aspect-[16/10] w-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAVbDTGOTuC1jiHunpUxtWuoIeo9A1u8XoFa-P3qX19hOd_KRMqNrW4W9OZN_7POZVMOm0Z8i3ajqWpKqHsUZV6YLn1VTQgwWN9c9AzBiq3VIlNuoRXRkOmZK-c_PYG-Pc3DVf-DjpsvyCxRCY4MIId3qvIVxHW_AHeosj-NOKScwbU5hlP0YR7pJ1mKySGSRk4SyHfp_-DhmmuHi_3QAm6WT22mkiYEROqvH0TgOw66A14Lx-X4bul9A" alt="التمريض المنزلي" class="h-full w-full object-cover">
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">التمريض المنزلي</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">العناية بالجروح بعد العمليات، المحاليل الوريدية، متابعة العلامات الحيوية، ورعاية كبار السن.</p>
+              </div>
+              <a href="#search-services" class="inline-flex items-center gap-2 min-h-[44px] font-label text-label-lg text-light-primary">
+                <span data-design-text-token="label-lg">استكشف الخدمة</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-primary transition-all duration-state-change">
+            <div class="aspect-[16/10] w-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDjMvBXetPvEE_avnPRoI3cc89pEqnaUH5s_r_elHu3SVtNfeXjtxxmc10uUZ275TFE9z9gtpdzDUWFNdyLYK4S-z8Bf2FT-2LY7Rbe0MoKfZ6SvlqMneOx1bE4TeYkE_8O5vT91kdXqFZzp82U4sfT1a0GxcpucLMxzDOnfg2C5TlPuWTp7jJoOwcAHd9tZCRH2CY0nRMYh51TZD4LWp4o-cslzxrH3CS3lFBKb8MYcvZjbZDqxWp5" alt="زيارات الأطباء المنزلية" class="h-full w-full object-cover">
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">زيارات الأطباء المنزلية</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">كشف طبي منزلي هادئ مع أطباء الباطنة والطب العام وأخصائيي رعاية المسنين.</p>
+              </div>
+              <a href="#search-services" class="inline-flex items-center gap-2 min-h-[44px] font-label text-label-lg text-light-primary">
+                <span data-design-text-token="label-lg">استكشف الخدمة</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-primary transition-all duration-state-change">
+            <div class="aspect-[16/10] w-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBfGAKZJKRI9V6wAS1xtVIj4Kb8rLH4sTnQ5eBe8rVp-uD5a4N_ImmLOrDoEJvnRFDWpI05h0FAbFR6REldSsg_DBRIBmNSNUXLpQE4r6703ZK0OMVHqnSeqE_ZOkAZLnjQ7ikNkQum7-5XSpRJfmz-ZWPg7TAtCkoM6t2x7U5F1_5EyqZZshTHRGhFzfPsaJsRvNhOTVE23S7yHGTV5dPfHZxxX_EJEL8b-m5Dc0XiSfBJ3Sv3NWjF" alt="العلاج الطبيعي المنزلي" class="h-full w-full object-cover">
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">العلاج الطبيعي</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">جلسات تأهيل حركي وعظام وأعصاب مصممة خصيصاً لمساحة منزلك.</p>
+              </div>
+              <a href="#search-services" class="inline-flex items-center gap-2 min-h-[44px] font-label text-label-lg text-light-primary">
+                <span data-design-text-token="label-lg">استكشف الخدمة</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-primary transition-all duration-state-change">
+            <div class="aspect-[16/10] w-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDRDh6pjevnjJahyrDsWaVgltmoEVnU1DEQlmGvOtigDsQUVrXjZTLSE809ZXihIfev53lFPLtvs5YdQv77_aC4anFeBkK5eI8gH0lYxjOYgATCs3_iWx-tOuRzikfNXVgcxJbJFRT2yrDEkRuwslv15NCHDV0cw2dIIETMacfdYGq-bqWXfyU4dnIVNxRWTBQSC0D22LOBpEh3K4I6ZNPYmLvs2IIQjcsY1_6U3XLKZxtTx9Q" alt="خدمات التحاليل الطبية المنزلية" class="h-full w-full object-cover">
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">خدمات التحاليل الطبية</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">سحب عينات منزلي معقم بالتعاون مع معامل معتمدة ونتائج رقمية سريعة.</p>
+              </div>
+              <a href="#search-services" class="inline-flex items-center gap-2 min-h-[44px] font-label text-label-lg text-light-primary">
+                <span data-design-text-token="label-lg">استكشف الخدمة</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. HOW TABIBI GO WORKS (RTL Horizontal Timeline) -->
+    <section id="how-it-works" class="py-20 bg-light-surface border-y border-light-border">
+      <div class="mx-auto max-w-[1200px] px-6">
+        <div class="max-w-2xl flex flex-col gap-3 mb-14">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+            كيف يعمل طبيبي جو
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">
+            ثلاث خطوات واضحة من اختيار الخدمة حتى وصول مقدم الرعاية المعتمد إلى باب منزلك.
+          </p>
+        </div>
+
+        <div class="relative">
+          <div class="hidden lg:block absolute top-7 start-12 end-12 h-0.5 bg-light-border" aria-hidden="true">
+            <div class="h-full w-full bg-light-primary"></div>
+          </div>
+          <ol class="grid grid-cols-3 gap-8 relative z-10">
+            <li class="flex flex-col gap-5">
+              <div class="flex items-center gap-4">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-light-primary text-light-on-primary ring-4 ring-light-surface font-headline text-title-md">١</span>
+                <span class="rounded-full bg-light-primary-soft px-3 py-1 font-label text-label-sm text-light-primary">الخطوة الأولى</span>
+              </div>
+              <div class="rounded-lg border border-light-border bg-light-canvas p-6 flex flex-col gap-3">
+                <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">manage_search</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">ابحث عن خدمتك</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">اختر الخدمة الصحية التي تحتاجها بسهولة.</p>
+              </div>
+            </li>
+
+            <li class="flex flex-col gap-5">
+              <div class="flex items-center gap-4">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-light-primary text-light-on-primary ring-4 ring-light-surface font-headline text-title-md">٢</span>
+                <span class="rounded-full bg-light-primary-soft px-3 py-1 font-label text-label-sm text-light-primary">الخطوة الثانية</span>
+              </div>
+              <div class="rounded-lg border border-light-border bg-light-canvas p-6 flex flex-col gap-3">
+                <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">verified_user</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">اختر مقدم الرعاية</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">استعرض الكفاءات الموثوقة واختر الأنسب لحالتك.</p>
+              </div>
+            </li>
+
+            <li class="flex flex-col gap-5">
+              <div class="flex items-center gap-4">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-light-primary text-light-on-primary ring-4 ring-light-surface font-headline text-title-md">٣</span>
+                <span class="rounded-full bg-light-primary-soft px-3 py-1 font-label text-label-sm text-light-primary">الخطوة الثالثة</span>
+              </div>
+              <div class="rounded-lg border border-light-border bg-light-canvas p-6 flex flex-col gap-3">
+                <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">home_health</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">تلقَّ الرعاية في منزلك</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">احجز موعدك واستقبل رعاية طبية محترفة عند عتبة بيتك.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. WHY CHOOSE TABIBI GO (RTL) -->
+    <section id="why-tabibi" class="py-20 bg-light-canvas">
+      <div class="mx-auto max-w-[1200px] px-6 grid grid-cols-12 gap-8 items-start">
+        <div class="col-span-5 rounded-lg border border-light-border bg-light-surface p-8 flex flex-col gap-6">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">لماذا طبيبي جو</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+            معايير طبية دقيقة، بعيداً عن عناء الانتظار.
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">
+            صُممت المنصة للعائلات المصرية التي تبحث عن الطمأنينة والخصوصية والرعاية الطبية المعتمدة في المنزل.
+          </p>
+          <div class="pt-4 border-t border-light-border grid grid-cols-2 gap-4">
+            <div>
+              <p dir="ltr" class="font-headline text-headline-md text-light-primary tabular-nums text-start">100%</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">ترخيص وتوثيق كامل</p>
+            </div>
+            <div>
+              <p dir="ltr" class="font-headline text-headline-md text-light-primary tabular-nums text-start">4.9 / 5</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted">متوسط تقييم الزيارات</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-span-7 grid grid-cols-2 gap-5">
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">verified_user</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">كفاءات طبية موثوقة</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">يخضع كل مقدم رعاية للتحقق من الهوية والتراخيص المهنية.</p>
+          </div>
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">door_front</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">رعاية طبية عند باب بيتك</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">تجنب الزحام وغرف الانتظار مع زيارات منزلية دقيقة المواعيد.</p>
+          </div>
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">calendar_month</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">حجز سهل وسريع</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">اختر الخدمة والطبيب والموعد المناسب في دقائق معدودة.</p>
+          </div>
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">payments</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">أسعار واضحة وشفافة</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">تعرف على رسوم الزيارة بوضوح قبل تأكيد الحجز.</p>
+          </div>
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">favorite</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">راحة وخصوصية في المنزل</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">عناية إنسانية هادئة تراعي كبار السن وفترات النقاهة.</p>
+          </div>
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">lock</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">تجربة آمنة وموثوقة</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">حماية تامة لبيانات المرضى ومتابعة دقيقة للمواعيد.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. BECOME A PROVIDER (RTL) -->
+    <section id="become-provider" class="py-20 bg-light-surface border-y border-light-border">
+      <div class="mx-auto max-w-[1200px] px-6">
+        <div class="grid grid-cols-12 items-center gap-8 rounded-xl border border-light-border bg-light-primary-soft p-10">
+          <div class="col-span-6 flex flex-col items-start gap-5">
+            <span data-design-text-token="label-md" class="inline-flex items-center gap-2 rounded-full bg-light-surface px-3.5 py-1 font-label text-label-md text-light-primary">
+              للأطباء والممرضين وأخصائيي العلاج الطبيعي
+            </span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+              خبرتك تستحق وصولاً أوسع.
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">
+              انضم إلى طبيبي جو وتواصل مع المرضى الذين يحتاجون إلى خبرتك. نمِّ حضورك المهني واصنع أثراً حقيقياً من خلال الرعاية المنزلية المريحة.
+            </p>
+            <ul class="flex flex-wrap gap-x-6 gap-y-2 text-label-md text-light-on-surface">
+              <li class="inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                <span>مناطق خدمة مرنة</span>
+              </li>
+              <li class="inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">check_circle</span>
+                <span>بناء ملف مهني موثوق</span>
+              </li>
+            </ul>
+            <div class="pt-2">
+              <a href="#become-provider" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">انضم كمقدم رعاية</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="col-span-6">
+            <div class="aspect-[4/3] overflow-hidden rounded-t-full rounded-be-xl rounded-bs-xl border border-light-border shadow-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA4ykyl4ybA3xQB7mR0tinNipZWL_BD9fTgiuJpZPH6EXntmU2lA5RlYPEDH89OWf4fm105LmWAFQUlJ_1dgf5T1YFojwuRYRzJXNx7Js--m9W4sBt7XbVysWakvBuZvcdtRAyV0He3uO3zM9o7qiq2ppkNFIfBPNhMRC1hpzdNuCaMubhJJfxiFmP017fRqQ-iH34OPEs1wymeaACNuDS9b6IH8N_v0v74puql4mjs62E4JTzBKNQ1OkmRBOIW9aTm" alt="طبيبة وممرض يصلان إلى منزل لتقديم الرعاية" class="h-full w-full object-cover">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FINAL CTA (RTL) -->
+    <section aria-label="ابدأ الآن" class="py-20 bg-light-canvas">
+      <div class="mx-auto max-w-[1200px] px-6">
+        <div class="brand-gradient relative overflow-hidden rounded-xl p-12 text-light-on-primary grid grid-cols-12 items-center gap-8">
+          <div class="col-span-7 relative z-10 flex flex-col items-start gap-5">
+            <h2 data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-primary text-balance">
+              رعاية صحية أفضل تبدأ من المنزل.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-primary-soft max-w-lg">
+              اكتشف طريقة أكثر راحة وطمأنينة لتلقي الرعاية الصحية المتخصصة.
+            </p>
+            <div class="pt-2">
+              <a href="#providers" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded bg-light-surface text-light-primary hover:bg-light-primary-soft transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">ابحث عن مقدم رعايتك الصحية</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              </a>
+            </div>
+          </div>
+          <div class="col-span-5 relative z-10">
+            <div class="aspect-[4/3] overflow-hidden rounded-ss-full rounded-se-xl rounded-ee-full rounded-es-xl border border-light-surface/20">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCK3oS3f3LBpXXsZknZmgabrigxq1Lip3pIJt2Y-HL7zGnKHJgk2szKTYdi7hHCab01nwvr5dBj27Xeb2uN63f2PRIfbwBrPmAJNjB0f7WbLt3R-fJS5sZ4G-qqQHCXqstnk9MTY71Vlob3ZLXs_6OCVNvSwjSm6bJm6t_zg3or_wEpBV-SgIk0DcW6OxwNTznmposUemAw1IOFEJLnyzTraNrpCQxozNBzIJfqHXRLS8KlSL-DGqs" alt="أسرة مصرية مع ممرضة في المنزل" class="h-full w-full object-cover">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 10. FOOTER (RTL) -->
+  <footer class="border-t border-light-border bg-light-surface py-16">
+    <div class="mx-auto max-w-[1200px] px-6">
+      <div class="grid grid-cols-12 gap-8 pb-12 border-b border-light-border">
+        <div class="col-span-4 flex flex-col gap-4">
+          <a href="#" class="flex items-center gap-3 w-fit">
+            <span class="flex h-10 w-10 items-center justify-center rounded-t-full rounded-be-lg rounded-bs-sm bg-light-primary text-light-on-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">medical_services</span>
+            </span>
+            <span class="font-headline text-title-md text-light-on-surface">طبيبي جو</span>
+          </a>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary max-w-xs">
+            نربط العائلات في مصر بكفاءات طبية معتمدة لتقديم رعاية منزلية هادئة تحفظ الكرامة والخصوصية.
+          </p>
+        </div>
+
+        <div class="col-span-2 flex flex-col gap-3">
+          <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">المنصة</h3>
+          <ul class="flex flex-col gap-1">
+            <li><a href="#" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary">الرئيسية</a></li>
+            <li><a href="#services" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary">الخدمات</a></li>
+            <li><a href="#how-it-works" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary">كيف يعمل</a></li>
+            <li><a href="#why-tabibi" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary">عن طبيبي جو</a></li>
+          </ul>
+        </div>
+
+        <div class="col-span-3 flex flex-col gap-3">
+          <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">الرعاية والمزودون</h3>
+          <ul class="flex flex-col gap-1">
+            <li><a href="#services" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary">التمريض المنزلي</a></li>
+            <li><a href="#services" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary">زيارات الأطباء</a></li>
+            <li><a href="#become-provider" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary">انضم كمقدم رعاية</a></li>
+            <li><a href="#login" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary">تسجيل الدخول</a></li>
+          </ul>
+        </div>
+
+        <div class="col-span-3 flex flex-col gap-3">
+          <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">تواصل معنا</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">القاهرة، مصر</p>
+          <p data-design-text-token="body-md" dir="ltr" class="font-body text-body-md text-light-on-surface-secondary tabular-nums text-end">+20 2 2735 0190</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary">care@tabibigo.eg</p>
+          <div class="flex items-center gap-2 pt-2">
+            <a href="#en" class="inline-flex items-center justify-center min-h-[44px] px-3 rounded border border-light-border bg-light-canvas text-light-on-surface font-label text-label-md">EN</a>
+            <button id="theme-toggle-footer" type="button" aria-label="تبديل المظهر" class="inline-flex items-center justify-center w-11 h-11 rounded border border-light-border bg-light-canvas text-light-on-surface">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 flex items-center justify-between text-label-sm text-light-on-surface-muted">
+        <p>© ٢٠٢٦ طبيبي جو. جميع الحقوق محفوظة.</p>
+        <div class="flex items-center gap-6">
+          <a href="#privacy" class="hover:text-light-primary min-h-[44px] inline-flex items-center">سياسة الخصوصية</a>
+          <a href="#terms" class="hover:text-light-primary min-h-[44px] inline-flex items-center">الشروط والأحكام</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+</body></html>

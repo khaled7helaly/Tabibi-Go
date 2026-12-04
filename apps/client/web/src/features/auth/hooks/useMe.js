@@ -10,8 +10,9 @@ export function useMe(options = {}) {
   return useQuery({
     queryKey: ME_QUERY_KEY,
     queryFn: authApi.getMe,
-    staleTime: 5 * 60_000,
-    refetchOnWindowFocus: false,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
     retry: false,
     ...options,
   });

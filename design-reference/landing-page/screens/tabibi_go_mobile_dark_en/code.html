@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en" dir="ltr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabibi Go — Mobile (Dark, EN)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F2A65A',
+        'decorative-teal': '#39A8AD',
+        'light-canvas': '#F7F7F8',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#051B1D',
+        'light-on-surface-secondary': '#3E5759',
+        'light-on-surface-muted': '#617476',
+        'light-primary': '#00666B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#00575B',
+        'light-primary-pressed': '#004A4E',
+        'light-primary-soft': '#E6F2F2',
+        'light-on-primary-soft': '#051B1D',
+        'light-border': '#E3E8E8',
+        'light-border-strong': '#C9D3D4',
+        'light-input-border': '#7E9193',
+        'dark-deepest': '#031416',
+        'dark-canvas': '#051B1D',
+        'dark-surface': '#0B2629',
+        'dark-surface-secondary': '#0F2D30',
+        'dark-surface-elevated': '#12353A',
+        'dark-on-surface': '#E8F1F1',
+        'dark-on-surface-secondary': '#A7BABB',
+        'dark-on-surface-muted': '#7F9596',
+        'dark-primary': '#39A8AD',
+        'dark-on-primary': '#031416',
+        'dark-primary-hover': '#5CC0C4',
+        'dark-aqua': '#73FFFF',
+        'dark-decorative-teal': '#00666B',
+        'dark-brand-surface': '#003339',
+        'dark-border': '#17393D',
+        'dark-border-strong': '#244F54',
+        'dark-input-border': '#4A6D70',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Amiri"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'display-editorial': ['52px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-editorial-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-editorial-ar': ['52px', { lineHeight: '62px', fontWeight: '700' }],
+        'display-editorial-ar-mobile': ['32px', { lineHeight: '42px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '240ms',
+        'mosaic-entrance': '700ms',
+        'ambient-float': '9000ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'mosaic-entrance': '0ms',
+        'ambient-float': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'mosaic-entrance': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ambient-float': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .hero-scrim-mobile { background: linear-gradient(180deg, rgba(3, 20, 22, 0.45) 0%, rgba(5, 27, 29, 0.90) 70%, rgba(5, 27, 29, 0.98) 100%); }
+    .dark-top-glow { background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(115, 255, 255, 0.12) 0%, transparent 70%); }
+  </style>
+</head>
+<body class="min-h-[884px] bg-light-canvas text-light-on-surface dark:bg-dark-canvas dark:text-dark-on-surface font-body antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- 1. COMPACT MOBILE NAVBAR (64px) -->
+  <header class="sticky top-0 z-50 h-16 border-b border-light-border bg-light-surface/95 backdrop-blur-md dark:border-dark-border dark:bg-dark-canvas/95">
+    <div class="flex h-full items-center justify-between px-4">
+      <a href="#" class="flex items-center gap-2 min-h-[44px]">
+        <span class="flex h-9 w-9 items-center justify-center rounded-t-full rounded-be-lg rounded-bs-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">medical_services</span>
+        </span>
+        <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Tabibi Go</span>
+      </a>
+
+      <div class="flex items-center gap-1.5">
+        <a href="#arabic" class="inline-flex items-center justify-center min-h-[44px] px-2.5 rounded border border-light-border bg-light-surface text-light-on-surface dark:border-dark-border dark:bg-dark-surface dark:text-dark-on-surface font-label text-label-sm">AR</a>
+        <button type="button" aria-label="Switch to light mode" class="inline-flex items-center justify-center w-11 h-11 rounded border border-light-border bg-light-surface text-light-on-surface dark:border-dark-border dark:bg-dark-surface dark:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">light_mode</span>
+        </button>
+        <button type="button" aria-label="Open menu" class="inline-flex items-center justify-center w-11 h-11 rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. BRAND INTRODUCTION -->
+    <section aria-label="Brand introduction" class="relative bg-light-canvas dark:bg-dark-canvas px-4 pt-10 pb-12 flex flex-col gap-8">
+      <div class="dark-top-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+      <div class="relative z-10 flex flex-col items-start gap-4">
+        <span class="inline-flex items-center gap-2 rounded-full bg-light-primary-soft px-3.5 py-1 font-label text-label-sm text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua border border-dark-border">
+          <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-aqua" aria-hidden="true"></span>
+          Care that comes to you
+        </span>
+        <h1 class="font-headline text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface text-balance">
+          Expert Care. Right at Your <em class="text-display-editorial-mobile italic font-normal text-light-primary dark:text-dark-primary">Doorstep.</em>
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty">
+          Tabibi Go brings trusted healthcare professionals directly to your home, making quality care more accessible, comfortable, and convenient.
+        </p>
+        <a href="#services" class="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg">
+          <span>Explore Our Services</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span>
+        </a>
+      </div>
+
+      <div class="relative z-10 grid grid-cols-3 gap-3 items-center" aria-hidden="true">
+        <div class="h-28 overflow-hidden rounded-ss-full rounded-se-xl rounded-ee-full rounded-es-xl border border-dark-border">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAHC-FLtlKxc0RzqmUhKC-nSFhQHhNpXyudSEEmi9UeE7h-VRYVjeddzPW-dFHawwA0Qs2ZWum3PFLdTMh_mNQM9RGOdWsPkc_pkPlhRzBhqO9tqcHdCjwH0OJ5ciP_CAKfkPGHMZrYX8flN8uXGmWAZPBnelINWd0GtRN0hoXU0rGCoKBOMB2eG2LI-FkLlwM4uUuxndFei1XVFwY3PQ5Sqki0x0q6vChuIUF136kGqqL7dveBdCJ5DSkOPVI" alt="Elderly patient at home" class="h-full w-full object-cover">
+        </div>
+        <div class="h-28 overflow-hidden rounded-full border border-dark-border">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDAGEGABEQ2eXGdqHIsAgsSExjm9lP-Q0R6o8S_BA0CyvpB1kL1cTzL2TaRfPBNSNU3T3iZhMUWayIxML3tumi6GJ0DJrm6jKWZq45QHsSfwiYkkzBJiCraN6ApJFfZNUFRA61RAgn19MMT_VpzRUk80zFn7ORJ8av7F4tbnySL6yXrF0DlMKXfEFdcpNz0hjSMpZAu9CCS0vyNd3FFkmM46s_mpeYDYnwca529zk-ldT7kxBqU_iVVmef6QA" alt="Nurse visiting patient" class="h-full w-full object-cover">
+        </div>
+        <div class="h-28 rounded-t-full rounded-be-lg bg-dark-brand-surface border border-dark-border flex items-center justify-center">
+          <span class="w-3 h-3 rounded-full bg-dark-aqua"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. STACKED HERO + SEARCH -->
+    <section aria-label="Healthcare at home hero" class="bg-light-canvas dark:bg-dark-canvas pb-12">
+      <div class="relative min-h-[440px] w-full overflow-hidden flex items-end">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBLUF0hMwnY_0hcrksUeuaf_M8_a_Az-YKAbd_YY8fbPUxmCyoNsJvF7vd365uSE06jI7EbW7zmt3y82UKwWL769yo4tK9cYRCp1suQzdNPYabUz6OYmtKwoVZPYzlpJ3XiDxjfFEsWXyza449PG4xMWFwqJBhstggfVRYrG6VJHKkfjq7vqS5CLF_cR5Zju1vCYEB0DtE9Y6ADLjb8gAFwX3S5hqzp-LkFY8TCS0UOi2LKRko_8lc" alt="Nurse caring for patient at home" class="absolute inset-0 h-full w-full object-cover">
+        <div class="hero-scrim-mobile absolute inset-0" aria-hidden="true"></div>
+        <div class="relative z-10 px-4 py-10 flex flex-col items-start gap-4">
+          <h2 class="font-headline text-headline-lg-mobile text-dark-on-surface text-balance">
+            Professional Healthcare. Delivered to Your Home.
+          </h2>
+          <p class="font-body text-body-md text-dark-on-surface-secondary">
+            Book trusted healthcare professionals without leaving the comfort of your home.
+          </p>
+          <a href="#providers" class="w-full inline-flex items-center justify-center min-h-[44px] rounded bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary font-label text-label-lg">Find a Provider</a>
+        </div>
+      </div>
+
+      <div id="search-services" class="px-4 -mt-5 relative z-20">
+        <div class="rounded-lg border border-dark-border-strong bg-dark-surface-elevated p-4 flex flex-col gap-3">
+          <label for="mob-dark-search" class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-dark-on-surface">Search a healthcare service</span>
+            <input id="mob-dark-search" type="search" placeholder="Home nursing, doctor visit..." class="w-full min-h-[44px] rounded border border-dark-input-border bg-dark-surface-secondary px-3 py-2 text-body-md text-dark-on-surface placeholder:text-dark-on-surface-muted">
+          </label>
+          <label for="mob-dark-loc" class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-dark-on-surface">Your location</span>
+            <input id="mob-dark-loc" type="text" placeholder="e.g. Maadi, Zamalek" class="w-full min-h-[44px] rounded border border-dark-input-border bg-dark-surface-secondary px-3 py-2 text-body-md text-dark-on-surface placeholder:text-dark-on-surface-muted">
+          </label>
+          <button type="button" class="w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+            <span>Search Services</span>
+          </button>
+
+          <div class="pt-3 border-t border-dark-border grid grid-cols-2 gap-2.5">
+            <a href="#services" class="flex items-center gap-2 rounded border border-dark-border bg-dark-surface-secondary p-2.5 font-label text-label-sm text-dark-on-surface min-h-[44px]">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">medical_services</span>
+              <span>Home Nursing</span>
+            </a>
+            <a href="#services" class="flex items-center gap-2 rounded border border-dark-border bg-dark-surface-secondary p-2.5 font-label text-label-sm text-dark-on-surface min-h-[44px]">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">stethoscope</span>
+              <span>Doctor Visits</span>
+            </a>
+            <a href="#services" class="flex items-center gap-2 rounded border border-dark-border bg-dark-surface-secondary p-2.5 font-label text-label-sm text-dark-on-surface min-h-[44px]">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">accessibility_new</span>
+              <span>Physiotherapy</span>
+            </a>
+            <a href="#services" class="flex items-center gap-2 rounded border border-dark-border bg-dark-surface-secondary p-2.5 font-label text-label-sm text-dark-on-surface min-h-[44px]">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">biotech</span>
+              <span>Lab Tests</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROVIDERS -->
+    <section id="providers" class="py-12 px-4 bg-dark-surface border-y border-dark-border">
+      <h2 class="font-headline text-headline-lg-mobile text-dark-on-surface mb-2">Top-Rated Providers</h2>
+      <p class="font-body text-body-md text-dark-on-surface-secondary mb-6">Verified clinicians reviewed by patients across Egypt.</p>
+      <div class="flex flex-col gap-4">
+        <article class="rounded-lg border border-dark-border bg-dark-surface-secondary overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCB01pRqLysXsncGOfuL6L2XFXH4SN6TlVLZ0fDEq1ZwcxjXFH3J_49kq-raKriSmadmVJH7exf4ywj_H4I6_qAH9CpTZna6DooQB1xY2zYZO1_LNNRRrmzG3CwkZa5E6anUYVq1wSoVNNRV3RzWnPP-wBbdefTE9ZeunUFA54tn4zk5dshhRs_T1Oni4ZzoQNDSgi3NBcw5jHqEDsPBs-VZrWAwApSutuyhy7TEZOOe9Y7FR6JJn9K" alt="Dr. Nadia El-Masry" class="aspect-[4/3] w-full object-cover object-top">
+          <div class="p-4 flex flex-col gap-2">
+            <span role="status" class="w-fit inline-flex items-center gap-1 rounded-full bg-dark-brand-surface px-2.5 py-0.5 text-dark-aqua font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+              Verified
+            </span>
+            <h3 class="font-title text-title-md text-dark-on-surface">Dr. Nadia El-Masry</h3>
+            <p class="font-label text-label-md text-dark-on-surface-secondary">Internal Medicine • 12 yrs exp.</p>
+            <p class="font-label text-label-sm text-dark-on-surface-muted tabular-nums">4.9 from 128 reviews</p>
+            <button type="button" class="mt-2 w-full min-h-[44px] rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">View Profile</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. SERVICES -->
+    <section id="services" class="py-12 px-4 bg-dark-canvas">
+      <h2 class="font-headline text-headline-lg-mobile text-dark-on-surface mb-6">Healthcare Services</h2>
+      <div class="flex flex-col gap-4">
+        <article class="rounded-lg border border-dark-border bg-dark-surface overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAVbDTGOTuC1jiHunpUxtWuoIeo9A1u8XoFa-P3qX19hOd_KRMqNrW4W9OZN_7POZVMOm0Z8i3ajqWpKqHsUZV6YLn1VTQgwWN9c9AzBiq3VIlNuoRXRkOmZK-c_PYG-Pc3DVf-DjpsvyCxRCY4MIId3qvIVxHW_AHeosj-NOKScwbU5hlP0YR7pJ1mKySGSRk4SyHfp_-DhmmuHi_3QAm6WT22mkiYEROqvH0TgOw66A14Lx-X4bul9A" alt="Home Nursing" class="aspect-[16/10] w-full object-cover">
+          <div class="p-4 flex flex-col gap-2">
+            <h3 class="font-headline text-headline-sm text-dark-on-surface">Home Nursing</h3>
+            <p class="font-body text-body-md text-dark-on-surface-secondary">Post-operative wound care, IV therapy, and elderly support.</p>
+            <a href="#search-services" class="inline-flex items-center gap-1 min-h-[44px] font-label text-label-lg text-dark-primary">Explore Service <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. VERTICAL TIMELINE -->
+    <section id="how-it-works" class="py-12 px-4 bg-dark-surface border-y border-dark-border">
+      <h2 class="font-headline text-headline-lg-mobile text-dark-on-surface mb-8">How Tabibi Go Works</h2>
+      <div class="relative ps-9 border-s-2 border-dark-aqua flex flex-col gap-6">
+        <div class="relative">
+          <span class="absolute -start-[49px] top-0 flex h-8 w-8 items-center justify-center rounded-full bg-dark-primary text-dark-on-primary font-label text-label-md">1</span>
+          <h3 class="font-title text-title-md text-dark-on-surface">Find Your Service</h3>
+          <p class="font-body text-body-md text-dark-on-surface-secondary">Choose the healthcare service you need.</p>
+        </div>
+        <div class="relative">
+          <span class="absolute -start-[49px] top-0 flex h-8 w-8 items-center justify-center rounded-full bg-dark-primary text-dark-on-primary font-label text-label-md">2</span>
+          <h3 class="font-title text-title-md text-dark-on-surface">Choose Your Provider</h3>
+          <p class="font-body text-body-md text-dark-on-surface-secondary">Explore trusted professionals and select the right provider.</p>
+        </div>
+        <div class="relative">
+          <span class="absolute -start-[49px] top-0 flex h-8 w-8 items-center justify-center rounded-full bg-dark-primary text-dark-on-primary font-label text-label-md">3</span>
+          <h3 class="font-title text-title-md text-dark-on-surface">Receive Care at Home</h3>
+          <p class="font-body text-body-md text-dark-on-surface-secondary">Book your appointment and receive professional care at your doorstep.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-9. RECRUITMENT & FINAL CTA -->
+    <section class="py-12 px-4 bg-dark-canvas flex flex-col gap-8">
+      <div class="rounded-lg border border-dark-border-strong bg-dark-surface-elevated p-6 flex flex-col gap-4">
+        <h2 class="font-headline text-headline-md text-dark-on-surface">Your Expertise Deserves a Wider Reach.</h2>
+        <p class="font-body text-body-md text-dark-on-surface-secondary">Join Tabibi Go and connect with patients who need your expertise.</p>
+        <a href="#become-provider" class="w-full inline-flex items-center justify-center min-h-[44px] rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">Become a Provider</a>
+      </div>
+
+      <div class="relative overflow-hidden rounded-lg border border-dark-border-strong bg-dark-surface-elevated p-6 flex flex-col gap-4">
+        <div class="dark-top-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+        <h2 class="relative z-10 font-headline text-headline-lg-mobile text-dark-on-surface">Better Healthcare Starts at Home.</h2>
+        <p class="relative z-10 font-body text-body-md text-dark-on-surface-secondary">Discover a more comfortable way to receive professional healthcare.</p>
+        <a href="#providers" class="relative z-10 w-full inline-flex items-center justify-center min-h-[44px] rounded bg-dark-primary text-dark-on-primary font-label text-label-lg">Find Your Provider</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-dark-border bg-dark-deepest px-4 py-10">
+    <p class="font-label text-label-sm text-dark-on-surface-muted">© 2026 Tabibi Go. Cairo, Egypt.</p>
+  </footer>
+
+
+</body></html>

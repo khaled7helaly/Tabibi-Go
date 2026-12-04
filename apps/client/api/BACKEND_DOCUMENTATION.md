@@ -1567,3 +1567,10 @@ Validation errors from `express-validator` include an `errors` array:
 | Service Requests & Booking Workflow | **Implemented** | `serviceRequest.routes.js`, `serviceRequest.service.js`, `ServiceRequest.js` | Price snapshotting, patient/provider workflow, execution progression |
 | Service Moderation via Admin API | **Implemented** | `internalReview.routes.js`, `internalReview.service.js` | Approve, reject (hides service), suspend (hides service), audit history |
 | Service Audit Logging & Immutability | **Implemented** | `ServiceAuditLog.js` | Append-only immutable log for all service lifecycle and booking events |
+
+### Public Landing-Page Discovery Contracts
+
+- `GET /api/providers/public?page=1&limit=20&ratedOnly=true` lists public provider profile fields. Only approved profiles tied to active provider accounts are returned. Results are ordered by average rating, rating count, then profile creation time. `ratedOnly=true` excludes profiles without ratings. The response is `{ success, data: { providers }, pagination: { total, page, limit, pages } }`.
+- `GET /api/providers/:id` returns one approved public profile and its published, non-rejected, non-suspended services; it does not return documents, contact details, or patient data.
+- `GET /api/services/categories?professionId=<id>` returns active service categories as `{ success, data: [...] }`.
+- `GET /api/services/discover?search=<text>&city=<city>&governorate=<governorate>&categoryId=<id>&page=1&limit=20` returns eligible published services in `{ success, data: [...], pagination }`. Provider records are limited to public profile fields and filtered for approval and active accounts.

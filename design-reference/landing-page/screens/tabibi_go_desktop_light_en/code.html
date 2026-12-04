@@ -1,0 +1,830 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabibi Go — Healthcare at Your Doorstep</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F2A65A',
+        'decorative-teal': '#39A8AD',
+        'light-canvas': '#F7F7F8',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#051B1D',
+        'light-on-surface-secondary': '#3E5759',
+        'light-on-surface-muted': '#617476',
+        'light-primary': '#00666B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#00575B',
+        'light-primary-pressed': '#004A4E',
+        'light-primary-soft': '#E6F2F2',
+        'light-on-primary-soft': '#051B1D',
+        'light-border': '#E3E8E8',
+        'light-border-strong': '#C9D3D4',
+        'light-input-border': '#7E9193',
+        'dark-deepest': '#031416',
+        'dark-canvas': '#051B1D',
+        'dark-surface': '#0B2629',
+        'dark-surface-secondary': '#0F2D30',
+        'dark-surface-elevated': '#12353A',
+        'dark-on-surface': '#E8F1F1',
+        'dark-on-surface-secondary': '#A7BABB',
+        'dark-on-surface-muted': '#7F9596',
+        'dark-primary': '#39A8AD',
+        'dark-on-primary': '#031416',
+        'dark-primary-hover': '#5CC0C4',
+        'dark-aqua': '#73FFFF',
+        'dark-decorative-teal': '#00666B',
+        'dark-brand-surface': '#003339',
+        'dark-border': '#17393D',
+        'dark-border-strong': '#244F54',
+        'dark-input-border': '#4A6D70',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Amiri"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'display-editorial': ['52px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-editorial-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-editorial-ar': ['52px', { lineHeight: '62px', fontWeight: '700' }],
+        'display-editorial-ar-mobile': ['32px', { lineHeight: '42px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '240ms',
+        'mosaic-entrance': '700ms',
+        'ambient-float': '9000ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'mosaic-entrance': '0ms',
+        'ambient-float': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'mosaic-entrance': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ambient-float': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes floatSlowA {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(-14px) rotate(1.5deg) scale(1.02); }
+    }
+    @keyframes floatSlowB {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(12px) rotate(-2deg) scale(0.985); }
+    }
+    @keyframes floatSlowC {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      50% { transform: translate(8px, -10px) rotate(2deg); }
+    }
+    .mosaic-float-a { animation: floatSlowA 9s ease-in-out infinite; }
+    .mosaic-float-b { animation: floatSlowB 11s ease-in-out infinite; }
+    .mosaic-float-c { animation: floatSlowC 10s ease-in-out infinite; }
+    .brand-gradient { background: linear-gradient(135deg, #00666B 0%, #003339 100%); }
+    .hero-scrim-ltr { background: linear-gradient(90deg, rgba(3, 20, 22, 0.90) 0%, rgba(3, 20, 22, 0.65) 48%, rgba(3, 20, 22, 0.15) 100%); }
+    .dark-top-glow { background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(115, 255, 255, 0.10) 0%, transparent 70%); }
+    @media (prefers-reduced-motion: reduce) {
+      .mosaic-float-a, .mosaic-float-b, .mosaic-float-c { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-canvas text-light-on-surface dark:bg-dark-canvas dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-soft selection:text-light-primary" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- 1. EXISTING-STYLE NAVBAR -->
+  <header class="sticky top-0 z-50 h-20 border-b border-light-border bg-light-surface/90 backdrop-blur-md dark:border-dark-border dark:bg-dark-canvas/90 transition-colors duration-state-change">
+    <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-6">
+      <!-- Brand Mark -->
+      <a href="#" class="flex items-center gap-3 min-h-[44px] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+        <span class="flex h-10 w-10 items-center justify-center rounded-t-full rounded-be-lg rounded-bs-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">medical_services</span>
+        </span>
+        <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface tracking-tight">Tabibi Go</span>
+      </a>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Main navigation" class="hidden lg:flex items-center gap-7">
+        <a href="#" class="min-h-[44px] inline-flex items-center font-label text-label-md text-light-primary dark:text-dark-aqua border-b-2 border-light-primary dark:border-dark-aqua focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">Home</a>
+        <a href="#services" class="min-h-[44px] inline-flex items-center font-label text-label-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">Services</a>
+        <a href="#how-it-works" class="min-h-[44px] inline-flex items-center font-label text-label-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">How It Works</a>
+        <a href="#why-tabibi" class="min-h-[44px] inline-flex items-center font-label text-label-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">About Us</a>
+        <a href="#become-provider" class="min-h-[44px] inline-flex items-center font-label text-label-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">Become a Provider</a>
+      </nav>
+
+      <!-- Utility & Auth Actions -->
+      <div class="flex items-center gap-2.5">
+        <a href="#arabic" class="inline-flex items-center justify-center min-h-[44px] px-3 rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-canvas dark:border-dark-border dark:bg-dark-surface dark:text-dark-on-surface dark:hover:bg-dark-surface-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua" aria-label="Switch language to Arabic">
+          <span data-design-text-token="label-md" class="font-label text-label-md">العربية</span>
+        </a>
+        <button id="theme-toggle-nav" type="button" aria-label="Toggle light or dark mode" class="inline-flex items-center justify-center w-11 h-11 rounded border border-light-border bg-light-surface text-light-on-surface hover:bg-light-canvas dark:border-dark-border dark:bg-dark-surface dark:text-dark-on-surface dark:hover:bg-dark-surface-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+        </button>
+        <a href="#login" class="inline-flex items-center justify-center min-h-[44px] px-4 rounded border border-light-border-strong bg-light-surface text-light-on-surface hover:bg-light-primary-soft dark:border-dark-border-strong dark:bg-dark-surface dark:text-dark-on-surface dark:hover:bg-dark-surface-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Login</span>
+        </a>
+        <a href="#search-services" class="inline-flex items-center justify-center min-h-[44px] px-5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover active:bg-light-primary-pressed dark:bg-dark-primary dark:text-dark-on-primary dark:hover:bg-dark-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Get Started</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. ANIMATED BRAND INTRODUCTION (Login-Page Mosaic Language) -->
+    <section aria-label="Brand introduction" class="relative overflow-hidden bg-light-canvas dark:bg-dark-canvas py-16 lg:py-20 min-h-[480px] flex items-center">
+      <div class="mx-auto max-w-[1200px] w-full px-6 grid grid-cols-12 items-center gap-6">
+        <!-- Left Organic Mosaic Cluster -->
+        <div class="col-span-3 grid grid-cols-2 gap-3.5 items-center" aria-hidden="true">
+          <div class="mosaic-float-a col-span-1 h-28 rounded-full bg-light-primary-soft dark:bg-dark-brand-surface border border-light-border dark:border-dark-border"></div>
+          <div class="mosaic-float-b col-span-1 h-28 rounded-t-full rounded-be-lg bg-accent-orange/25 dark:bg-accent-orange/15"></div>
+          <div class="mosaic-float-c col-span-2 h-44 overflow-hidden rounded-ss-full rounded-se-xl rounded-ee-full rounded-es-xl border border-light-border dark:border-dark-border shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAHC-FLtlKxc0RzqmUhKC-nSFhQHhNpXyudSEEmi9UeE7h-VRYVjeddzPW-dFHawwA0Qs2ZWum3PFLdTMh_mNQM9RGOdWsPkc_pkPlhRzBhqO9tqcHdCjwH0OJ5ciP_CAKfkPGHMZrYX8flN8uXGmWAZPBnelINWd0GtRN0hoXU0rGCoKBOMB2eG2LI-FkLlwM4uUuxndFei1XVFwY3PQ5Sqki0x0q6vChuIUF136kGqqL7dveBdCJ5DSkOPVI" alt="Smiling elderly patient at home" class="h-full w-full object-cover">
+          </div>
+          <div class="mosaic-float-b col-span-1 h-24 rounded-b-full bg-decorative-teal/20 dark:bg-dark-surface-elevated"></div>
+          <div class="mosaic-float-a col-span-1 h-24 rounded-ss-full rounded-ee-full bg-light-primary dark:bg-dark-decorative-teal flex items-center justify-center">
+            <span class="w-3 h-3 rounded-full bg-accent-orange"></span>
+          </div>
+        </div>
+
+        <!-- Centered Editorial Copy Block -->
+        <div class="col-span-6 text-center px-4 flex flex-col items-center gap-5 z-10">
+          <span data-design-text-token="label-md" class="inline-flex items-center gap-2 rounded-full bg-light-primary-soft px-4 py-1.5 font-label text-label-md text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-aqua" aria-hidden="true"></span>
+            Care that comes to you
+          </span>
+          <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+            Expert Care. Right at Your <em class="text-display-editorial italic font-normal text-light-primary dark:text-dark-primary">Doorstep.</em>
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-secondary dark:text-dark-on-surface-secondary max-w-xl text-pretty">
+            Tabibi Go brings trusted healthcare professionals directly to your home, making quality care more accessible, comfortable, and convenient.
+          </p>
+          <div class="pt-2">
+            <a href="#services" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover active:bg-light-primary-pressed dark:bg-dark-primary dark:text-dark-on-primary dark:hover:bg-dark-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore Our Services</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_downward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Organic Mosaic Cluster -->
+        <div class="col-span-3 grid grid-cols-2 gap-3.5 items-center" aria-hidden="true">
+          <div class="mosaic-float-b col-span-1 h-28 overflow-hidden rounded-full border border-light-border dark:border-dark-border shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCxU2Oes480qPFdIs837_iJa2WfgqbTd5jKg_rxAKYwnD80mDfSmK-_KMWbloMQdzmUsN2GTdE8fQSDEnDgrRVxVTXABnW5ShVNusGtsoj62jtepQqHPCDJhPZkiEqkYOWV1DyJs2MZLTKZGTg6nqRPeJ818pr3Ne51abWzV-9wyd81Vllmfq0_WT6CYtDVjRfLe6Sd9H5K6ILS-4UN_etrymENGlqdjthkNFkKXobvrZm0F4qXYPy-ssCXBbSG8Q" alt="Doctor consulting patient at home" class="h-full w-full object-cover">
+          </div>
+          <div class="mosaic-float-a col-span-1 h-28 rounded-ss-full rounded-se-full bg-light-primary-soft dark:bg-dark-surface-secondary"></div>
+          <div class="mosaic-float-c col-span-2 h-44 overflow-hidden rounded-t-full rounded-be-xl rounded-bs-xl border border-light-border dark:border-dark-border shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDAGEGABEQ2eXGdqHIsAgsSExjm9lP-Q0R6o8S_BA0CyvpB1kL1cTzL2TaRfPBNSNU3T3iZhMUWayIxML3tumi6GJ0DJrm6jKWZq45QHsSfwiYkkzBJiCraN6ApJFfZNUFRA61RAgn19MMT_VpzRUk80zFn7ORJ8av7F4tbnySL6yXrF0DlMKXfEFdcpNz0hjSMpZAu9CCS0vyNd3FFkmM46s_mpeYDYnwca529zk-ldT7kxBqU_iVVmef6QA" alt="Nurse checking patient blood pressure at home" class="h-full w-full object-cover">
+          </div>
+          <div class="mosaic-float-a col-span-1 h-24 rounded-es-full rounded-se-full bg-decorative-teal/25 dark:bg-dark-brand-surface"></div>
+          <div class="mosaic-float-b col-span-1 h-24 rounded-full bg-accent-orange/20 dark:bg-accent-orange/15"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CINEMATIC HERO + HEALTHCARE SERVICE SEARCH -->
+    <section aria-label="Healthcare at home hero" class="relative bg-light-canvas dark:bg-dark-canvas pb-16">
+      <div class="relative min-h-[580px] w-full overflow-hidden">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBLUF0hMwnY_0hcrksUeuaf_M8_a_Az-YKAbd_YY8fbPUxmCyoNsJvF7vd365uSE06jI7EbW7zmt3y82UKwWL769yo4tK9cYRCp1suQzdNPYabUz6OYmtKwoVZPYzlpJ3XiDxjfFEsWXyza449PG4xMWFwqJBhstggfVRYrG6VJHKkfjq7vqS5CLF_cR5Zju1vCYEB0DtE9Y6ADLjb8gAFwX3S5hqzp-LkFY8TCS0UOi2LKRko_8lc" alt="Professional nurse providing attentive care to an elderly patient inside a sunlit modern Egyptian home" class="absolute inset-0 h-full w-full object-cover object-center">
+        <div class="hero-scrim-ltr absolute inset-0" aria-hidden="true"></div>
+
+        <div class="relative z-10 mx-auto max-w-[1200px] px-6 py-24 flex flex-col items-start justify-center min-h-[580px]">
+          <div class="max-w-xl flex flex-col items-start gap-5">
+            <h2 data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-primary text-balance">
+              Professional Healthcare. Delivered to Your Home.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-secondary text-pretty">
+              Book trusted healthcare professionals and receive personalized care without leaving the comfort of your home.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="#providers" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover dark:bg-dark-primary dark:text-dark-on-primary dark:hover:bg-dark-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Find a Provider</span>
+              </a>
+              <a href="#services" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded border border-dark-on-surface/30 text-light-on-primary hover:bg-light-surface/10 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-aqua">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore Services</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Healthcare Service Search Interface -->
+      <div id="search-services" class="relative z-20 mx-auto max-w-[1200px] px-6 -mt-14">
+        <div class="rounded-lg border border-light-border bg-light-surface p-6 shadow-md dark:border-dark-border dark:bg-dark-surface-elevated">
+          <form action="#services" method="get" class="grid grid-cols-12 gap-4 items-end">
+            <div class="col-span-5">
+              <label for="hero-service-search" class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Search a healthcare service</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted dark:text-dark-on-surface-muted absolute start-3.5 pointer-events-none" aria-hidden="true">search</span>
+                  <input id="hero-service-search" type="search" placeholder="Home nursing, doctor visit, physiotherapy, lab test..." class="w-full min-h-[48px] rounded border border-light-input-border bg-light-surface ps-11 pe-4 py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-muted focus:border-light-primary focus:ring-2 focus:ring-light-primary dark:border-dark-input-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:placeholder:text-dark-on-surface-muted dark:focus:border-dark-aqua dark:focus:ring-dark-aqua">
+                </div>
+              </label>
+            </div>
+            <div class="col-span-4">
+              <label for="hero-location-search" class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Your location</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted dark:text-dark-on-surface-muted absolute start-3.5 pointer-events-none" aria-hidden="true">location_on</span>
+                  <input id="hero-location-search" type="text" placeholder="e.g. Zamalek, Maadi, New Cairo" class="w-full min-h-[48px] rounded border border-light-input-border bg-light-surface ps-11 pe-4 py-2.5 text-body-md text-light-on-surface placeholder:text-light-on-surface-muted focus:border-light-primary focus:ring-2 focus:ring-light-primary dark:border-dark-input-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:placeholder:text-dark-on-surface-muted dark:focus:border-dark-aqua dark:focus:ring-dark-aqua">
+                </div>
+              </label>
+            </div>
+            <div class="col-span-3">
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover active:bg-light-primary-pressed dark:bg-dark-primary dark:text-dark-on-primary dark:hover:bg-dark-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Search</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Compact Visual Service Category Cards -->
+          <div class="mt-5 pt-5 border-t border-light-border dark:border-dark-border grid grid-cols-4 gap-4">
+            <a href="#services" class="group flex items-center gap-3 rounded-md border border-light-border bg-light-canvas p-3.5 text-light-on-surface hover:border-light-primary hover:-translate-y-0.5 dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:hover:border-dark-primary transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-light-primary-soft text-light-primary dark:bg-dark-brand-surface dark:text-dark-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">medical_services</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Home Nursing</span>
+            </a>
+            <a href="#services" class="group flex items-center gap-3 rounded-md border border-light-border bg-light-canvas p-3.5 text-light-on-surface hover:border-light-primary hover:-translate-y-0.5 dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:hover:border-dark-primary transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-light-primary-soft text-light-primary dark:bg-dark-brand-surface dark:text-dark-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">stethoscope</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Doctor Visits</span>
+            </a>
+            <a href="#services" class="group flex items-center gap-3 rounded-md border border-light-border bg-light-canvas p-3.5 text-light-on-surface hover:border-light-primary hover:-translate-y-0.5 dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:hover:border-dark-primary transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-light-primary-soft text-light-primary dark:bg-dark-brand-surface dark:text-dark-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">accessibility_new</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Physiotherapy</span>
+            </a>
+            <a href="#services" class="group flex items-center gap-3 rounded-md border border-light-border bg-light-canvas p-3.5 text-light-on-surface hover:border-light-primary hover:-translate-y-0.5 dark:border-dark-border dark:bg-dark-surface-secondary dark:text-dark-on-surface dark:hover:border-dark-primary transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-light-primary-soft text-light-primary dark:bg-dark-brand-surface dark:text-dark-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">biotech</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Lab Tests</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TOP-RATED HEALTHCARE PROVIDERS -->
+    <section id="providers" class="py-20 bg-light-surface dark:bg-dark-surface border-y border-light-border dark:border-dark-border">
+      <div class="mx-auto max-w-[1200px] px-6">
+        <div class="flex items-end justify-between gap-6 mb-12">
+          <div class="max-w-2xl flex flex-col gap-3">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+              Top-Rated Healthcare Providers
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty">
+              Every clinician on Tabibi Go is identity-checked, licensed in Egypt, and reviewed by patients after home visits.
+            </p>
+          </div>
+          <a href="#providers" class="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded border border-light-border-strong text-light-primary hover:bg-light-primary-soft dark:border-dark-border-strong dark:text-dark-primary dark:hover:bg-dark-surface-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">View All Providers</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-4 gap-6 items-stretch">
+          <!-- Provider 1 -->
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-border-strong hover:shadow-md dark:border-dark-border dark:bg-dark-surface-secondary dark:hover:border-dark-border-strong transition-all duration-state-change">
+            <div>
+              <div class="aspect-[4/3] w-full overflow-hidden bg-light-canvas dark:bg-dark-surface">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCB01pRqLysXsncGOfuL6L2XFXH4SN6TlVLZ0fDEq1ZwcxjXFH3J_49kq-raKriSmadmVJH7exf4ywj_H4I6_qAH9CpTZna6DooQB1xY2zYZO1_LNNRRrmzG3CwkZa5E6anUYVq1wSoVNNRV3RzWnPP-wBbdefTE9ZeunUFA54tn4zk5dshhRs_T1Oni4ZzoQNDSgi3NBcw5jHqEDsPBs-VZrWAwApSutuyhy7TEZOOe9Y7FR6JJn9K" alt="Portrait of Dr. Nadia El-Masry, Internal Medicine Physician" class="h-full w-full object-cover object-top">
+              </div>
+              <div class="p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-soft px-2.5 py-0.5 text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Verified</span>
+                  </span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">12 yrs exp.</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Dr. Nadia El-Masry</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Internal Medicine</p>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="material-symbols-outlined text-[16px] text-accent-orange" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">4.9</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">from 128 reviews</span>
+                </div>
+              </div>
+            </div>
+            <footer class="px-5 pb-5">
+              <button type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover dark:bg-dark-primary dark:text-dark-on-primary dark:hover:bg-dark-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">View Profile</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Provider 2 -->
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-border-strong hover:shadow-md dark:border-dark-border dark:bg-dark-surface-secondary dark:hover:border-dark-border-strong transition-all duration-state-change">
+            <div>
+              <div class="aspect-[4/3] w-full overflow-hidden bg-light-canvas dark:bg-dark-surface">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBL1fkHC1erhg-lhC2d7wXwJFCmndJySYDcPNsoJTnvs-Y5Y8ik3HtFVa7XK2ru_B3NyZo5kqDDD1aBw44NCPveqK5ZIE6-U5W_SmR6v_HsWTXCvDnbquI57CT_5JFBdMFo0cvf4UNZ-iEMns4Q3UCIvUsvPW8vNDtnxbejw2Ts4IrVHHr8aEWFwvq3gJuDKleGjKVjd2KwDVbC-GU7BXZcMUbSgZyV4f2zF2qAuIAL2wLYACeUBlg" alt="Portrait of Karim Hassan, Senior Home Care Nurse" class="h-full w-full object-cover object-top">
+              </div>
+              <div class="p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-soft px-2.5 py-0.5 text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Verified</span>
+                  </span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">9 yrs exp.</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Karim Hassan</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Senior Home Nurse</p>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="material-symbols-outlined text-[16px] text-accent-orange" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">4.9</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">from 94 reviews</span>
+                </div>
+              </div>
+            </div>
+            <footer class="px-5 pb-5">
+              <button type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded border border-light-border-strong bg-light-surface text-light-on-surface hover:bg-light-primary-soft dark:border-dark-border-strong dark:bg-dark-surface dark:text-dark-on-surface dark:hover:bg-dark-surface-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Book Now</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Provider 3 -->
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-border-strong hover:shadow-md dark:border-dark-border dark:bg-dark-surface-secondary dark:hover:border-dark-border-strong transition-all duration-state-change">
+            <div>
+              <div class="aspect-[4/3] w-full overflow-hidden bg-light-canvas dark:bg-dark-surface">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBsOXL-3ZPCV3PVdPrxpD662149Nf7YSnLkwsSvCdNZ8-i9UwpJphUKrhruJXAGu58lZ6Pq88rnt-MszsMK24WtE-dCycbXwlYNOFdAGJasx5Sm-OxmRtM8emUn0LrS1hy49Hj-iohSD8GVh9zDyXwD7bn_O2QQS8KpZhN8q9HQf9o2625ZYWeNh8hK-pzj6PMXuKCKXBh04l990nW3lQSUWt-HfoXe0vr8n-8g25GSFZYLIT5ndbkZ" alt="Portrait of Dr. Salma Mansour, Rehabilitation Physiotherapist" class="h-full w-full object-cover object-top">
+              </div>
+              <div class="p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-soft px-2.5 py-0.5 text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Verified</span>
+                  </span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">8 yrs exp.</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Dr. Salma Mansour</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Physiotherapy</p>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="material-symbols-outlined text-[16px] text-accent-orange" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">4.8</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">from 76 reviews</span>
+                </div>
+              </div>
+            </div>
+            <footer class="px-5 pb-5">
+              <button type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded border border-light-border-strong bg-light-surface text-light-on-surface hover:bg-light-primary-soft dark:border-dark-border-strong dark:bg-dark-surface dark:text-dark-on-surface dark:hover:bg-dark-surface-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">View Profile</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Provider 4 -->
+          <article class="flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-border-strong hover:shadow-md dark:border-dark-border dark:bg-dark-surface-secondary dark:hover:border-dark-border-strong transition-all duration-state-change">
+            <div>
+              <div class="aspect-[4/3] w-full overflow-hidden bg-light-canvas dark:bg-dark-surface">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrABmjH_J4G65OLtYB1cs0Dt3lVVfDWp6pMRFe1ler9Z9MJxSvnuGVRtf4whegy5lR7jArrCqMZqkOLVal8Pw5O679rBlKUtcC2y3yHnRKbtb3ZQM_qJNy4Rt1qBCug_wA7nz_vPOWQM61WFMfQlOc9WGX4z2GDrI0IZX-5whheJXvonDB7vWqAC4vuC1EakxlEArVG7D_AqY8kA3-0SPVZypoBWFVdvy1tc4Kwkxik7PYGSby1ubLM" alt="Portrait of Dr. Tarek Abdel-Rahman, Geriatric Care Specialist" class="h-full w-full object-cover object-top">
+              </div>
+              <div class="p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary-soft px-2.5 py-0.5 text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Verified</span>
+                  </span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">15 yrs exp.</span>
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Dr. Tarek Abdel-Rahman</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Geriatric Care</p>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="material-symbols-outlined text-[16px] text-accent-orange" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">5.0</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">from 112 reviews</span>
+                </div>
+              </div>
+            </div>
+            <footer class="px-5 pb-5">
+              <button type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded border border-light-border-strong bg-light-surface text-light-on-surface hover:bg-light-primary-soft dark:border-dark-border-strong dark:bg-dark-surface dark:text-dark-on-surface dark:hover:bg-dark-surface-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Book Now</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HEALTHCARE SERVICES (2x2 Editorial Grid) -->
+    <section id="services" class="py-20 bg-light-canvas dark:bg-dark-canvas">
+      <div class="mx-auto max-w-[1200px] px-6">
+        <div class="max-w-2xl flex flex-col gap-3 mb-12">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+            Healthcare Services Designed for Home
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty">
+            Comprehensive clinical care delivered in calm, familiar surroundings across Egypt.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 items-stretch">
+          <!-- Service 1 -->
+          <article class="group flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-primary hover:shadow-md dark:border-dark-border dark:bg-dark-surface dark:hover:border-dark-primary transition-all duration-state-change">
+            <div class="aspect-[16/10] w-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAVbDTGOTuC1jiHunpUxtWuoIeo9A1u8XoFa-P3qX19hOd_KRMqNrW4W9OZN_7POZVMOm0Z8i3ajqWpKqHsUZV6YLn1VTQgwWN9c9AzBiq3VIlNuoRXRkOmZK-c_PYG-Pc3DVf-DjpsvyCxRCY4MIId3qvIVxHW_AHeosj-NOKScwbU5hlP0YR7pJ1mKySGSRk4SyHfp_-DhmmuHi_3QAm6WT22mkiYEROqvH0TgOw66A14Lx-X4bul9A" alt="Home nursing care in a sunlit home" class="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-mosaic-entrance">
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Home Nursing</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Post-operative wound care, IV therapy, vitals monitoring, and compassionate elderly support.</p>
+              </div>
+              <div>
+                <a href="#search-services" class="inline-flex items-center gap-2 min-h-[44px] font-label text-label-lg text-light-primary hover:text-light-primary-hover dark:text-dark-primary dark:hover:text-dark-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua rounded">
+                  <span data-design-text-token="label-lg">Explore Service</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Service 2 -->
+          <article class="group flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-primary hover:shadow-md dark:border-dark-border dark:bg-dark-surface dark:hover:border-dark-primary transition-all duration-state-change">
+            <div class="aspect-[16/10] w-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDjMvBXetPvEE_avnPRoI3cc89pEqnaUH5s_r_elHu3SVtNfeXjtxxmc10uUZ275TFE9z9gtpdzDUWFNdyLYK4S-z8Bf2FT-2LY7Rbe0MoKfZ6SvlqMneOx1bE4TeYkE_8O5vT91kdXqFZzp82U4sfT1a0GxcpucLMxzDOnfg2C5TlPuWTp7jJoOwcAHd9tZCRH2CY0nRMYh51TZD4LWp4o-cslzxrH3CS3lFBKb8MYcvZjbZDqxWp5" alt="Doctor home visit consultation" class="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-mosaic-entrance">
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Doctor Home Visits</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Unrushed in-home consultations with general practitioners, internists, and geriatric specialists.</p>
+              </div>
+              <div>
+                <a href="#search-services" class="inline-flex items-center gap-2 min-h-[44px] font-label text-label-lg text-light-primary hover:text-light-primary-hover dark:text-dark-primary dark:hover:text-dark-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua rounded">
+                  <span data-design-text-token="label-lg">Explore Service</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Service 3 -->
+          <article class="group flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-primary hover:shadow-md dark:border-dark-border dark:bg-dark-surface dark:hover:border-dark-primary transition-all duration-state-change">
+            <div class="aspect-[16/10] w-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBfGAKZJKRI9V6wAS1xtVIj4Kb8rLH4sTnQ5eBe8rVp-uD5a4N_ImmLOrDoEJvnRFDWpI05h0FAbFR6REldSsg_DBRIBmNSNUXLpQE4r6703ZK0OMVHqnSeqE_ZOkAZLnjQ7ikNkQum7-5XSpRJfmz-ZWPg7TAtCkoM6t2x7U5F1_5EyqZZshTHRGhFzfPsaJsRvNhOTVE23S7yHGTV5dPfHZxxX_EJEL8b-m5Dc0XiSfBJ3Sv3NWjF" alt="Physiotherapy mobility session at home" class="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-mosaic-entrance">
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Physiotherapy</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Structured orthopedic, neurological, and post-surgery rehabilitation tailored to your living space.</p>
+              </div>
+              <div>
+                <a href="#search-services" class="inline-flex items-center gap-2 min-h-[44px] font-label text-label-lg text-light-primary hover:text-light-primary-hover dark:text-dark-primary dark:hover:text-dark-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua rounded">
+                  <span data-design-text-token="label-lg">Explore Service</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Service 4 -->
+          <article class="group flex flex-col justify-between rounded-lg border border-light-border bg-light-surface overflow-hidden hover:border-light-primary hover:shadow-md dark:border-dark-border dark:bg-dark-surface dark:hover:border-dark-primary transition-all duration-state-change">
+            <div class="aspect-[16/10] w-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDRDh6pjevnjJahyrDsWaVgltmoEVnU1DEQlmGvOtigDsQUVrXjZTLSE809ZXihIfev53lFPLtvs5YdQv77_aC4anFeBkK5eI8gH0lYxjOYgATCs3_iWx-tOuRzikfNXVgcxJbJFRT2yrDEkRuwslv15NCHDV0cw2dIIETMacfdYGq-bqWXfyU4dnIVNxRWTBQSC0D22LOBpEh3K4I6ZNPYmLvs2IIQjcsY1_6U3XLKZxtTx9Q" alt="Medical laboratory sample collection at home" class="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-mosaic-entrance">
+            </div>
+            <div class="p-6 flex flex-col gap-4 flex-1 justify-between">
+              <div class="flex flex-col gap-2">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Medical Laboratory Services</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Hygienic home sample collection with accredited lab processing and digital results.</p>
+              </div>
+              <div>
+                <a href="#search-services" class="inline-flex items-center gap-2 min-h-[44px] font-label text-label-lg text-light-primary hover:text-light-primary-hover dark:text-dark-primary dark:hover:text-dark-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua rounded">
+                  <span data-design-text-token="label-lg">Explore Service</span>
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. HOW TABIBI GO WORKS (Horizontal Connected Timeline) -->
+    <section id="how-it-works" class="py-20 bg-light-surface dark:bg-dark-surface border-y border-light-border dark:border-dark-border">
+      <div class="mx-auto max-w-[1200px] px-6">
+        <div class="max-w-2xl flex flex-col gap-3 mb-14">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+            How Tabibi Go Works
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+            Three calm, transparent steps from finding care to welcoming a verified clinician at your door.
+          </p>
+        </div>
+
+        <div class="relative" id="timeline-container">
+          <!-- Base Neutral Line + Progressive Active Line -->
+          <div class="hidden lg:block absolute top-7 start-12 end-12 h-0.5 bg-light-border dark:bg-dark-border" aria-hidden="true">
+            <div id="timeline-progress-bar" class="h-full w-full bg-light-primary dark:bg-dark-aqua transition-transform duration-mosaic-entrance origin-left" style="transform: scaleX(1);"></div>
+          </div>
+
+          <ol class="grid grid-cols-3 gap-8 relative z-10">
+            <!-- Step 1 -->
+            <li class="flex flex-col gap-5">
+              <div class="flex items-center gap-4">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary ring-4 ring-light-surface dark:ring-dark-surface font-headline text-title-md tabular-nums">1</span>
+                <span class="rounded-full bg-light-primary-soft px-3 py-1 font-label text-label-sm text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua">Step 01</span>
+              </div>
+              <div class="rounded-lg border border-light-border bg-light-canvas p-6 dark:border-dark-border dark:bg-dark-surface-secondary flex flex-col gap-3">
+                <span class="material-symbols-outlined text-[24px] text-light-primary dark:text-dark-primary" aria-hidden="true">manage_search</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Find Your Service</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Choose the healthcare service you need.</p>
+              </div>
+            </li>
+
+            <!-- Step 2 -->
+            <li class="flex flex-col gap-5">
+              <div class="flex items-center gap-4">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary ring-4 ring-light-surface dark:ring-dark-surface font-headline text-title-md tabular-nums">2</span>
+                <span class="rounded-full bg-light-primary-soft px-3 py-1 font-label text-label-sm text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua">Step 02</span>
+              </div>
+              <div class="rounded-lg border border-light-border bg-light-canvas p-6 dark:border-dark-border dark:bg-dark-surface-secondary flex flex-col gap-3">
+                <span class="material-symbols-outlined text-[24px] text-light-primary dark:text-dark-primary" aria-hidden="true">verified_user</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Choose Your Provider</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Explore trusted professionals and select the right provider.</p>
+              </div>
+            </li>
+
+            <!-- Step 3 -->
+            <li class="flex flex-col gap-5">
+              <div class="flex items-center gap-4">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary ring-4 ring-light-surface dark:ring-dark-surface font-headline text-title-md tabular-nums">3</span>
+                <span class="rounded-full bg-light-primary-soft px-3 py-1 font-label text-label-sm text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua">Step 03</span>
+              </div>
+              <div class="rounded-lg border border-light-border bg-light-canvas p-6 dark:border-dark-border dark:bg-dark-surface-secondary flex flex-col gap-3">
+                <span class="material-symbols-outlined text-[24px] text-light-primary dark:text-dark-primary" aria-hidden="true">home_health</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Receive Care at Home</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Book your appointment and receive professional care at your doorstep.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. WHY CHOOSE TABIBI GO (Asymmetric Editorial + Benefits) -->
+    <section id="why-tabibi" class="py-20 bg-light-canvas dark:bg-dark-canvas">
+      <div class="mx-auto max-w-[1200px] px-6 grid grid-cols-12 gap-8 items-start">
+        <!-- Editorial Lead Statement Panel -->
+        <div class="col-span-5 rounded-lg border border-light-border bg-light-surface p-8 dark:border-dark-border dark:bg-dark-surface flex flex-col gap-6">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary dark:text-dark-aqua">Why Choose Tabibi Go</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+            Clinical standards, without the hospital waiting room.
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty">
+            Built for Egyptian families who value dignity, clear communication, and verified medical care in the comfort of home.
+          </p>
+          <!-- Quiet Trust Metric Band -->
+          <div class="pt-4 border-t border-light-border dark:border-dark-border grid grid-cols-2 gap-4">
+            <div>
+              <p class="font-headline text-headline-md text-light-primary dark:text-dark-primary tabular-nums">100%</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Licensed &amp; ID-verified</p>
+            </div>
+            <div>
+              <p class="font-headline text-headline-md text-light-primary dark:text-dark-primary tabular-nums">4.9 / 5</p>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Average visit rating</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Benefit Grid -->
+        <div class="col-span-7 grid grid-cols-2 gap-5">
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 dark:border-dark-border dark:bg-dark-surface flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary dark:text-dark-primary" aria-hidden="true">verified_user</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Trusted Healthcare Professionals</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Every clinician undergoes thorough credential and background verification.</p>
+          </div>
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 dark:border-dark-border dark:bg-dark-surface flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary dark:text-dark-primary" aria-hidden="true">door_front</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Healthcare at Your Doorstep</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Skip Cairo traffic and clinic queues with punctual in-home visits.</p>
+          </div>
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 dark:border-dark-border dark:bg-dark-surface flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary dark:text-dark-primary" aria-hidden="true">calendar_month</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Easy and Convenient Booking</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Select your service, preferred clinician, and time slot in minutes.</p>
+          </div>
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 dark:border-dark-border dark:bg-dark-surface flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary dark:text-dark-primary" aria-hidden="true">payments</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Transparent Pricing</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Clear visit fees shown upfront before you confirm your booking.</p>
+          </div>
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 dark:border-dark-border dark:bg-dark-surface flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary dark:text-dark-primary" aria-hidden="true">favorite</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Comfortable Home Care</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Thoughtful, dignified care tailored to recovery and elderly comfort.</p>
+          </div>
+          <div class="rounded-lg border border-light-border bg-light-surface p-6 dark:border-dark-border dark:bg-dark-surface flex flex-col gap-2.5">
+            <span class="material-symbols-outlined text-[24px] text-light-primary dark:text-dark-primary" aria-hidden="true">lock</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Secure and Reliable Experience</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Protected patient records and verified appointment tracking.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. BECOME A HEALTHCARE PROVIDER -->
+    <section id="become-provider" class="py-20 bg-light-surface dark:bg-dark-surface border-y border-light-border dark:border-dark-border">
+      <div class="mx-auto max-w-[1200px] px-6">
+        <div class="grid grid-cols-12 items-center gap-8 rounded-xl border border-light-border bg-light-primary-soft p-10 dark:border-dark-border dark:bg-dark-surface-elevated">
+          <div class="col-span-6 flex flex-col items-start gap-5">
+            <span data-design-text-token="label-md" class="inline-flex items-center gap-2 rounded-full bg-light-surface px-3.5 py-1 font-label text-label-md text-light-primary dark:bg-dark-brand-surface dark:text-dark-aqua">
+              For Doctors, Nurses &amp; Physiotherapists
+            </span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+              Your Expertise Deserves a Wider Reach.
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary text-pretty">
+              Join Tabibi Go and connect with patients who need your expertise. Grow your professional presence and make a meaningful difference through convenient home healthcare.
+            </p>
+            <ul class="flex flex-wrap gap-x-6 gap-y-2 text-label-md text-light-on-surface dark:text-dark-on-surface">
+              <li class="inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-aqua" aria-hidden="true">check_circle</span>
+                <span>Flexible service areas</span>
+              </li>
+              <li class="inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-aqua" aria-hidden="true">check_circle</span>
+                <span>Professional profile growth</span>
+              </li>
+            </ul>
+            <div class="pt-2">
+              <a href="#become-provider" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover dark:bg-dark-primary dark:text-dark-on-primary dark:hover:bg-dark-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Become a Provider</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="col-span-6">
+            <div class="aspect-[4/3] overflow-hidden rounded-t-full rounded-be-xl rounded-bs-xl border border-light-border dark:border-dark-border shadow-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrA4ykyl4ybA3xQB7mR0tinNipZWL_BD9fTgiuJpZPH6EXntmU2lA5RlYPEDH89OWf4fm105LmWAFQUlJ_1dgf5T1YFojwuRYRzJXNx7Js--m9W4sBt7XbVysWakvBuZvcdtRAyV0He3uO3zM9o7qiq2ppkNFIfBPNhMRC1hpzdNuCaMubhJJfxiFmP017fRqQ-iH34OPEs1wymeaACNuDS9b6IH8N_v0v74puql4mjs62E4JTzBKNQ1OkmRBOIW9aTm" alt="Egyptian doctor and nurse arriving at a residential home for a care visit" class="h-full w-full object-cover">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FINAL CALL TO ACTION -->
+    <section aria-label="Get started" class="py-20 bg-light-canvas dark:bg-dark-canvas">
+      <div class="mx-auto max-w-[1200px] px-6">
+        <div class="relative overflow-hidden rounded-xl p-12 border border-light-primary bg-light-primary text-light-on-primary grid grid-cols-12 items-center gap-8 dark:bg-dark-surface-elevated dark:border-dark-border">
+          <div class="hidden dark:block dark-top-glow absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+          <div class="col-span-7 relative z-10 flex flex-col items-start gap-5">
+            <h2 data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-primary dark:text-dark-on-surface text-balance">
+              Better Healthcare Starts at Home.
+            </h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-primary-soft dark:text-dark-on-surface-secondary max-w-lg text-pretty">
+              Discover a more comfortable way to receive professional healthcare.
+            </p>
+            <div class="pt-2">
+              <a href="#providers" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-7 py-3 rounded bg-light-surface text-light-primary hover:bg-light-primary-soft dark:bg-dark-primary dark:text-dark-on-primary dark:hover:bg-dark-primary-hover transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-aqua focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Find Your Healthcare Provider</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+          <div class="col-span-5 relative z-10">
+            <div class="aspect-[4/3] overflow-hidden rounded-ss-full rounded-se-xl rounded-ee-full rounded-es-xl border border-light-surface/20">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCK3oS3f3LBpXXsZknZmgabrigxq1Lip3pIJt2Y-HL7zGnKHJgk2szKTYdi7hHCab01nwvr5dBj27Xeb2uN63f2PRIfbwBrPmAJNjB0f7WbLt3R-fJS5sZ4G-qqQHCXqstnk9MTY71Vlob3ZLXs_6OCVNvSwjSm6bJm6t_zg3or_wEpBV-SgIk0DcW6OxwNTznmposUemAw1IOFEJLnyzTraNrpCQxozNBzIJfqHXRLS8KlSL-DGqs" alt="Smiling elderly father and family member with a caring nurse at home" class="h-full w-full object-cover">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 10. LUXURY COMPREHENSIVE FOOTER -->
+  <footer class="border-t border-light-border bg-light-surface dark:border-dark-border dark:bg-dark-deepest py-16">
+    <div class="mx-auto max-w-[1200px] px-6">
+      <div class="grid grid-cols-12 gap-8 pb-12 border-b border-light-border dark:border-dark-border">
+        <!-- Brand Column -->
+        <div class="col-span-4 flex flex-col gap-4">
+          <a href="#" class="flex items-center gap-3 w-fit">
+            <span class="flex h-10 w-10 items-center justify-center rounded-t-full rounded-be-lg rounded-bs-sm bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">medical_services</span>
+            </span>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Tabibi Go</span>
+          </a>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary max-w-xs">
+            Connecting families in Egypt with verified healthcare professionals for calm, dignified care at home.
+          </p>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="col-span-2 flex flex-col gap-3">
+          <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Platform</h3>
+          <ul class="flex flex-col gap-1">
+            <li><a href="#" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary">Home</a></li>
+            <li><a href="#services" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary">Services</a></li>
+            <li><a href="#how-it-works" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary">How It Works</a></li>
+            <li><a href="#why-tabibi" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary">About Us</a></li>
+          </ul>
+        </div>
+
+        <!-- Services & Account -->
+        <div class="col-span-3 flex flex-col gap-3">
+          <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Care &amp; Providers</h3>
+          <ul class="flex flex-col gap-1">
+            <li><a href="#services" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary">Home Nursing</a></li>
+            <li><a href="#services" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary">Doctor Home Visits</a></li>
+            <li><a href="#become-provider" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary">Become a Provider</a></li>
+            <li><a href="#login" class="inline-flex items-center min-h-[44px] font-body text-body-md text-light-on-surface-secondary hover:text-light-primary dark:text-dark-on-surface-secondary dark:hover:text-dark-primary">Login</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact & Controls -->
+        <div class="col-span-3 flex flex-col gap-3">
+          <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Contact</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">Cairo, Egypt</p>
+          <p data-design-text-token="body-md" dir="ltr" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums">+20 2 2735 0190</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary">care@tabibigo.eg</p>
+          <div class="flex items-center gap-2 pt-2">
+            <a href="#arabic" class="inline-flex items-center justify-center min-h-[44px] px-3 rounded border border-light-border bg-light-canvas text-light-on-surface dark:border-dark-border dark:bg-dark-surface dark:text-dark-on-surface font-label text-label-md">العربية</a>
+            <button id="theme-toggle-footer" type="button" aria-label="Toggle theme" class="inline-flex items-center justify-center w-11 h-11 rounded border border-light-border bg-light-canvas text-light-on-surface dark:border-dark-border dark:bg-dark-surface dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 flex items-center justify-between text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        <p>© 2026 Tabibi Go. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#privacy" class="hover:text-light-primary dark:hover:text-dark-primary min-h-[44px] inline-flex items-center">Privacy Policy</a>
+          <a href="#terms" class="hover:text-light-primary dark:hover:text-dark-primary min-h-[44px] inline-flex items-center">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var toggles = [document.getElementById('theme-toggle-nav'), document.getElementById('theme-toggle-footer')];
+      toggles.forEach(function (btn) {
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          document.documentElement.classList.toggle('dark');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

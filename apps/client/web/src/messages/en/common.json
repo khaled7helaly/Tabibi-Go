@@ -19,6 +19,8 @@
       "none": "No account type yet"
     },
     "logout": "Sign out",
+    "logoutFailed": "Could not sign out. Please try again.",
+    "retrySession": "Retry session check",
     "signIn": "Sign in"
   },
   "placeholder": {
